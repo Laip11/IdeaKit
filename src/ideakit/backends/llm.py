@@ -8,6 +8,7 @@ import logging
 import re
 from collections.abc import Callable, Sequence
 from typing import Any, Literal, TypeVar
+from urllib.parse import urlparse
 
 import httpx
 import openai
@@ -269,30 +270,39 @@ def _is_structured_fallback_error(exc: BaseException) -> bool:
 def _is_local_base_url(base_url: str | None) -> bool:
     if not base_url:
         return False
-    lowered = base_url.lower()
-    return any(host in lowered for host in ("127.0.0.1", "localhost", "0.0.0.0", "[::1]"))
+    parsed = urlparse(base_url.strip())
+    host = (parsed.hostname or "").lower()
+    return host in {"127.0.0.1", "localhost", "0.0.0.0", "::1"}
 
 
-def _build_async_openai_client(endpoint: EndpointConfig, timeout: float) -> openai.AsyncOpenAI:
+def _build_async_openai_client(
+    endpoint: EndpointConfig,
+    timeout: float,
+) -> tuple[openai.AsyncOpenAI, httpx.AsyncClient | None]:
     http_client: httpx.AsyncClient | None = None
     if _is_local_base_url(endpoint.base_url):
         http_client = httpx.AsyncClient(timeout=timeout, trust_env=False)
     try:
-        return openai.AsyncOpenAI(
+        client = openai.AsyncOpenAI(
             api_key=endpoint.resolved_api_key(),
             base_url=endpoint.base_url,
             timeout=timeout,
             max_retries=0,
             http_client=http_client,
         )
+        return client, http_client
     except ImportError:
-        return openai.AsyncOpenAI(
+        if http_client is not None:
+            raise
+        http_client = httpx.AsyncClient(timeout=timeout, trust_env=False)
+        client = openai.AsyncOpenAI(
             api_key=endpoint.resolved_api_key(),
             base_url=endpoint.base_url,
             timeout=timeout,
             max_retries=0,
-            http_client=httpx.AsyncClient(timeout=timeout, trust_env=False),
+            http_client=http_client,
         )
+        return client, http_client
 
 
 class AsyncLLMGateway:
@@ -315,6 +325,7 @@ class AsyncLLMGateway:
         self._injected_clients = dict(clients) if clients is not None else {}
         self._client_factory = client_factory
         self._owned_clients: dict[tuple[str, str | None, str], Any] = {}
+        self._owned_http_clients: list[httpx.AsyncClient] = []
         self._semaphores: dict[tuple[str, str | None, str, int], asyncio.Semaphore] = {}
         self.timeout = timeout
         self.max_retries = max(1, max_retries)
@@ -342,7 +353,9 @@ class AsyncLLMGateway:
             if self._client_factory is not None:
                 client = self._client_factory(endpoint)
             else:
-                client = _build_async_openai_client(endpoint, self.timeout)
+                client, owned_hc = _build_async_openai_client(endpoint, self.timeout)
+                if owned_hc is not None:
+                    self._owned_http_clients.append(owned_hc)
             self._owned_clients[cache_key] = client
         return client
 
@@ -660,7 +673,7 @@ class AsyncLLMGateway:
         raise last_error
 
     async def aclose(self) -> None:
-        """Close all internally created OpenAI async clients."""
+        """Close all internally created OpenAI async clients and owned httpx clients."""
         for client in self._owned_clients.values():
             close_fn = getattr(client, "close", None)
             if callable(close_fn):
@@ -668,3 +681,6 @@ class AsyncLLMGateway:
                 if asyncio.iscoroutine(res):
                     await res
         self._owned_clients.clear()
+        for hc in self._owned_http_clients:
+            await hc.aclose()
+        self._owned_http_clients.clear()

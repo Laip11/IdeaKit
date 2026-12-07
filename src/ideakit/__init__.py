@@ -44,7 +44,7 @@ from ideakit.core.schema import (
     IdeationResult,
     PaperRecord,
 )
-from ideakit.core.state import BudgetLedger, IdeationState
+from ideakit.core.state import BudgetLedger, IdeationState, RuntimeResources
 
 __version__ = "0.1.0"
 
@@ -56,6 +56,7 @@ async def agenerate(
     pipeline: BaseOperator | None = None,
     routing: RuntimeModelRouting | None = None,
     config: IdeaKitConfig | None = None,
+    runtime: RuntimeResources | None = None,
     num_ideas: int = 4,
     use_verbalized_sampling: bool = False,
     **method_kwargs: Any,
@@ -74,6 +75,9 @@ async def agenerate(
         use_verbalized_sampling=use_verbalized_sampling,
         config=resolved_cfg,
     )
+    owns_runtime = runtime is None
+    if runtime is not None:
+        state.bind_runtime(runtime)
 
     if pipeline is not None:
         runner = pipeline
@@ -84,7 +88,11 @@ async def agenerate(
         runner = spec.builder(**method_kwargs)
         method_label = spec.name
 
-    final_state = await runner.arun(state)
+    try:
+        final_state = await runner.arun(state)
+    finally:
+        if owns_runtime and state.has_runtime():
+            await state.get_runtime().aclose()
     return final_state.to_result(method_label)
 
 
@@ -95,6 +103,7 @@ def generate(
     pipeline: BaseOperator | None = None,
     routing: RuntimeModelRouting | None = None,
     config: IdeaKitConfig | None = None,
+    runtime: RuntimeResources | None = None,
     num_ideas: int = 4,
     use_verbalized_sampling: bool = False,
     **method_kwargs: Any,
@@ -107,6 +116,7 @@ def generate(
             pipeline=pipeline,
             routing=routing,
             config=config,
+            runtime=runtime,
             num_ideas=num_ideas,
             use_verbalized_sampling=use_verbalized_sampling,
             **method_kwargs,
@@ -141,6 +151,7 @@ __all__ = [
     "PipelineEngine",
     "ProposerOperator",
     "RuntimeModelRouting",
+    "RuntimeResources",
     "ScholarGraph",
     "SelectorOperator",
     "TreeQDEngine",
@@ -152,3 +163,7 @@ __all__ = [
     "register_method",
     "register_operator",
 ]
+
+# Auto-register all built-in atomic operators and open-source preset methods on import.
+import ideakit.methods as _methods  # noqa: F401
+import ideakit.operators as _operators  # noqa: F401

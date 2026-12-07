@@ -24,7 +24,7 @@ def resolve_env_placeholder(value: str) -> str:
 class EndpointConfig(BaseModel):
     """Unified LLM or Embedding endpoint configuration (first-class local vLLM + Cloud API)."""
 
-    provider: Literal["vllm", "openai_compatible", "cloud"] = Field(
+    provider: Literal["vllm", "openai_compatible", "cloud", "local_ngram"] = Field(
         default="vllm",
         description="Endpoint provider type.",
     )

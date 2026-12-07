@@ -2,13 +2,54 @@
 
 from __future__ import annotations
 
-from typing import Any
+from dataclasses import dataclass
+from typing import TYPE_CHECKING, Any
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, PrivateAttr
 
 from ideakit.core.config import IdeaKitConfig
 from ideakit.core.knowledge import KnowledgeWorkspace
 from ideakit.core.schema import CSResearchProposal, IdeaCard, IdeaSeed, IdeationResult
+
+if TYPE_CHECKING:
+    from ideakit.backends.cache import SQLiteCache
+    from ideakit.backends.embeddings import UnifiedEmbeddingClient
+    from ideakit.backends.literature import UnifiedLiteratureClient
+    from ideakit.backends.llm import AsyncLLMGateway
+
+
+@dataclass
+class RuntimeResources:
+    """Shared async runtime resources bound to IdeationState without blocking deep copies."""
+
+    cache: SQLiteCache
+    llm: AsyncLLMGateway
+    embeddings: UnifiedEmbeddingClient
+    literature: UnifiedLiteratureClient
+
+    @classmethod
+    def from_config(cls, config: IdeaKitConfig) -> RuntimeResources:
+        from ideakit.backends.cache import SQLiteCache
+        from ideakit.backends.embeddings import UnifiedEmbeddingClient
+        from ideakit.backends.literature import UnifiedLiteratureClient
+        from ideakit.backends.llm import AsyncLLMGateway
+
+        cache = SQLiteCache(config.literature.cache_db_path)
+        return cls(
+            cache=cache,
+            llm=AsyncLLMGateway(routing=config.routing, cache=cache),
+            embeddings=UnifiedEmbeddingClient(endpoint=config.routing.embedding, cache=cache),
+            literature=UnifiedLiteratureClient(config=config.literature, cache=cache),
+        )
+
+    def __deepcopy__(self, memo: dict[int, Any]) -> RuntimeResources:
+        return self
+
+    async def aclose(self) -> None:
+        await self.llm.aclose()
+        await self.embeddings.aclose()
+        await self.literature.aclose()
+        self.cache.close()
 
 
 class ReasoningTraceEntry(BaseModel):
@@ -74,6 +115,21 @@ class IdeationState(BaseModel):
     # Observability & compute fairness
     ledger: BudgetLedger = Field(default_factory=BudgetLedger)
     reasoning_traces: list[ReasoningTraceEntry] = Field(default_factory=list)
+
+    # Non-serialized shared runtime handle (preserved across deep copies)
+    _runtime: RuntimeResources | None = PrivateAttr(default=None)
+
+    def bind_runtime(self, runtime: RuntimeResources) -> IdeationState:
+        self._runtime = runtime
+        return self
+
+    def has_runtime(self) -> bool:
+        return self._runtime is not None
+
+    def get_runtime(self) -> RuntimeResources:
+        if self._runtime is None:
+            self._runtime = RuntimeResources.from_config(self.config)
+        return self._runtime
 
     def to_result(self, method_name: str) -> IdeationResult:
         return IdeationResult(

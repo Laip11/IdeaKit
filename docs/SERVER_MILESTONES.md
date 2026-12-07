@@ -11,7 +11,7 @@
 - [x] **Milestone 1：云边双引擎推理网关、SQLite 缓存、五源时间锁学术检索与四大内存知识图结构**
   - 目标文件：`src/ideakit/backends/{llm,embeddings,cache,literature}.py`, `src/ideakit/core/{knowledge,engines}.py`, `tests/test_core_and_backends.py`
   - 验收命令：`pytest tests/test_smoke.py tests/test_core_and_backends.py -v` 及 `ideakit check-endpoint --config configs/vllm_local.yaml`
-- [ ] **Milestone 2：五大原子算子库 + 第一批主力开源方法合并（Pipeline & Loop 共 9 方法 + 2 基线 + VS 插件）**
+- [x] **Milestone 2：五大原子算子库 + 第一批主力开源方法合并（Pipeline & Loop 共 9 方法 + 2 基线 + VS 插件）**
   - 目标文件：`src/ideakit/operators/*.py`, `src/ideakit/methods/{baselines,pipeline_methods,loop_methods}.py`, `tests/test_pipeline_and_loop_methods.py`
   - 覆盖方法：`vanilla`, `bon_rag`, `stanford_ideator`, `chain_of_ideas`, `ideaspark`, `scipip`, `research_agent`, `scimon`, `nova`, `ai_scientist_ideator`, `hyporefine` (+ `use_verbalized_sampling`)
   - 验收命令：`pytest tests/test_pipeline_and_loop_methods.py -v`

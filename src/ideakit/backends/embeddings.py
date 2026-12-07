@@ -3,9 +3,12 @@
 from __future__ import annotations
 
 import asyncio
+import hashlib
+import re
 from collections import deque
 from collections.abc import Sequence
 from typing import Any, TypeVar
+from urllib.parse import urlparse
 
 import httpx
 import numpy as np
@@ -19,6 +22,39 @@ from ideakit.core.state import IdeationState
 T = TypeVar("T")
 
 _TRANSIENT_STATUS_CODES = frozenset({408, 409, 429, 500, 502, 503, 504})
+_WORD_TOKEN_RE = re.compile(r"[a-z0-9]+")
+_WS_RE = re.compile(r"\s+")
+
+
+def _is_local_base_url(base_url: str | None) -> bool:
+    if not base_url:
+        return False
+    host = (urlparse(base_url.strip()).hostname or "").lower()
+    return host in {"127.0.0.1", "localhost", "0.0.0.0", "::1"}
+
+
+def _embed_local_ngram(texts: Sequence[str], dim: int = 512) -> np.ndarray:
+    """Compute deterministic pure-NumPy feature-hashed word + char n-gram embeddings."""
+    if not texts:
+        return np.empty((0, dim), dtype=np.float32)
+
+    mat = np.zeros((len(texts), dim), dtype=np.float32)
+    for row_idx, raw in enumerate(texts):
+        normalized = _WS_RE.sub(" ", raw.lower()).strip()
+        if not normalized:
+            continue
+        features: list[str] = [f"w:{tok}" for tok in _WORD_TOKEN_RE.findall(normalized)]
+        padded = f" {normalized} "
+        for n in (3, 4, 5):
+            if len(padded) >= n:
+                features.extend(f"c{n}:{padded[i : i + n]}" for i in range(len(padded) - n + 1))
+        for feat in features:
+            digest = hashlib.blake2b(feat.encode("utf-8"), digest_size=8).digest()
+            h = int.from_bytes(digest, byteorder="little", signed=False)
+            bucket = h % dim
+            sign = 1.0 if (h >> 63) == 0 else -1.0
+            mat[row_idx, bucket] += sign
+    return l2_normalize(mat)
 
 
 def _is_retryable_embed_error(exc: BaseException) -> bool:
@@ -65,19 +101,23 @@ class UnifiedEmbeddingClient:
         self.cache = cache
         self.batch_size = max(1, batch_size)
         self.normalize = normalize
-        self._client = client
+        self._external_client = client
+        self._owned_client: Any | None = None
+        self._owned_http_clients: list[httpx.AsyncClient] = []
         self.timeout = timeout
         self.max_retries = max(1, max_retries)
         self.retry_min_wait = retry_min_wait
         self._semaphores: dict[int, asyncio.Semaphore] = {}
 
     def _get_client(self) -> Any:
-        if self._client is None:
-            base = self.endpoint.base_url or ""
-            is_local = any(h in base.lower() for h in ("127.0.0.1", "localhost", "0.0.0.0", "[::1]"))
-            http_client = httpx.AsyncClient(timeout=self.timeout, trust_env=False) if is_local else None
+        if self._external_client is not None:
+            return self._external_client
+        if self._owned_client is None:
+            http_client: httpx.AsyncClient | None = None
+            if _is_local_base_url(self.endpoint.base_url):
+                http_client = httpx.AsyncClient(timeout=self.timeout, trust_env=False)
             try:
-                self._client = openai.AsyncOpenAI(
+                self._owned_client = openai.AsyncOpenAI(
                     api_key=self.endpoint.resolved_api_key(),
                     base_url=self.endpoint.base_url,
                     timeout=self.timeout,
@@ -85,14 +125,19 @@ class UnifiedEmbeddingClient:
                     http_client=http_client,
                 )
             except ImportError:
-                self._client = openai.AsyncOpenAI(
+                if http_client is not None:
+                    raise
+                http_client = httpx.AsyncClient(timeout=self.timeout, trust_env=False)
+                self._owned_client = openai.AsyncOpenAI(
                     api_key=self.endpoint.resolved_api_key(),
                     base_url=self.endpoint.base_url,
                     timeout=self.timeout,
                     max_retries=0,
-                    http_client=httpx.AsyncClient(timeout=self.timeout, trust_env=False),
+                    http_client=http_client,
                 )
-        return self._client
+            if http_client is not None:
+                self._owned_http_clients.append(http_client)
+        return self._owned_client
 
     def _get_semaphore(self) -> asyncio.Semaphore:
         loop = asyncio.get_running_loop()
@@ -170,18 +215,29 @@ class UnifiedEmbeddingClient:
 
         if missing_text_to_indices:
             unique_missing = list(missing_text_to_indices.keys())
-            chunks = [
-                unique_missing[i : i + self.batch_size]
-                for i in range(0, len(unique_missing), self.batch_size)
-            ]
-            batch_results = await asyncio.gather(*(self._embed_batch(chunk, state) for chunk in chunks))
-
-            for chunk, chunk_vecs in zip(chunks, batch_results):
-                for text, vec in zip(chunk, chunk_vecs):
+            if self.endpoint.provider == "local_ngram" and self._external_client is None:
+                local_vecs = _embed_local_ngram(unique_missing)
+                if state is not None:
+                    state.ledger.embedding_calls += 1
+                for text, vec_row in zip(unique_missing, local_vecs):
+                    vec_list = vec_row.tolist()
                     if cache_active and self.cache is not None:
-                        self.cache.set("embedding_cache", self._cache_key(text), vec)
+                        self.cache.set("embedding_cache", self._cache_key(text), vec_list)
                     for target_idx in missing_text_to_indices[text]:
-                        vectors[target_idx] = vec
+                        vectors[target_idx] = vec_list
+            else:
+                chunks = [
+                    unique_missing[i : i + self.batch_size]
+                    for i in range(0, len(unique_missing), self.batch_size)
+                ]
+                batch_results = await asyncio.gather(*(self._embed_batch(chunk, state) for chunk in chunks))
+
+                for chunk, chunk_vecs in zip(chunks, batch_results):
+                    for text, vec in zip(chunk, chunk_vecs):
+                        if cache_active and self.cache is not None:
+                            self.cache.set("embedding_cache", self._cache_key(text), vec)
+                        for target_idx in missing_text_to_indices[text]:
+                            vectors[target_idx] = vec
 
         arr = np.asarray(vectors, dtype=np.float32)
         if should_normalize:
@@ -201,13 +257,17 @@ class UnifiedEmbeddingClient:
         return mat[0]
 
     async def aclose(self) -> None:
-        """Close the underlying async OpenAI client if owned."""
-        if self._client is not None:
-            close_fn = getattr(self._client, "close", None)
+        """Close internally owned OpenAI and httpx async clients."""
+        if self._owned_client is not None:
+            close_fn = getattr(self._owned_client, "close", None)
             if callable(close_fn):
                 res = close_fn()
                 if asyncio.iscoroutine(res):
                     await res
+            self._owned_client = None
+        for hc in self._owned_http_clients:
+            await hc.aclose()
+        self._owned_http_clients.clear()
 
 
 # ---------------------------------------------------------------------------
