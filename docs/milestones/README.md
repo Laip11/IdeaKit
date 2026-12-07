@@ -48,25 +48,27 @@ CUDA_VISIBLE_DEVICES=2 GPU_MEMORY_UTILIZATION=0.80 bash /home/laip/zyx/models/vl
 
 ---
 
-## 三、 服务器端每阶段一体化 CLI Agent Prompt（连拉取代码到开发验收一步到位）
+## 三、 服务器端每阶段一体化 CLI Agent Prompt（含「先报计划对齐 → 确认后再写代码」门控）
 
-无需手动在终端敲 `git` 命令，每个阶段只需把对应这**一段完整 Prompt** 直接发给服务器上的 CLI Agent 即可自动完成「本地存档 → 拉取最新规范 → 阅读 `.md` 规范 → 编码与单测 → 本地提交汇报」全流程：
+无需手动在终端敲 `git` 命令，每个阶段只需把对应这**一段完整 Prompt** 直接发给服务器 CLI Agent：它会先完成本地存档与 `git pull`，精读规范后**先输出结构化实施计划停下来等你确认**；把它的计划核对对齐后，回复一句「确认执行」即可一键完成编码、单测与本地 commit！
 
 ### 1. 当前执行 Milestone 2（直接整段复制给服务器 CLI Agent）
 ```text
-你正在 /home/laip/zyx/ideagen/IdeaKit 仓库中开发 ideakit（统一使用 /home/laip/miniconda3/envs/vllm_d/bin/python，严禁安装或改动任何环境包）。请按顺序一次性完成以下步骤：
-1. 先检查 git status：若当前工作区有 Milestone 1 尚未提交的改动，先执行 git add -A && git commit -m "feat(m1): complete backends, temporal firewall, and knowledge builders" 本地存档，随后执行 git pull --no-rebase origin main 拉取远程最新上传的 docs/milestones/ 规范文档（暂不 git push）。
-2. 完整阅读刚拉取下来的 docs/milestones/M2_PIPELINE_AND_LOOP.md 与 docs/implementation_plan.md，严格按照规范中的所有架构加固细节、开源源码对标要求与测试标准，完成 Milestone 2（5 大原子算子库 + 11 个 Pipeline/Loop 方法预设 + Verbalized Sampling 插件）的全部代码开发、pytest 离线单测与 ruff 检查，完成后本地 git commit 并按文档末尾模板输出验收汇报。
+你正在 /home/laip/zyx/ideagen/IdeaKit 仓库中开发 ideakit（统一使用 /home/laip/miniconda3/envs/vllm_d/bin/python，严禁安装或改动任何环境包）。请严格按以下「先对齐计划、确认后再编码」两步流程执行：
+1. 【同步规范文档】：先检查 git status，若当前工作区有 Milestone 1 尚未提交的改动，执行 git add -A && git commit -m "feat(m1): complete backends, temporal firewall, and knowledge builders" 本地存档；随后执行 git pull --no-rebase origin main 拉取远程最新的 docs/milestones/ 规范文档（暂不 git push）。
+2. 【先输出实施计划并等待确认（暂不改写业务代码！）】：完整精读刚拉取的 docs/milestones/M2_PIPELINE_AND_LOOP.md 与 docs/implementation_plan.md 以及当前仓库已有的 core/ 和 backends/ 真实代码签名，向我输出你的 Milestone 2 详细实施计划（包含：① 底层三项加固的具体改法；② 5 大算子文件各自准备实现的算子类及核心算法逻辑；③ 11 个注册方法的组装映射；④ 离线机制级单测设计），然后立即暂停并等待我确认。收到我确认指令后，再开始编写代码、运行 pytest 与 ruff 验收并本地 git commit。
 ```
 
 ### 2. 下一棒执行 Milestone 3（M2 验收后复制给服务器 CLI Agent）
 ```text
-你正在 /home/laip/zyx/ideagen/IdeaKit 仓库中开发 ideakit（统一使用 /home/laip/miniconda3/envs/vllm_d/bin/python，严禁安装或改动任何环境包）。请先执行 git status（如有未提交改动先本地 commit）并执行 git pull --no-rebase origin main 同步最新文档，随后完整阅读 docs/milestones/M3_TREE_AND_COMMUNITY.md，严格按照规范完成 Milestone 3（TreeQDEngine 与 CommunityEngine 深化及 8 个树/社区图方法预设，集齐全部 19 个注册方法）的全部开发、pytest 单测与 ruff 检查，完成后本地 git commit 并按文档末尾模板输出验收汇报。
+你正在 /home/laip/zyx/ideagen/IdeaKit 仓库中开发 ideakit（统一使用 /home/laip/miniconda3/envs/vllm_d/bin/python，严禁安装或改动任何环境包）。请严格按「先对齐计划、确认后再编码」流程执行：
+1. 先检查 git status（如有未提交改动先本地 commit），执行 git pull --no-rebase origin main 同步最新规范文档（暂不 git push）。
+2. 完整精读 docs/milestones/M3_TREE_AND_COMMUNITY.md 及现有代码库，先不要修改任何业务代码，向我输出你的 Milestone 3 详细实施计划（包含：① TreeQDEngine 四种树搜索/QD 模式的数据结构与公式还原方案；② CommunityEngine 四种学术社区图/消息传递状态机的还原方案；③ 新增 8 个方法预设与离线单测断言设计），然后暂停等待我确认。收到确认后再编码、跑通 pytest 与 ruff 并本地 git commit。
 ```
 
 ### 3. 收官执行 Milestone 4 + 共享 GPU 挂载真实 `vLLM` 实测（M3 验收后复制给服务器 CLI Agent）
 ```text
-你正在 /home/laip/zyx/ideagen/IdeaKit 仓库中开发 ideakit（统一使用 /home/laip/miniconda3/envs/vllm_d/bin/python，严禁安装或改动任何环境包）。请先执行 git status（如有未提交改动先本地 commit）并执行 git pull --no-rebase origin main 同步最新文档，随后完整阅读 docs/milestones/M4_EVAL_CLI_AND_VLLM_LIVE.md，严格按照规范完成：
-1. Milestone 4 全开源顶会评测套件（CardNormalizer + InnoEval + TreePopper + 双盲对称 IdeationArena Elo + Vendi/Yield）与完整 CLI 命令开发，跑通全套离线 pytest 与 ruff 零告警；
-2. 只读检查 nvidia-smi（0-3 号共享卡空闲显存）与 /home/laip/zyx/models/vllm_scripts（严禁修改原脚本、严禁影响卡上他人进程），按「给他人预留 10GB 显存余量、其余尽量吃满（如 0.80 左右）」动态计算 GPU_MEMORY_UTILIZATION 在 vllm_d 环境下安全拉起或连接本地 vLLM，生成 configs/server_live.yaml 并跑通真实的 ideakit check-endpoint、ideakit run 与 ideakit eval 端到端实测，收尾清理临时进程、本地 git commit 并按文档末尾模板输出完整收官汇报。
+你正在 /home/laip/zyx/ideagen/IdeaKit 仓库中开发 ideakit（统一使用 /home/laip/miniconda3/envs/vllm_d/bin/python，严禁安装或改动任何环境包）。请严格按「先侦察报计划、确认后再编码与挂载实测」流程执行：
+1. 先检查 git status（如有未提交改动先本地 commit），执行 git pull --no-rebase origin main 同步最新规范文档（暂不 git push）。
+2. 完整精读 docs/milestones/M4_EVAL_CLI_AND_VLLM_LIVE.md，并只读执行 nvidia-smi（查看 0-3 号卡实时空闲显存）和 ls -la /home/laip/zyx/models/vllm_scripts（查看可用模型启动脚本，严禁修改原脚本）；先不要修改业务代码或启动 vLLM，向我输出你的 Milestone 4 详细实施与挂载计划（包含：① eval 三大评测模块与 CLI 命令设计；② 选定的 GPU 卡号、拟使用的 vllm_scripts 脚本名、按「预留 10GB 余量其余尽量吃满（如 0.80+）」算出的 GPU_MEMORY_UTILIZATION 数值及实测步骤），然后暂停等待我确认。收到确认后再执行编码、全套单测、真实 vLLM 端到端实测与收尾清理。
 ```

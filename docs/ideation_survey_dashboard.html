@@ -312,11 +312,11 @@ CUDA_VISIBLE_DEVICES=2 GPU_MEMORY_UTILIZATION=0.80 \
             <button id="copy-m2-btn" onclick="copyCurrentPrompt()" class="badge-primary px-2.5 py-1 rounded-lg text-xs font-semibold cursor-pointer">📋 一键复制完整 Prompt</button>
           </div>
           <p class="text-xs text-[var(--muted-foreground)]">
-            已将「Milestone 1 本地 commit 存档 + <code>git pull</code> 拉取规范 + 阅读 <code>docs/milestones/M2_PIPELINE_AND_LOOP.md</code> + 开发测试验收」合并为<strong>单条完整 Prompt</strong>，无需拆成两步：
+            已内置<strong>「先报计划对齐 → 确认后再动手写代码」</strong>安全门控：一键完成 M1 本地存档 + <code>git pull</code> + 阅读规范并先汇报详细实施计划等你我核对：
           </p>
-          <pre id="current-cli-prompt" class="bg-[var(--background)] border border-[var(--card-border)] rounded-lg p-3 text-xs font-mono whitespace-pre-wrap text-[var(--code-foreground)] leading-relaxed m-0">你正在 /home/laip/zyx/ideagen/IdeaKit 仓库中开发 ideakit（统一使用 /home/laip/miniconda3/envs/vllm_d/bin/python，严禁安装或改动任何环境包）。请按顺序一次性完成以下步骤：
-1. 先检查 git status：若当前工作区有 Milestone 1 尚未提交的改动，先执行 git add -A &amp;&amp; git commit -m "feat(m1): complete backends, temporal firewall, and knowledge builders" 本地存档，随后执行 git pull --no-rebase origin main 拉取远程最新上传的 docs/milestones/ 规范文档（暂不 git push）。
-2. 完整阅读刚拉取下来的 docs/milestones/M2_PIPELINE_AND_LOOP.md 与 docs/implementation_plan.md，严格按照规范中的所有架构加固细节、开源源码对标要求与测试标准，完成 Milestone 2（5 大原子算子库 + 11 个 Pipeline/Loop 方法预设 + Verbalized Sampling 插件）的全部代码开发、pytest 离线单测与 ruff 检查，完成后本地 git commit 并按文档末尾模板输出验收汇报。</pre>
+          <pre id="current-cli-prompt" class="bg-[var(--background)] border border-[var(--card-border)] rounded-lg p-3 text-xs font-mono whitespace-pre-wrap text-[var(--code-foreground)] leading-relaxed m-0">你正在 /home/laip/zyx/ideagen/IdeaKit 仓库中开发 ideakit（统一使用 /home/laip/miniconda3/envs/vllm_d/bin/python，严禁安装或改动任何环境包）。请严格按以下「先对齐计划、确认后再编码」两步流程执行：
+1. 【同步规范文档】：先检查 git status，若当前工作区有 Milestone 1 尚未提交的改动，执行 git add -A &amp;&amp; git commit -m "feat(m1): complete backends, temporal firewall, and knowledge builders" 本地存档；随后执行 git pull --no-rebase origin main 拉取远程最新的 docs/milestones/ 规范文档（暂不 git push）。
+2. 【先输出实施计划并等待确认（暂不改写业务代码！）】：完整精读刚拉取的 docs/milestones/M2_PIPELINE_AND_LOOP.md 与 docs/implementation_plan.md 以及当前仓库已有的 core/ 和 backends/ 真实代码签名，向我输出你的 Milestone 2 详细实施计划（包含：① 底层三项加固的具体改法；② 5 大算子文件各自准备实现的算子类及核心算法逻辑；③ 11 个注册方法的组装映射；④ 离线机制级单测设计），然后立即暂停并等待我确认。收到我确认指令后，再开始编写代码、运行 pytest 与 ruff 验收并本地 git commit。</pre>
         </div>
       </div>
     </section>
