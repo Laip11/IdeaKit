@@ -115,7 +115,6 @@ def generate(
 
 
 __all__ = [
-    "__version__",
     "BaseOperator",
     "BudgetConfig",
     "BudgetLedger",
@@ -145,6 +144,7 @@ __all__ = [
     "ScholarGraph",
     "SelectorOperator",
     "TreeQDEngine",
+    "__version__",
     "agenerate",
     "generate",
     "list_methods",

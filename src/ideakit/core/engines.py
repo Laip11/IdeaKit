@@ -70,6 +70,7 @@ class TreeQDEngine(BaseOperator):
         evaluator: BaseOperator | None = None,
         selector: BaseOperator | None = None,
         max_steps: int = 8,
+        graceful_on_budget_limit: bool = True,
         name: str = "tree_qd_engine",
     ) -> None:
         self.mode = mode
@@ -77,18 +78,29 @@ class TreeQDEngine(BaseOperator):
         self.evaluator = evaluator
         self.selector = selector
         self.max_steps = max_steps
+        self.graceful_on_budget_limit = graceful_on_budget_limit
         self.name = name
 
     async def arun(self, state: IdeationState) -> IdeationState:
         state.metadata["tree_qd_mode"] = self.mode
-        for step in range(self.max_steps):
-            state.metadata["tree_step"] = step
-            if self.expander is not None:
-                state = await self.expander.arun(state)
-            if self.evaluator is not None:
-                state = await self.evaluator.arun(state)
+        try:
+            for step in range(self.max_steps):
+                state.metadata["tree_step"] = step
+                if self.expander is not None:
+                    state = await self.expander.arun(state)
+                if self.evaluator is not None:
+                    state = await self.evaluator.arun(state)
+        except BudgetExceededError:
+            if not self.graceful_on_budget_limit:
+                raise
+            state.metadata["stopped_by_budget"] = True
         if self.selector is not None:
-            state = await self.selector.arun(state)
+            try:
+                state = await self.selector.arun(state)
+            except BudgetExceededError:
+                if not self.graceful_on_budget_limit:
+                    raise
+                state.metadata["stopped_by_budget"] = True
         return state
 
 
@@ -106,14 +118,22 @@ class CommunityEngine(BaseOperator):
         self,
         mode: Literal["intra_inter_team", "bipartite_textgnn_fsm", "concept_pair_elo", "ontologist_swarm"],
         steps: list[BaseOperator] | None = None,
+        graceful_on_budget_limit: bool = True,
         name: str = "community_engine",
     ) -> None:
         self.mode = mode
         self.steps = steps or []
+        self.graceful_on_budget_limit = graceful_on_budget_limit
         self.name = name
 
     async def arun(self, state: IdeationState) -> IdeationState:
         state.metadata["community_mode"] = self.mode
         for op in self.steps:
-            state = await op.arun(state)
+            try:
+                state = await op.arun(state)
+            except BudgetExceededError:
+                if not self.graceful_on_budget_limit:
+                    raise
+                state.metadata["stopped_by_budget"] = True
+                break
         return state
