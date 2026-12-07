@@ -3,7 +3,7 @@
 > **执行说明（致服务器端编程 Agent）**：
 > 本阶段是 `ideakit` 的收官交付阶段，包含两部分：
 > 1. 完成 **全开源免训练评测套件 (`src/ideakit/eval/`)** 与 **完整命令行工具 (`src/ideakit/cli.py`)** 并通过全部离线单元测试；
-> 2. 结合服务器上 `/home/laip/miniconda3/envs/vllm_d` 环境、`/home/laip/zyx/models/vllm_scripts` 部署脚本以及 `0-3` 号共享 GPU 的实时空闲显存，**以调低的 `GPU_MEMORY_UTILIZATION` 安全拉起（或连接）本地 `vLLM` 服务**，完成真实大模型端到端构思生成与评测实测。
+> 2. 结合服务器上 `/home/laip/miniconda3/envs/vllm_d` 环境、`/home/laip/zyx/models/vllm_scripts` 部署脚本以及 `0-3` 号共享 GPU 的实时空闲显存，**按「预留 10GB 安全余量、其余尽量吃满（如 `0.80` 左右）」计算 `GPU_MEMORY_UTILIZATION` 拉起（或连接）本地 `vLLM` 服务**，完成真实大模型端到端构思生成与评测实测。
 
 ---
 
@@ -13,7 +13,7 @@
 2. **共享 GPU (`0-3` 号卡) 共存红线**：
    - `0-3` 号卡上当前有其他用户运行轻量任务（占用少量显存）。**严禁影响、抢占或 kill 其他用户的任何进程！**
    - **严禁直接修改或覆盖 `/home/laip/zyx/models/vllm_scripts/` 下的原始脚本文件**（只读查看脚本内容，通过环境变量如 `CUDA_VISIBLE_DEVICES=... GPU_MEMORY_UTILIZATION=...` 或在本仓库 `configs/` 下生成配置来启动/对接）。
-   - 启动 `vLLM` 前必须先执行 `nvidia-smi` 查看 `0-3` 号卡每张卡的 `Memory-Usage`，挑选空闲显存最充裕的卡，并严格将 `GPU_MEMORY_UTILIZATION` 调低（例如 `0.45`–`0.60`，确保 `申请显存 = GPU_MEMORY_UTILIZATION × 单卡总显存` 远小于该卡当前**剩余空闲显存**并留出至少 `10GB+` 安全余量！）。
+   - 启动 `vLLM` 前必须先执行 `nvidia-smi` 查看 `0-3` 号卡每张卡的 `Memory-Usage`；**不要保守只开 `0.50` 浪费显存**，而是按公式 **`GPU_MEMORY_UTILIZATION = min(0.88, floor(((空闲显存GB - 10) / 单卡总显存GB) * 100) / 100)`** 尽可能吃满显卡以拉高 KV Cache 并发（例如 80GB 卡他人仅占 4GB、剩 76GB，留 10GB 后可用 66GB，直接开到 **`0.80` ~ `0.82`**！只需确保给卡上他人留够 **10GB** 空闲余量即可）。
 
 ---
 
@@ -85,9 +85,9 @@
 1. **只读侦察显卡空闲状态与已有脚本**：
    - 运行 `nvidia-smi` 查看 `0-3` 号卡每张卡的总显存、当前已用显存和空闲显存；
    - 查看 `ls -la /home/laip/zyx/models/vllm_scripts` 及脚本内容（**严禁修改原脚本**），同时查看 `/home/laip/zyx/models/` 下有哪些已下载好的生成模型（以及是否有 `bge` / `embedding` 向量模型），并检查当前机器是否已有正在监听的 `vLLM` 端口（如 `ss -tlnp`）。
-2. **以低显存占比安全挂载 `vLLM`（若尚未运行）**：
-   - 从 `/home/laip/zyx/models/vllm_scripts` 中挑选一个适合当前 `0-3` 号卡空闲显存的主力开源生成模型脚本（优先挑选单卡或双卡即可轻松放下的 instruct/thinking 模型，如 7B / 8B / 14B / 32B）；
-   - 挑选最空闲的 GPU 卡号，设置调低的 `GPU_MEMORY_UTILIZATION`（例如 `0.45`–`0.55`，必要时配合合理的 `MAX_MODEL_LEN=16384` 或 `32768`，确保绝不挤压卡上已有进程！），在 `/home/laip/miniconda3/envs/vllm_d` 环境下后台拉起 `vLLM`，轮询 `/v1/models` 直至就绪。
+2. **预留 10GB 余量最大化利用显存挂载 `vLLM`（若尚未运行）**：
+   - 从 `/home/laip/zyx/models/vllm_scripts` 中挑选一个适合当前 `0-3` 号卡空闲显存的主力开源生成模型脚本（甚至可充分利用高显存占比跑更大尺寸或更高并发的主力模型）；
+   - 挑选空闲显存最充裕的 GPU 卡号，按 **`(空闲显存GB - 10) / 总显存GB`** 计算 `GPU_MEMORY_UTILIZATION`（例如开到 **`0.78` ~ `0.85`**，给他人留 10GB 即可，尽量吃满显卡保证高并发吞吐！），在 `/home/laip/miniconda3/envs/vllm_d` 环境下后台拉起 `vLLM`，轮询 `/v1/models` 直至就绪。
    - **生成服务器实测配置文件 `configs/server_live.yaml`**：将 `default_llm` 对准刚启动的本地 `vLLM` 端口与真实 served model 名称；若 `/home/laip/zyx/models` 中有本地 Embedding 模型且显存宽裕可低占比（`0.10`）拉起，否则直接将 `embedding.provider` 设为 `"local_ngram"`（零额外显存占用！）。
 3. **执行真实端到端 CLI 验收**：
    - 运行 `/home/laip/miniconda3/envs/vllm_d/bin/ideakit check-endpoint -c configs/server_live.yaml` 确认连通状态 `OK`；

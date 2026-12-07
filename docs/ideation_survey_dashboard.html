@@ -289,14 +289,14 @@
         <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-2.5">
           <div class="flex items-center gap-2">
             <span class="badge-primary px-2 py-0.5 rounded text-xs font-semibold">服务器部署设计</span>
-            <h3 class="text-sm font-bold">共享显卡 (<code>0-3</code> 号卡) + <code>vllm_scripts</code> 低显存无损共存方案</h3>
+            <h3 class="text-sm font-bold">共享显卡 (<code>0-3</code> 号卡) 留 10GB 余量、最大化吃满显存 (<code>~0.80+</code>) 方案</h3>
           </div>
           <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
-            针对实验室服务器 <code>0-3</code> 号卡上有同学运行轻量任务（占少量显存）的实际情况，采用<strong>环境变量覆盖 + 单端口零显存向量回退</strong>双保险：
+            <code>0-3</code> 号卡上他人仅占很少显存，无需保守限制在 50%：按 <strong><code>(当前空闲显存GB - 10) / 单卡总显存GB</code></strong> 动态拉满（如 80GB 卡剩 76GB 时直接开到 <strong><code>0.80 ~ 0.82</code></strong>），给他人留够 <strong>10GB</strong> 余量即可最大化 KV Cache 并发吞吐：
           </p>
-          <pre class="bg-[var(--background)] border border-[var(--card-border)] rounded-lg p-3 text-xs font-mono whitespace-pre-wrap text-[var(--code-foreground)] leading-relaxed m-0"># 免改 /home/laip/zyx/models/vllm_scripts 原脚本，直接压低物理显存预占比例：
+          <pre class="bg-[var(--background)] border border-[var(--card-border)] rounded-lg p-3 text-xs font-mono whitespace-pre-wrap text-[var(--code-foreground)] leading-relaxed m-0"># 免改 /home/laip/zyx/models/vllm_scripts 原脚本，留 10GB 余量其余尽量吃满（如 0.80）：
 conda activate vllm_d
-CUDA_VISIBLE_DEVICES=2 GPU_MEMORY_UTILIZATION=0.50 MAX_MODEL_LEN=32768 \
+CUDA_VISIBLE_DEVICES=2 GPU_MEMORY_UTILIZATION=0.80 \
   bash /home/laip/zyx/models/vllm_scripts/&lt;选定模型脚本&gt;.sh</pre>
           <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
             💡 <strong>单脚本即开即跑</strong>：Milestone 2 同步内置 <code>provider: "local_ngram"</code> 纯 NumPy 确定性向量回退器——哪怕只挂一个生成大模型脚本（不开第二个 Embedding 端口），去重、聚类与 Vendi/Yield 也能零显存开销直接运行！
@@ -1432,10 +1432,10 @@ scipip = PipelineEngine([
         step: "Milestone 4",
         statusLabel: "📄 规范已上传 (docs/milestones/M4_EVAL_CLI_AND_VLLM_LIVE.md)",
         statusClass: "badge-muted",
-        title: "全开源顶会评测套件、完整 CLI 与 0-3 卡低显存占比挂载 vllm_scripts 实测",
+        title: "全开源顶会评测套件、完整 CLI 与 0-3 卡留 10GB 吃满显存 (~0.80+) 实测",
         files: "docs/milestones/M4_EVAL_CLI_AND_VLLM_LIVE.md -> eval/{normalizer,reviewers,arena_metrics}.py, cli.py, configs/server_live.yaml, tests/test_eval_and_cli.py",
         repos: "逐仓对齐 zjunlp/InnoEval (ICML'26), YuanChang98/tree-review (EMNLP'25), snap-stanford/POPPER (ICML'25), amir-hassan25/IdeaBench (KDD'25), x66ccff/liveideabench (Nat.Comm.'26)",
-        doneCriteria: "离线评测与 CLI 单测全绿 + 在服务器 vllm_d 环境联动 /home/laip/zyx/models/vllm_scripts 以调低 GPU_MEMORY_UTILIZATION 安全拉起本地 vLLM 跑通 `ideakit run` 与 `ideakit eval`。"
+        doneCriteria: "离线评测与 CLI 单测全绿 + 在服务器 vllm_d 环境联动 /home/laip/zyx/models/vllm_scripts 按留 10GB 余量最大化吃满显存（如 GPU_MEMORY_UTILIZATION=0.80）拉起本地 vLLM 跑通 `ideakit run` 与 `ideakit eval`。"
       }
     ];
 

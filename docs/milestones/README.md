@@ -14,30 +14,30 @@
 | **Milestone 1** | ✅ 已验收 | `vllm_d` 无损绑定、`SQLiteCache`、`AsyncLLMGateway`、`UnifiedEmbeddingClient` + NumPy 几何库、`UnifiedLiteratureClient` 四重时间锁、4 类内存知识图构建器（`13/13` 单测通过） | `docs/SERVER_MILESTONES.md` |
 | **Milestone 2** | 👉 **当前执行** | 5 大可插拔原子算子库 (`operators/*.py`) + 第一批 9 个真开源方法 + 2 个标准基线 + ICML'26 `Verbalized Sampling` 全局抗坍缩插件 | [`M2_PIPELINE_AND_LOOP.md`](./M2_PIPELINE_AND_LOOP.md) |
 | **Milestone 3** | ⏳ 下一步 | 完善 `TreeQDEngine` (4 模式) 与 `CommunityEngine` (4 模式) + 第二批 8 个真开源方法预设（累计集齐 **19 个 `method=`**） | [`M3_TREE_AND_COMMUNITY.md`](./M3_TREE_AND_COMMUNITY.md) |
-| **Milestone 4** | ⏳ 收官交付 | 全开源顶会评测套件 (`CardNormalizer` + `InnoEval` + `TreeReview/POPPER` + 双盲对称 `IdeationArena` Elo + `Vendi/Yield`) + 完整 CLI + **`0-3` 卡低显存占比真实 `vLLM` 端到端实测** | [`M4_EVAL_CLI_AND_VLLM_LIVE.md`](./M4_EVAL_CLI_AND_VLLM_LIVE.md) |
+| **Milestone 4** | ⏳ 收官交付 | 全开源顶会评测套件 (`CardNormalizer` + `InnoEval` + `TreeReview/POPPER` + 双盲对称 `IdeationArena` Elo + `Vendi/Yield`) + 完整 CLI + **`0-3` 卡预留 10GB 吃满显存（如 `~0.80`）真实 `vLLM` 端到端实测** | [`M4_EVAL_CLI_AND_VLLM_LIVE.md`](./M4_EVAL_CLI_AND_VLLM_LIVE.md) |
 
 ---
 
-## 二、 共享 GPU (`0-3` 号卡) 低显存占比挂载 `vLLM` 实操指南
+## 二、 共享 GPU (`0-3` 号卡) 预留 10GB 余量最大化利用显存挂载 `vLLM` 指南
 
 服务器环境与脚本位置：
 - **Conda 环境**：`/home/laip/miniconda3/envs/vllm_d`
 - **已有模型部署脚本目录**：`/home/laip/zyx/models/vllm_scripts`
 
-### 1. 为什么要调低 `GPU_MEMORY_UTILIZATION`（以及如何免改原脚本启动）？
-- `vLLM` 的 `--gpu-memory-utilization`（脚本默认 `0.90`）是按**单卡物理总显存的百分比**申请（而非按剩余空闲显存百分比）。当 `0-3` 号卡上已有其他同学占用少量显存（例如占了 10%–20%）时，默认 `0.90` 会因 `空闲显存 < 0.90 × 总显存` 直接启动报错；调低该比例后，`vLLM` 会将「模型权重 + KV Cache」严格限制在设定阈值以内，**与卡上原有轻量任务安全共存、互不干扰**。
-- 由于部署脚本中使用了环境变量回退写法 `GPU_MEMORY_UTILIZATION="${GPU_MEMORY_UTILIZATION:-0.90}"`，**无需修改 `/home/laip/zyx/models/vllm_scripts` 下的原始脚本**，直接在命令行前置环境变量即可覆盖：
+### 1. 显存最大化分配公式（给卡上他人留 10GB 余量，其余尽量吃满如 `0.80+`）
+- `vLLM` 的 `--gpu-memory-utilization`（脚本默认 `0.90`）按**单卡物理总显存百分比**申请。当 `0-3` 号卡上已有他人占少量显存（如 3–6GB）时，`0.90` 可能刚好差一点无法启动；**但不要保守设成 `0.50` 浪费算力**——应**给他人预留 10GB 安全余量，其余空闲显存尽量全部吃满以最大化 KV Cache 并发吞吐**！
+- **精确计算公式**：
+  $$\text{GPU\_MEMORY\_UTILIZATION} = \min\left(0.88,\ \frac{\text{当前空闲显存 (GB)} - 10}{\text{单卡总显存 (GB)}}\right)$$
+  （例如 80GB 显卡他人仅用 4GB、空闲 76GB，留 10GB 后可用 66GB，`66 / 80 = 0.825` $\to$ 直接开 **`GPU_MEMORY_UTILIZATION=0.80` ~ `0.82`**！）
+- 由于部署脚本中使用了 `GPU_MEMORY_UTILIZATION="${GPU_MEMORY_UTILIZATION:-0.90}"`，**无需修改原脚本**，直接前置环境变量启动：
 
 ```bash
 # 1. 查看 0-3 号卡当前每张卡的剩余空闲显存
 nvidia-smi
 
-# 2. 激活 vllm_d 环境
+# 2. 激活 vllm_d 环境，按「留 10GB 余量、其余尽量吃满（如 0.80）」启动脚本
 conda activate vllm_d
-
-# 3. 挑选空闲显存充裕的卡（如单卡 2 号或双卡 2,3 号），按「(计划使用显存 / 单卡总显存)」设置比例
-#    例如 80GB 卡他人仅占 10GB，设 0.55（约用 44GB）还留有 26GB 安全余量：
-CUDA_VISIBLE_DEVICES=2 GPU_MEMORY_UTILIZATION=0.55 bash /home/laip/zyx/models/vllm_scripts/<挑选的LLM脚本>.sh
+CUDA_VISIBLE_DEVICES=2 GPU_MEMORY_UTILIZATION=0.80 bash /home/laip/zyx/models/vllm_scripts/<挑选的LLM脚本>.sh
 ```
 
 > **提示 1（上下文长度与 KV Cache）**：降低 `GPU_MEMORY_UTILIZATION` 后，若脚本默认 `--max-model-len` 设得极大（如 `131072`），KV Cache 可能会报空间不足；此时将 `MAX_MODEL_LEN=16384` 或 `32768` 一并传入即可稳定拉起（科研构思单次请求通常在 `4k–12k` tokens 内，`16384` / `32768` 完全充裕）。
@@ -68,5 +68,5 @@ CUDA_VISIBLE_DEVICES=2 GPU_MEMORY_UTILIZATION=0.55 bash /home/laip/zyx/models/vl
 ```text
 你正在 /home/laip/zyx/ideagen/IdeaKit 仓库中开发 ideakit（统一使用 /home/laip/miniconda3/envs/vllm_d/bin/python，严禁安装或改动任何环境包）。请先执行 git status（如有未提交改动先本地 commit）并执行 git pull --no-rebase origin main 同步最新文档，随后完整阅读 docs/milestones/M4_EVAL_CLI_AND_VLLM_LIVE.md，严格按照规范完成：
 1. Milestone 4 全开源顶会评测套件（CardNormalizer + InnoEval + TreePopper + 双盲对称 IdeationArena Elo + Vendi/Yield）与完整 CLI 命令开发，跑通全套离线 pytest 与 ruff 零告警；
-2. 只读检查 nvidia-smi（0-3 号共享卡空闲显存）与 /home/laip/zyx/models/vllm_scripts（严禁修改原脚本、严禁影响卡上他人进程），以调低的 GPU_MEMORY_UTILIZATION 在 vllm_d 环境下安全拉起或连接本地 vLLM，生成 configs/server_live.yaml 并跑通真实的 ideakit check-endpoint、ideakit run 与 ideakit eval 端到端实测，收尾清理临时进程、本地 git commit 并按文档末尾模板输出完整收官汇报。
+2. 只读检查 nvidia-smi（0-3 号共享卡空闲显存）与 /home/laip/zyx/models/vllm_scripts（严禁修改原脚本、严禁影响卡上他人进程），按「给他人预留 10GB 显存余量、其余尽量吃满（如 0.80 左右）」动态计算 GPU_MEMORY_UTILIZATION 在 vllm_d 环境下安全拉起或连接本地 vLLM，生成 configs/server_live.yaml 并跑通真实的 ideakit check-endpoint、ideakit run 与 ideakit eval 端到端实测，收尾清理临时进程、本地 git commit 并按文档末尾模板输出完整收官汇报。
 ```
