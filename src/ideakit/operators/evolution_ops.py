@@ -11,18 +11,21 @@ from pydantic import BaseModel, Field
 from ideakit.core.operator import EvolutionOperator
 from ideakit.core.registry import register_operator
 from ideakit.core.schema import CSResearchProposal, IdeaCard, IdeaSeed
-from ideakit.core.state import IdeationState
+from ideakit.core.state import BudgetExceededError, IdeationState
 
 
 def _uid(prefix: str) -> str:
     return f"{prefix}_{uuid.uuid4().hex[:8]}"
 
 
-def _card_rank_key(card: IdeaCard) -> tuple[float, float, float, float, float]:
+def _card_rank_key(card: IdeaCard) -> tuple[float, float, float, float, float, float, float, float]:
     s = card.scores
     return (
         float(s.get("swiss_points", 0.0)),
+        float(s.get("elo_rating", 0.0)),
         float(s.get("ucb_score", 0.0)),
+        float(s.get("mcts_value", 0.0)),
+        float(s.get("rigor_score", 0.0)),
         float(s.get("validator_mean", 0.0)),
         float(s.get("novelty_score", 0.0)),
         float(s.get("pattern_audit_score", 0.0)),
@@ -31,14 +34,18 @@ def _card_rank_key(card: IdeaCard) -> tuple[float, float, float, float, float]:
 
 def _composite_rank_score(card: IdeaCard) -> float:
     s = card.scores
-    if "swiss_points" in s:
-        return float(s["swiss_points"])
-    if "ucb_score" in s:
-        return float(s["ucb_score"])
-    if "validator_mean" in s:
-        return float(s["validator_mean"])
-    if "novelty_score" in s:
-        return float(s["novelty_score"])
+    for key in (
+        "swiss_points",
+        "elo_rating",
+        "ucb_score",
+        "mcts_value",
+        "rigor_score",
+        "validator_mean",
+        "novelty_score",
+        "beam_score",
+    ):
+        if key in s:
+            return float(s[key])
     return float(s.get("pattern_audit_score", 0.0))
 
 
@@ -149,6 +156,34 @@ class SeedToCardExpander(EvolutionOperator):
         return state
 
 
+def _deterministic_proposal_from_card(card: IdeaCard, pool_ids: list[str]) -> CSResearchProposal:
+    """Zero-LLM deterministic fallback converting an IdeaCard into a valid CSResearchProposal."""
+    grounding_ids = list(dict.fromkeys([*card.inspiration_paper_ids, *pool_ids]))
+    core_method = (card.core_method or card.protected_novel_core or card.title).strip()
+    experiment = (card.experiment_outline or "Run controlled pilot validation against strong baselines.").strip()
+    return CSResearchProposal(
+        proposal_id=_uid("prop"),
+        card_id=card.card_id,
+        title=card.title.strip(),
+        research_question=(card.research_question or f"How to address {card.title}?").strip(),
+        sota_bottleneck_analysis=(card.motivation_and_gap or "Identified gap in prior literature.").strip(),
+        formal_method_design=core_method,
+        datasets_and_metrics=["Standard domain benchmark (Accuracy / F1 / Efficiency)"],
+        strong_baselines=["Strongest published baseline in PaperPool"],
+        ablation_matrix=["Full method vs. w/o core mechanism"],
+        mvp_pilot_experiment=experiment,
+        compute_tier="academic_4_8x80g",
+        risk_factors_and_limitations=["Synthesized via deterministic budget-cap fallback."],
+        grounding_paper_ids=grounding_ids,
+        final_rank_score=_composite_rank_score(card),
+        evaluation_report={
+            "scores": dict(card.scores),
+            "critiques": list(card.critique_history),
+            "budget_fallback": True,
+        },
+    )
+
+
 @register_operator("card_to_proposal_finalizer")
 class CardToProposalFinalizer(EvolutionOperator):
     """Promote top-ranked IdeaCards into executable Tier-3 CSResearchProposals."""
@@ -161,8 +196,13 @@ class CardToProposalFinalizer(EvolutionOperator):
             return state
         k = max(1, self.top_k if self.top_k is not None else state.num_ideas)
         ranked_cards = sorted(state.cards, key=_card_rank_key, reverse=True)[:k]
-        runtime = state.get_runtime()
         pool_ids = [p.paper_id for p in state.knowledge.paper_pool.all_papers()[:6]]
+
+        if state.metadata.get("stopped_by_budget"):
+            state.proposals = [_deterministic_proposal_from_card(c, pool_ids) for c in ranked_cards]
+            return state
+
+        runtime = state.get_runtime()
 
         async def _finalize_one(idx: int, card: IdeaCard) -> CSResearchProposal:
             prompt = (
@@ -178,13 +218,18 @@ class CardToProposalFinalizer(EvolutionOperator):
                 "Provide formal_method_design, datasets_and_metrics, strong_baselines, "
                 "ablation_matrix, a falsifiable mvp_pilot_experiment, compute_tier, and risk_factors_and_limitations."
             )
-            out = await runtime.llm.agenerate_structured(
-                [{"role": "user", "content": prompt}],
-                _ProposalExpansionOutput,
-                role="default",
-                state=state,
-                step_name=f"finalize_proposal_{idx}",
-            )
+            try:
+                out = await runtime.llm.agenerate_structured(
+                    [{"role": "user", "content": prompt}],
+                    _ProposalExpansionOutput,
+                    role="default",
+                    state=state,
+                    step_name=f"finalize_proposal_{idx}",
+                )
+            except BudgetExceededError:
+                state.metadata["stopped_by_budget"] = True
+                return _deterministic_proposal_from_card(card, pool_ids)
+
             grounding_ids = list(dict.fromkeys([*card.inspiration_paper_ids, *pool_ids]))
             return CSResearchProposal(
                 proposal_id=_uid("prop"),

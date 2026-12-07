@@ -9,6 +9,7 @@ from pydantic import BaseModel
 
 from ideakit.backends.embeddings import (
     cluster_and_select_representatives,
+    compute_yield_mis,
     greedy_cosine_deduplicate,
 )
 from ideakit.core.operator import SelectorOperator
@@ -341,4 +342,165 @@ class LiteratureDataUnionSelector(SelectorOperator):
                 selected.append(c)
 
         state.cards = selected[:k]
+        return state
+
+
+@register_operator("yield_mis_selector")
+class YieldMISSelector(SelectorOperator):
+    """Select max quality-filtered semantically independent subset via MIS Yield (IDEAgent)."""
+
+    def __init__(
+        self,
+        quality_threshold: float = 0.5,
+        sim_threshold: float = 0.75,
+        top_k: int | None = None,
+    ) -> None:
+        self.quality_threshold = quality_threshold
+        self.sim_threshold = sim_threshold
+        self.top_k = top_k
+
+    async def arun(self, state: IdeationState) -> IdeationState:
+        if not state.cards:
+            state.metadata["yield_mis_size"] = 0
+            return state
+
+        runtime = state.get_runtime()
+        texts = [f"{c.title}\n{c.core_method}" for c in state.cards]
+        embs = await runtime.embeddings.aembed(texts, state=state)
+
+        def _quality(c: IdeaCard) -> float:
+            s = c.scores
+            if "rigor_score" in s:
+                return float(s["rigor_score"])
+            if "validator_mean" in s:
+                return float(s["validator_mean"]) / 5.0
+            if "novelty_score" in s:
+                return float(s["novelty_score"]) / 10.0
+            if "mcts_value" in s:
+                return float(s["mcts_value"])
+            return 0.7
+
+        scores = [_quality(c) for c in state.cards]
+        yield_count, selected_indices = compute_yield_mis(
+            scores,
+            embs,
+            quality_threshold=self.quality_threshold,
+            sim_threshold=self.sim_threshold,
+        )
+        state.metadata["yield_mis_size"] = yield_count
+        limit = max(1, self.top_k if self.top_k is not None else state.num_ideas)
+
+        if yield_count > 0:
+            chosen = [state.cards[i] for i in selected_indices]
+            chosen.sort(key=_card_composite_score, reverse=True)
+            state.cards = chosen[: max(limit, len(chosen))] if self.top_k is None else chosen[:limit]
+            return state
+
+        # Safeguard #3: non-empty fallback when high threshold filters out all candidates
+        order = sorted(range(len(state.cards)), key=lambda i: (-scores[i], i))
+        ordered_cards = [state.cards[i] for i in order]
+        ordered_embs = embs[order]
+        deduped, _ = greedy_cosine_deduplicate(ordered_cards, ordered_embs, threshold=self.sim_threshold)
+        state.cards = (deduped or ordered_cards)[:limit]
+        return state
+
+
+@register_operator("pairwise_elo_ranker")
+class PairwiseEloRanker(SelectorOperator):
+    """Rank IdeaCards via pairwise interestingness comparisons and K=32 Logistic Elo updates (SciMuse)."""
+
+    def __init__(
+        self,
+        rounds: int = 3,
+        k_factor: float = 32.0,
+        initial_rating: float = 1000.0,
+        swap_positions: bool = True,
+    ) -> None:
+        self.rounds = max(1, rounds)
+        self.k_factor = float(k_factor)
+        self.initial_rating = float(initial_rating)
+        self.swap_positions = swap_positions
+
+    async def arun(self, state: IdeationState) -> IdeationState:
+        cards = state.cards
+        if not cards:
+            return state
+        if len(cards) == 1:
+            cards[0].scores["elo_rating"] = self.initial_rating
+            return state
+
+        runtime = state.get_runtime()
+        ratings: dict[str, float] = {
+            c.card_id: float(c.scores.get("elo_rating", self.initial_rating))
+            for c in cards
+        }
+        card_by_id = {c.card_id: c for c in cards}
+        played_pairs: set[frozenset[str]] = set()
+        elo_history: list[dict[str, float | str]] = []
+
+        async def _compare_once(first: IdeaCard, second: IdeaCard, tag: str) -> str:
+            prompt = (
+                f"Topic: {state.topic}\n"
+                "Judge which cross-disciplinary research card has higher scientific interestingness and surprise.\n"
+                f"[A] {first.title}: {first.core_method}\n"
+                f"[B] {second.title}: {second.core_method}\n"
+                "Return winner ('A', 'B', or 'TIE')."
+            )
+            out = await runtime.llm.agenerate_structured(
+                [{"role": "user", "content": prompt}],
+                _PairwiseJudgmentOutput,
+                role="critic",
+                state=state,
+                step_name=f"elo_compare_{tag}",
+            )
+            return out.winner
+
+        for round_idx in range(self.rounds):
+            ordered_ids = sorted(ratings.keys(), key=lambda cid: -ratings[cid])
+            pairings = _find_swiss_pairing(ordered_ids, played_pairs)
+            if not pairings:
+                # Fallback round-robin slice if all pairs exhausted
+                pairings = [
+                    (ordered_ids[i], ordered_ids[i + 1])
+                    for i in range(0, len(ordered_ids) - 1, 2)
+                ]
+            if not pairings:
+                break
+
+            for match_idx, (cid_a, cid_b) in enumerate(pairings):
+                played_pairs.add(frozenset((cid_a, cid_b)))
+                card_a, card_b = card_by_id[cid_a], card_by_id[cid_b]
+                if self.swap_positions:
+                    w_ab, w_ba = await asyncio.gather(
+                        _compare_once(card_a, card_b, f"r{round_idx}_m{match_idx}_ab"),
+                        _compare_once(card_b, card_a, f"r{round_idx}_m{match_idx}_ba"),
+                    )
+                    score_a = (0.5 if w_ab == "A" else (0.25 if w_ab == "TIE" else 0.0)) + (
+                        0.5 if w_ba == "B" else (0.25 if w_ba == "TIE" else 0.0)
+                    )
+                else:
+                    w = await _compare_once(card_a, card_b, f"r{round_idx}_m{match_idx}")
+                    score_a = 1.0 if w == "A" else (0.5 if w == "TIE" else 0.0)
+                score_b = 1.0 - score_a
+
+                ra, rb = ratings[cid_a], ratings[cid_b]
+                exp_a = 1.0 / (1.0 + 10.0 ** ((rb - ra) / 400.0))
+                exp_b = 1.0 - exp_a
+                ratings[cid_a] = ra + self.k_factor * (score_a - exp_a)
+                ratings[cid_b] = rb + self.k_factor * (score_b - exp_b)
+                elo_history.append(
+                    {
+                        "round": float(round_idx),
+                        "a": cid_a,
+                        "b": cid_b,
+                        "score_a": score_a,
+                        "elo_a": round(ratings[cid_a], 2),
+                        "elo_b": round(ratings[cid_b], 2),
+                    }
+                )
+
+        for c in cards:
+            c.scores["elo_rating"] = round(ratings[c.card_id], 4)
+        state.cards = sorted(cards, key=lambda c: -c.scores.get("elo_rating", self.initial_rating))
+        state.metadata["scimuse_elo_history"] = elo_history
         return state

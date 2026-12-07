@@ -12,7 +12,16 @@ from ideakit.core.config import (
     LiteratureConfig,
     RuntimeModelRouting,
 )
-from ideakit.core.engines import CommunityEngine, LoopEngine, PipelineEngine, TreeQDEngine
+from ideakit.core.engines import (
+    CommunityEngine,
+    LoopEngine,
+    PipelineEngine,
+    QDArchive,
+    QDNicheEntry,
+    SearchTree,
+    SearchTreeNode,
+    TreeQDEngine,
+)
 from ideakit.core.knowledge import (
     CitationChain,
     ConceptGraph,
@@ -150,9 +159,13 @@ __all__ = [
     "PaperRecord",
     "PipelineEngine",
     "ProposerOperator",
+    "QDArchive",
+    "QDNicheEntry",
     "RuntimeModelRouting",
     "RuntimeResources",
     "ScholarGraph",
+    "SearchTree",
+    "SearchTreeNode",
     "SelectorOperator",
     "TreeQDEngine",
     "__version__",

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import random
 from typing import Any
 
 from pydantic import BaseModel, Field
@@ -11,7 +12,7 @@ from ideakit.backends.literature import deduplicate_and_merge_papers
 from ideakit.core.knowledge import CitationChain
 from ideakit.core.operator import GroundingOperator
 from ideakit.core.registry import register_operator
-from ideakit.core.schema import EmpiricalObservation, PaperRecord
+from ideakit.core.schema import AuthorProfile, EmpiricalObservation, PaperRecord
 from ideakit.core.state import IdeationState
 
 
@@ -34,6 +35,16 @@ class _SyntheticObservationItem(BaseModel):
 
 class _SyntheticObservationsOutput(BaseModel):
     observations: list[_SyntheticObservationItem] = Field(default_factory=list)
+
+
+class _InspirationGroupItem(BaseModel):
+    paper_ids: list[str] = Field(default_factory=list)
+    complementarity_reason: str = ""
+    score: float = Field(default=0.8, ge=0.0, le=1.0)
+
+
+class _InspirationScreeningOutput(BaseModel):
+    groups: list[_InspirationGroupItem] = Field(default_factory=list)
 
 
 def _format_paper_snippets(papers: list[PaperRecord], max_papers: int = 8) -> str:
@@ -361,4 +372,196 @@ class EmpiricalObservationIngestor(GroundingOperator):
                         metric_or_error=item.metric_or_error,
                     )
                 )
+        return state
+
+
+@register_operator("evolutionary_inspiration_screener")
+class EvolutionaryInspirationScreener(GroundingOperator):
+    """Screen PaperPool for structurally complementary inspiration groups (MOOSE-Chem)."""
+
+    def __init__(self, num_groups: int = 3, group_size: int = 3) -> None:
+        self.num_groups = max(1, num_groups)
+        self.group_size = max(1, group_size)
+
+    async def arun(self, state: IdeationState) -> IdeationState:
+        papers = state.knowledge.paper_pool.all_papers()
+        if not papers:
+            state.metadata["screened_inspirations"] = []
+            return state
+
+        runtime = state.get_runtime()
+        prompt = (
+            f"Topic: {state.topic}\n"
+            f"Candidate literature pool:\n{_format_paper_snippets(papers, max_papers=12)}\n\n"
+            f"Select up to {self.num_groups} complementary inspiration paper groups "
+            f"(each referencing {self.group_size} paper_ids) based on structural bottleneck complementarity "
+            "rather than superficial lexical overlap."
+        )
+        out = await runtime.llm.agenerate_structured(
+            [{"role": "user", "content": prompt}],
+            _InspirationScreeningOutput,
+            role="cheap",
+            state=state,
+            step_name="moose_inspiration_screening",
+        )
+        valid_ids = {p.paper_id for p in papers}
+        groups: list[dict[str, Any]] = []
+        for grp in out.groups:
+            filtered = [pid for pid in grp.paper_ids if pid in valid_ids]
+            if not filtered:
+                filtered = [p.paper_id for p in papers[: self.group_size]]
+            groups.append(
+                {
+                    "paper_ids": filtered[: self.group_size],
+                    "complementarity_reason": grp.complementarity_reason.strip(),
+                    "score": float(grp.score),
+                }
+            )
+        if not groups:
+            for i in range(0, min(len(papers), self.num_groups * self.group_size), self.group_size):
+                chunk = papers[i : i + self.group_size]
+                groups.append(
+                    {
+                        "paper_ids": [p.paper_id for p in chunk],
+                        "complementarity_reason": "Structural diversity partition across PaperPool.",
+                        "score": 0.75,
+                    }
+                )
+        groups.sort(key=lambda g: g["score"], reverse=True)
+        state.metadata["screened_inspirations"] = groups[: self.num_groups]
+        return state
+
+
+@register_operator("scholar_graph_builder")
+class ScholarGraphBuilder(GroundingOperator):
+    """Retrieve literature and populate ScholarGraph bipartite author-paper network (VirSci / ResearchTown)."""
+
+    def __init__(self, limit_per_source: int = 10) -> None:
+        self.limit_per_source = max(1, limit_per_source)
+
+    async def arun(self, state: IdeationState) -> IdeationState:
+        runtime = state.get_runtime()
+        if not state.knowledge.paper_pool.all_papers():
+            papers = await runtime.literature.search_papers(
+                state.topic,
+                limit_per_source=self.limit_per_source,
+                cutoff_date=state.config.literature.cutoff_date,
+            )
+            state.knowledge.paper_pool.add_papers(papers)
+
+        pool_papers = state.knowledge.paper_pool.all_papers()
+        state.knowledge.scholar_graph.populate_from_papers(pool_papers)
+
+        # Ensure sufficient scholar nodes exist even when mock/sparse metadata omits authorships
+        if len(state.knowledge.scholar_graph.scholars) < 4 and pool_papers:
+            synthetic_profiles = [
+                AuthorProfile(
+                    author_id="syn_auth_lead",
+                    name="Dr. Elena Vance",
+                    affiliation="Systems & Inference Lab",
+                    research_topics=["Systems Optimization", "Memory Compression", state.topic],
+                ),
+                AuthorProfile(
+                    author_id="syn_auth_co",
+                    name="Dr. Marcus Chen",
+                    affiliation="Systems & Inference Lab",
+                    research_topics=["Speculative Decoding", "Memory Compression"],
+                ),
+                AuthorProfile(
+                    author_id="syn_auth_theo",
+                    name="Prof. Priya Nair",
+                    affiliation="Statistical Learning Institute",
+                    research_topics=["Information Theory", "Spectral Bounds"],
+                ),
+                AuthorProfile(
+                    author_id="syn_auth_eval",
+                    name="Dr. Lukas Weber",
+                    affiliation="Benchmarking & Alignment Center",
+                    research_topics=["Evaluation Calibration", "Long-Context Reasoning"],
+                ),
+            ]
+            augmented: list[PaperRecord] = []
+            for idx, p in enumerate(pool_papers):
+                if p.authors:
+                    augmented.append(p)
+                    continue
+                assigned = [
+                    synthetic_profiles[idx % len(synthetic_profiles)],
+                    synthetic_profiles[(idx + 1) % len(synthetic_profiles)],
+                ]
+                augmented.append(p.model_copy(update={"authors": assigned}))
+            state.knowledge.paper_pool.add_papers(augmented)
+            state.knowledge.scholar_graph.populate_from_papers(augmented)
+            # Also guarantee at least 4 scholars are registered
+            for sp in synthetic_profiles:
+                if sp.author_id not in state.knowledge.scholar_graph.scholars:
+                    target_pid = pool_papers[0].paper_id
+                    state.knowledge.scholar_graph.populate_from_papers(
+                        [pool_papers[0].model_copy(update={"authors": [sp]})]
+                    )
+                    _ = target_pid
+        return state
+
+
+@register_operator("concept_path_sampler")
+class ConceptPathSampler(GroundingOperator):
+    """Sample multi-hop paths c_1 -> ... -> c_L across ConceptGraph (SciAgents)."""
+
+    def __init__(
+        self,
+        num_paths: int = 3,
+        min_len: int = 3,
+        max_len: int = 5,
+        seed: int = 42,
+    ) -> None:
+        self.num_paths = max(1, num_paths)
+        self.min_len = max(2, min_len)
+        self.max_len = max(self.min_len, max_len)
+        self.seed = seed
+
+    async def arun(self, state: IdeationState) -> IdeationState:
+        cg = state.knowledge.concept_graph
+        if not cg.concepts and state.knowledge.paper_pool.all_papers():
+            cg.populate_from_papers(state.knowledge.paper_pool.all_papers())
+
+        nodes = sorted(cg.concepts)
+        if not nodes:
+            nodes = [state.topic, "Algorithmic Efficiency", "Theoretical Bounds", "Empirical Scaling"]
+            for i in range(len(nodes) - 1):
+                cg.add_edge(nodes[i], nodes[i + 1], weight=1.0)
+
+        rng = random.Random(self.seed)
+        paths: list[list[str]] = []
+
+        # Order start nodes prioritizing bridging pairs or high-degree nodes
+        bridges = cg.find_bridging_concept_pairs(top_k=self.num_paths)
+        start_candidates = [a for a, _, _ in bridges] + [
+            c for c in nodes if c not in {a for a, _, _ in bridges}
+        ]
+
+        for p_idx in range(self.num_paths):
+            start = start_candidates[p_idx % len(start_candidates)]
+            target_len = min(
+                max(self.min_len, min(self.max_len, len(nodes))),
+                self.min_len + (p_idx % (self.max_len - self.min_len + 1)),
+            )
+            path = [start]
+            visited = {start}
+            cur = start
+            while len(path) < target_len:
+                nbrs = [n for n, _ in cg.neighbors(cur) if n not in visited]
+                if nbrs:
+                    nxt = rng.choice(nbrs[: min(3, len(nbrs))])
+                else:
+                    remaining = [n for n in nodes if n not in visited]
+                    if not remaining:
+                        break
+                    nxt = rng.choice(remaining)
+                path.append(nxt)
+                visited.add(nxt)
+                cur = nxt
+            if len(path) >= 2:
+                paths.append(path)
+
+        state.metadata["sciagents_concept_paths"] = paths
         return state

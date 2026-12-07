@@ -15,7 +15,7 @@
   - 目标文件：`src/ideakit/operators/*.py`, `src/ideakit/methods/{baselines,pipeline_methods,loop_methods}.py`, `tests/test_pipeline_and_loop_methods.py`
   - 覆盖方法：`vanilla`, `bon_rag`, `stanford_ideator`, `chain_of_ideas`, `ideaspark`, `scipip`, `research_agent`, `scimon`, `nova`, `ai_scientist_ideator`, `hyporefine` (+ `use_verbalized_sampling`)
   - 验收命令：`pytest tests/test_pipeline_and_loop_methods.py -v`
-- [ ] **Milestone 3：第二批进阶开源方法合并（Tree/QD 搜索 & 学术社区图引擎 共 7 方法）**
+- [x] **Milestone 3：第二批进阶开源方法合并（Tree/QD 搜索 & 学术社区图引擎 共 7 方法）**
   - 目标文件：`src/ideakit/methods/{tree_qd_methods,community_methods}.py`, `tests/test_tree_and_community_methods.py`
   - 覆盖方法：`moose_hierarchical`, `iris_mcts`, `flowpie`, `ideagent_qd`, `virsci`, `research_town`, `scimuse`, `sciagents`
   - 验收命令：`pytest tests/test_tree_and_community_methods.py -v`
