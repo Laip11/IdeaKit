@@ -4,10 +4,16 @@ from __future__ import annotations
 
 import asyncio
 import uuid
-from typing import Literal
+from typing import Any, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
+from ideakit.core.coercion import (
+    as_clean_str,
+    coerce_bool,
+    coerce_compute_tier,
+    coerce_str_list,
+)
 from ideakit.core.operator import EvolutionOperator
 from ideakit.core.registry import register_operator
 from ideakit.core.schema import CSResearchProposal, IdeaCard, IdeaSeed
@@ -56,6 +62,11 @@ class _CardExpansionOutput(BaseModel):
     core_method: str
     experiment_outline: str
 
+    @field_validator("title", "research_question", "motivation_and_gap", "core_method", "experiment_outline", mode="before")
+    @classmethod
+    def _coerce_strs(cls, value: Any) -> str:
+        return as_clean_str(value)
+
 
 class _ProposalExpansionOutput(BaseModel):
     title: str
@@ -74,6 +85,34 @@ class _ProposalExpansionOutput(BaseModel):
     ] = "academic_4_8x80g"
     risk_factors_and_limitations: list[str] = Field(default_factory=list)
 
+    @field_validator(
+        "title",
+        "research_question",
+        "sota_bottleneck_analysis",
+        "formal_method_design",
+        "mvp_pilot_experiment",
+        mode="before",
+    )
+    @classmethod
+    def _coerce_prop_strs(cls, value: Any) -> str:
+        return as_clean_str(value)
+
+    @field_validator("compute_tier", mode="before")
+    @classmethod
+    def _coerce_tier(cls, value: Any) -> str:
+        return coerce_compute_tier(value)
+
+    @field_validator(
+        "datasets_and_metrics",
+        "strong_baselines",
+        "ablation_matrix",
+        "risk_factors_and_limitations",
+        mode="before",
+    )
+    @classmethod
+    def _coerce_lists(cls, value: Any) -> list[str]:
+        return coerce_str_list(value)
+
 
 class _CardRefinementOutput(BaseModel):
     title: str = ""
@@ -84,10 +123,24 @@ class _CardRefinementOutput(BaseModel):
     protected_novel_core: str = ""
     review_summary: str = ""
 
+    @field_validator(
+        "title",
+        "research_question",
+        "motivation_and_gap",
+        "core_method",
+        "experiment_outline",
+        "protected_novel_core",
+        "review_summary",
+        mode="before",
+    )
+    @classmethod
+    def _coerce_ref_strs(cls, value: Any) -> str:
+        return as_clean_str(value)
+
 
 class _NovaExpansionOutput(BaseModel):
-    refined_seeds: list[dict[str, str]] = Field(default_factory=list)
-    new_seeds: list[dict[str, str]] = Field(default_factory=list)
+    refined_seeds: list[dict[str, Any]] = Field(default_factory=list)
+    new_seeds: list[dict[str, Any]] = Field(default_factory=list)
 
 
 class _ReflectionOutput(BaseModel):
@@ -96,6 +149,16 @@ class _ReflectionOutput(BaseModel):
     refined_experiment: str = ""
     reflection_note: str = ""
     discard: bool = False
+
+    @field_validator("refined_title", "refined_method", "refined_experiment", "reflection_note", mode="before")
+    @classmethod
+    def _coerce_refl_strs(cls, value: Any) -> str:
+        return as_clean_str(value)
+
+    @field_validator("discard", mode="before")
+    @classmethod
+    def _coerce_discard(cls, value: Any) -> bool:
+        return coerce_bool(value, default=False)
 
 
 class _CounterexampleCardsOutput(BaseModel):
@@ -374,25 +437,32 @@ class NovaIterativeExpander(EvolutionOperator):
         )
         seed_by_id = {s.seed_id: s for s in state.seeds}
         for item in out.refined_seeds:
-            sid = item.get("seed_id", "")
+            if not isinstance(item, dict):
+                continue
+            sid = as_clean_str(item.get("seed_id"))
             if sid in seed_by_id:
                 s = seed_by_id[sid]
-                if item.get("title"):
-                    s.title = item["title"].strip()
-                if item.get("bottleneck"):
-                    s.bottleneck = item["bottleneck"].strip()
-                if item.get("core_insight"):
-                    s.core_insight = item["core_insight"].strip()
+                new_title = as_clean_str(item.get("title"))
+                new_bneck = as_clean_str(item.get("bottleneck"))
+                new_ins = as_clean_str(item.get("core_insight"))
+                if new_title:
+                    s.title = new_title
+                if new_bneck:
+                    s.bottleneck = new_bneck
+                if new_ins:
+                    s.core_insight = new_ins
 
         for item in out.new_seeds[: self.spawn_new_seeds]:
-            title = (item.get("title") or "").strip()
+            if not isinstance(item, dict):
+                continue
+            title = as_clean_str(item.get("title"))
             if title:
                 state.seeds.append(
                     IdeaSeed(
                         seed_id=_uid("nova_seed"),
                         title=title,
-                        bottleneck=(item.get("bottleneck") or "Identified literature gap").strip(),
-                        core_insight=(item.get("core_insight") or title).strip(),
+                        bottleneck=as_clean_str(item.get("bottleneck"), "Identified literature gap"),
+                        core_insight=as_clean_str(item.get("core_insight"), title),
                         lineage_id="nova_spawn",
                     )
                 )

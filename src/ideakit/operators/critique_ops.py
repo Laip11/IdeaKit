@@ -4,12 +4,14 @@ from __future__ import annotations
 
 import asyncio
 import math
+from typing import Any
 
 import numpy as np
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 from ideakit.backends.embeddings import l2_normalize
 from ideakit.backends.literature import deduplicate_and_merge_papers
+from ideakit.core.coercion import as_clean_str, coerce_bool, coerce_float_in_range, coerce_str_list
 from ideakit.core.operator import CritiqueOperator
 from ideakit.core.registry import register_operator
 from ideakit.core.schema import IdeaCard, PaperRecord
@@ -22,6 +24,21 @@ class _CollisionJudgmentOutput(BaseModel):
     is_collision: bool = False
     overlap_explanation: str = ""
 
+    @field_validator("novelty_score", mode="before")
+    @classmethod
+    def _coerce_nov(cls, value: Any) -> float:
+        return coerce_float_in_range(value, 1.0, 10.0, default=7.0)
+
+    @field_validator("is_collision", mode="before")
+    @classmethod
+    def _coerce_col(cls, value: Any) -> bool:
+        return coerce_bool(value, default=False)
+
+    @field_validator("overlap_explanation", mode="before")
+    @classmethod
+    def _coerce_expl(cls, value: Any) -> str:
+        return as_clean_str(value)
+
 
 class _FiveCriteriaOutput(BaseModel):
     clarity: float = Field(default=4.0, ge=1.0, le=5.0)
@@ -31,16 +48,51 @@ class _FiveCriteriaOutput(BaseModel):
     significance: float = Field(default=4.0, ge=1.0, le=5.0)
     feedback: str = ""
 
+    @field_validator("clarity", "relevance", "originality", "feasibility", "significance", mode="before")
+    @classmethod
+    def _coerce_dim(cls, value: Any) -> float:
+        return coerce_float_in_range(value, 1.0, 5.0, default=4.0)
+
+    @field_validator("feedback", mode="before")
+    @classmethod
+    def _coerce_fb(cls, value: Any) -> str:
+        return as_clean_str(value)
+
 
 class _PatternAuditOutput(BaseModel):
     pattern_audit_score: float = Field(default=7.0, ge=1.0, le=10.0)
     flaw_findings: list[str] = Field(default_factory=list)
     remediation: str = ""
 
+    @field_validator("pattern_audit_score", mode="before")
+    @classmethod
+    def _coerce_score(cls, value: Any) -> float:
+        return coerce_float_in_range(value, 1.0, 10.0, default=7.0)
+
+    @field_validator("flaw_findings", mode="before")
+    @classmethod
+    def _coerce_flaws(cls, value: Any) -> list[str]:
+        return coerce_str_list(value)
+
+    @field_validator("remediation", mode="before")
+    @classmethod
+    def _coerce_rem(cls, value: Any) -> str:
+        return as_clean_str(value)
+
 
 class _ObsVerdictItem(BaseModel):
     obs_id: str
     explained: bool = True
+
+    @field_validator("obs_id", mode="before")
+    @classmethod
+    def _coerce_id(cls, value: Any) -> str:
+        return as_clean_str(value)
+
+    @field_validator("explained", mode="before")
+    @classmethod
+    def _coerce_exp(cls, value: Any) -> bool:
+        return coerce_bool(value, default=True)
 
 
 class _CounterexampleEvalOutput(BaseModel):

@@ -7,7 +7,7 @@ from collections.abc import Sequence
 from typing import Any, Literal
 
 import numpy as np
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 from ideakit.backends.embeddings import (
     UnifiedEmbeddingClient,
@@ -15,6 +15,7 @@ from ideakit.backends.embeddings import (
     compute_yield_mis,
     cosine_similarity_matrix,
 )
+from ideakit.core.coercion import as_clean_str, coerce_winner
 from ideakit.core.config import IdeaKitConfig
 from ideakit.core.schema import CSResearchProposal, IdeaCard
 from ideakit.core.state import IdeationState, RuntimeResources
@@ -57,6 +58,18 @@ class ArenaLeaderboard(BaseModel):
 class _MultiDimMatchJudgment(BaseModel):
     winners: dict[str, Literal["A", "B", "TIE"]] = Field(default_factory=dict)
     rationale: str = ""
+
+    @field_validator("winners", mode="before")
+    @classmethod
+    def _coerce_winners(cls, value: Any) -> dict[str, Literal["A", "B", "TIE"]]:
+        if not isinstance(value, dict):
+            return {}
+        return {as_clean_str(k): coerce_winner(v) for k, v in value.items() if as_clean_str(k)}
+
+    @field_validator("rationale", mode="before")
+    @classmethod
+    def _coerce_rat(cls, value: Any) -> str:
+        return as_clean_str(value)
 
 
 def _extract_item_text_and_score(item: CSResearchProposal | IdeaCard) -> tuple[str, float]:

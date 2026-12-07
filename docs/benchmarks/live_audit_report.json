@@ -1,0 +1,1381 @@
+{
+  "meta": {
+    "timestamp_utc": "2026-12-07T18:39:56.833200+00:00",
+    "base_url": "http://127.0.0.1:9015/v1",
+    "model": "Qwen3.5-9B",
+    "topic": "Adaptive test-time compute allocation for reasoning LLMs",
+    "gpu_summary": "GPU 0 NVIDIA RTX PRO 5000 72GB Blackwell (73415 MiB)"
+  },
+  "methods": {
+    "virsci": {
+      "case_id": "virsci",
+      "method": "virsci",
+      "label": "virsci",
+      "engine": "CommunityEngine",
+      "venue": "ACL 2025 Main",
+      "status": "PASS",
+      "elapsed_sec": 388.53,
+      "num_proposals": 2,
+      "llm_calls": 7,
+      "embedding_calls": 0,
+      "prompt_tokens": 4909,
+      "completion_tokens": 29035,
+      "total_tokens": 33944,
+      "reasoning_trace_count": 7,
+      "stopped_by_budget": false,
+      "proposals_complete": true,
+      "proposal_titles": [
+        "Lagrangian Dual-Based Constrained Policy Optimization for Test-Time Compute Allocation",
+        "Oracle-Guided Adaptive Compute with Confidence-Based Pruning"
+      ],
+      "proposals_dump": [
+        {
+          "proposal_id": "prop_dc2d667b",
+          "card_id": "card_virsci_ef3364eb",
+          "title": "Lagrangian Dual-Based Constrained Policy Optimization for Test-Time Compute Allocation",
+          "research_question": "How can we mathematically guarantee hard budget compliance while optimizing compute usage for reasoning accuracy under strict latency constraints?",
+          "sota_bottleneck_analysis": "Current test-time scaling methods (e.g., Self-Consistency, Early Exit) lack theoretical convergence guarantees for compute allocation. Heuristic approaches often violate hard budget constraints (overspending tokens) or fail to maximize accuracy within strict latency windows. Existing optimization methods rely on iterative dual solving at inference time, incurring prohibitive overhead, while reward estimators suffer from high variance without formal smoothing mechanisms.",
+          "formal_method_design": "We formulate adaptive token allocation as a Constrained Markov Decision Process (CMDP) and optimize using Constrained Policy Optimization (CPO). To address reward variance, we integrate a lightweight pre-trained verifier as a critic to smooth the reward signal via self-consistency sampling. To mitigate dual-solving overhead, we implement amortized inference where Lagrangian multipliers are predicted by an auxiliary MLP conditioned on input embeddings, replacing per-step iterative quadratic programming. We apply KL-divergence regularization to the policy update to ensure stability against distribution shift in the training data.",
+          "datasets_and_metrics": [
+            "GSM8K (Math Reasoning)",
+            "MATH (Complex Math)",
+            "HumanEval (Coding)",
+            "StrategyQA (Factual Reasoning)",
+            "ProofWriter (Logical Deduction)",
+            "Accuracy (Pass@1)",
+            "Total Inference Latency (ms)",
+            "Memory Footprint (KV Cache Usage)",
+            "Budget Adherence Rate (% deviation from limit)"
+          ],
+          "strong_baselines": [
+            "Vanilla Inference (Fixed Compute)",
+            "Early Exit (RoPE-Exit)",
+            "Dynamic Token Pruning (Linear Pruning)",
+            "Self-Consistency (Unbounded Compute)",
+            "Test-Time Scaling with Heuristic Pruning"
+          ],
+          "ablation_matrix": [
+            "Remove Lagrangian Duals (Heuristic Multipliers)",
+            "Remove Verifier Critic (Raw Reward Signals)",
+            "Remove Amortized Duals (Iterative QP per Step)",
+            "Fixed Budget vs Adaptive Policy",
+            "With/Without KL-Regularization"
+          ],
+          "mvp_pilot_experiment": "Train the allocation policy on a subset of GSM8K (2,000 samples) using a base Llama-3-8B model. Validate on a held-out test set of 100 examples. Measure the trade-off between accuracy and token budget adherence. Verify that the amortized multiplier prediction reduces latency by >30% compared to iterative dual solving while maintaining >95% budget compliance.",
+          "compute_tier": "academic_4_8x80g",
+          "risk_factors_and_limitations": [
+            "Lightweight verifier may hallucinate reward signals, leading to suboptimal policies.",
+            "Amortized inference may introduce distribution shift errors if input difficulty varies significantly from training.",
+            "Constrained optimization may struggle with highly stochastic environments requiring exploration.",
+            "Generalization to coding tasks (HumanEval) may differ from mathematical reasoning benchmarks.",
+            "Hardware overhead of auxiliary MLP for multiplier prediction must be quantified to ensure net efficiency gains."
+          ],
+          "grounding_paper_ids": [
+            "W7154702287",
+            "W4416143515",
+            "W4416506165",
+            "W7133208025",
+            "W7203911768",
+            "W7148442901"
+          ],
+          "final_rank_score": 3.75,
+          "evaluation_report": {
+            "scores": {
+              "inter_review_score": 7.5,
+              "validator_mean": 3.75
+            },
+            "critiques": [
+              "[VirSci IntraTeam] Synthesized via balanced scholar discussion.",
+              "[VirSci InterTeam score=7.5] The proposal addresses a critical need in efficient LLM inference by leveraging mathematical optimization for test-time compute allocation. The use of Constrained Policy Optimization (CPO) with Lagrangian duality aligns well with the panel's expertise in optimization and statistics. However, the reliance on a lightweight oracle for reward estimation is a significant risk; inaccurate reward signals could lead to suboptimal policies or high variance. Furthermore, the computational overhead of solving the dual problem at each inference step is not quantified, potentially negating efficiency gains. The baseline comparisons are vague, and evaluation metrics lack latency and memory considerations."
+            ]
+          }
+        },
+        {
+          "proposal_id": "prop_9e7270c8",
+          "card_id": "card_virsci_1989529a",
+          "title": "Oracle-Guided Adaptive Compute with Confidence-Based Pruning",
+          "research_question": "How can we dynamically adjust compute tokens in real-time using lightweight verification signals to balance reasoning depth and inference efficiency under strict latency constraints?",
+          "sota_bottleneck_analysis": "Standard test-time scaling methods (e.g., Tree of Thoughts, CoT) allocate a static compute budget regardless of sample difficulty, resulting in significant waste on trivial samples and insufficient depth on hard ones. Current optimization lacks a formal cost-constrained objective that accounts for the overhead of verification itself, leading to high p99 latency and unpredictable inference costs in production environments.",
+          "formal_method_design": "We propose a Constrained Portfolio Optimization (CPO) framework. Let $\\mathcal{M}$ be the reasoning model and $\\mathcal{O}$ be the lightweight oracle verifier. The objective is to minimize total expected cost $J = \\mathbb{E}[C_{oracle} + C_{compute}]$ subject to $P(Accuracy \\geq \\tau_{acc}) \\geq \\beta$. The oracle $\\mathcal{O}$ estimates confidence $c(x, y_k)$ for intermediate states. Compute tokens $N$ are allocated dynamically: $N_{next} = N_{base} + \\mathbb{I}(c < \\theta) \\cdot \\Delta N$. The oracle is trained via distillation on failed reasoning traces. A fallback mechanism triggers full-depth search if oracle confidence falls below a safety threshold $\\theta_{safe}$, ensuring robustness against oracle errors. Latency bounds are explicitly modeled as constraints in the CPO objective.",
+          "datasets_and_metrics": [
+            "GSM8K (Mathematical Reasoning)",
+            "MATH (Advanced Math)",
+            "HumanEval (Code Generation)",
+            "StrategyQA (Commonsense Reasoning)",
+            "Metrics: Accuracy (%), p50 Latency (ms), p95 Latency (ms), p99 Latency (ms), Oracle Overhead Ratio (%), Total Compute Savings (%)"
+          ],
+          "strong_baselines": [
+            "Static Compute Budget (Baseline)",
+            "Self-Consistency with k=10",
+            "Speculative Decoding (vLLM)",
+            "Dynamic Sampling (Llama-3-8B-Instruct)",
+            "ReAct Framework"
+          ],
+          "ablation_matrix": [
+            "Oracle Model Size (MLP vs. Small Transformer)",
+            "Confidence Threshold Sensitivity (0.5, 0.7, 0.9)",
+            "Fallback Mechanism (None vs. Full Search)",
+            "Verification Signal Type (Self-Consistency vs. External Oracle)",
+            "Compute Pruning Granularity (Step-level vs. Block-level)"
+          ],
+          "mvp_pilot_experiment": "Hypothesis: Oracle-guided pruning reduces p99 latency by >20% on GSM8K while maintaining >90% accuracy of full-depth reasoning. Procedure: Sample 500 GSM8K problems. Compare Full Depth (10 reasoning steps) vs. Oracle-Pruned (Adaptive steps). Measure p50, p95, p99 latency and accuracy. Falsification condition: If p99 latency decreases but accuracy drops >10%, the oracle threshold is too aggressive.",
+          "compute_tier": "academic_4_8x80g",
+          "risk_factors_and_limitations": [
+            "Oracle Hallucination: False negative pruning where the oracle incorrectly suggests low confidence for correct paths.",
+            "Oracle Latency Variance: The verification step itself adds overhead that must be amortized by compute savings.",
+            "Cold Start: Initial oracle performance may be poor without sufficient training data on reasoning traces.",
+            "Complexity Scaling: As reasoning depth increases, the oracle model may require larger capacity, negating efficiency gains."
+          ],
+          "grounding_paper_ids": [
+            "W7154702287",
+            "W4416143515",
+            "W4416506165",
+            "W7133208025",
+            "W7203911768",
+            "W7148442901"
+          ],
+          "final_rank_score": 3.5,
+          "evaluation_report": {
+            "scores": {
+              "inter_review_score": 7.0,
+              "validator_mean": 3.5
+            },
+            "critiques": [
+              "[VirSci IntraTeam] Synthesized via balanced scholar discussion.",
+              "[VirSci InterTeam score=7.0] The proposal addresses a critical need in LLM efficiency but lacks technical specificity regarding the 'lightweight oracle' and the ambiguous reference to 'Di's security token'. The CPO framework integration requires explicit formulation of constraints (e.g., latency bounds vs. accuracy thresholds) and the cost function to satisfy the Mathematical Optimization reviewers. Evaluation metrics should extend beyond averages to include latency distributions (p99) and oracle-specific costs to ensure net efficiency gains, addressing concerns from the Inference and Scaling experts."
+            ]
+          }
+        }
+      ],
+      "error": null
+    },
+    "research_agent": {
+      "case_id": "research_agent",
+      "method": "research_agent",
+      "label": "research_agent",
+      "engine": "LoopEngine",
+      "venue": "NAACL 2025 Main",
+      "status": "PASS",
+      "elapsed_sec": 787.95,
+      "num_proposals": 2,
+      "llm_calls": 19,
+      "embedding_calls": 0,
+      "prompt_tokens": 9336,
+      "completion_tokens": 65792,
+      "total_tokens": 75128,
+      "reasoning_trace_count": 19,
+      "stopped_by_budget": false,
+      "proposals_complete": true,
+      "proposal_titles": [
+        "Memory-Aware Test-Time Compute Optimization",
+        "Coupled Router and Compute Allocator for Adaptive Reasoning"
+      ],
+      "proposals_dump": [],
+      "error": null
+    },
+    "research_town": {
+      "case_id": "research_town",
+      "method": "research_town",
+      "label": "research_town",
+      "engine": "CommunityEngine",
+      "venue": "ICML 2025 Main",
+      "status": "PASS",
+      "elapsed_sec": 433.43,
+      "num_proposals": 2,
+      "llm_calls": 6,
+      "embedding_calls": 0,
+      "prompt_tokens": 3371,
+      "completion_tokens": 21781,
+      "total_tokens": 25152,
+      "reasoning_trace_count": 6,
+      "stopped_by_budget": false,
+      "proposals_complete": true,
+      "proposal_titles": [
+        "Fine-Grained Token Allocation via Constrained Policy Optimization",
+        "External Tool Augmentation with Adaptive Compute Routing"
+      ],
+      "proposals_dump": [],
+      "error": null
+    },
+    "hyporefine__explicit": {
+      "case_id": "hyporefine__explicit",
+      "method": "hyporefine",
+      "label": "hyporefine (explicit logs)",
+      "engine": "LoopEngine",
+      "venue": "ACL 2025 Main",
+      "status": "PASS",
+      "elapsed_sec": 1475.33,
+      "num_proposals": 2,
+      "llm_calls": 54,
+      "embedding_calls": 0,
+      "prompt_tokens": 24830,
+      "completion_tokens": 283894,
+      "total_tokens": 308724,
+      "reasoning_trace_count": 52,
+      "stopped_by_budget": false,
+      "proposals_complete": true,
+      "proposal_titles": [
+        "Uncertainty-Gated Revision Trajectories",
+        "Block-Wise Uncertainty Allocation for Diffusion Reasoners"
+      ],
+      "proposals_dump": [],
+      "error": null
+    },
+    "vanilla__zero_shot": {
+      "case_id": "vanilla__zero_shot",
+      "method": "vanilla",
+      "label": "vanilla (zero_shot)",
+      "engine": "PipelineEngine",
+      "venue": "Baseline",
+      "status": "PASS",
+      "elapsed_sec": 329.58,
+      "num_proposals": 2,
+      "llm_calls": 6,
+      "embedding_calls": 0,
+      "prompt_tokens": 3650,
+      "completion_tokens": 26976,
+      "total_tokens": 30626,
+      "reasoning_trace_count": 6,
+      "stopped_by_budget": false,
+      "proposals_complete": true,
+      "proposal_titles": [
+        "Entropy-Gated Pathwise Compute Expansion",
+        "Attention-Head Specific Compute Pruning for Reasoning LLMs"
+      ],
+      "proposals_dump": [],
+      "error": null
+    },
+    "scimon": {
+      "case_id": "scimon",
+      "method": "scimon",
+      "label": "scimon",
+      "engine": "LoopEngine",
+      "venue": "ACL 2024 Main",
+      "status": "PASS",
+      "elapsed_sec": 1363.0,
+      "num_proposals": 2,
+      "llm_calls": 52,
+      "embedding_calls": 4,
+      "prompt_tokens": 27020,
+      "completion_tokens": 181580,
+      "total_tokens": 208600,
+      "reasoning_trace_count": 52,
+      "stopped_by_budget": false,
+      "proposals_complete": true,
+      "proposal_titles": [
+        "Model-Agnostic Compute Depth Selection via Active Inference",
+        "Verification-First Compute Allocation for Block Diffusion Reasoning"
+      ],
+      "proposals_dump": [],
+      "error": null
+    },
+    "moose_hierarchical": {
+      "case_id": "moose_hierarchical",
+      "method": "moose_hierarchical",
+      "label": "moose_hierarchical",
+      "engine": "TreeQDEngine",
+      "venue": "ICLR'25 & NeurIPS'25 Main",
+      "status": "PASS",
+      "elapsed_sec": 1209.74,
+      "num_proposals": 2,
+      "llm_calls": 39,
+      "embedding_calls": 0,
+      "prompt_tokens": 24594,
+      "completion_tokens": 162541,
+      "total_tokens": 187135,
+      "reasoning_trace_count": 38,
+      "stopped_by_budget": false,
+      "proposals_complete": true,
+      "proposal_titles": [
+        "Lagrangian Constrained Policy Optimization with Revision-Aware Reward Shaping",
+        "Verification-Guided Uncertainty Estimation with Adaptive Token Budgeting"
+      ],
+      "proposals_dump": [],
+      "error": null
+    },
+    "stanford_ideator": {
+      "case_id": "stanford_ideator",
+      "method": "stanford_ideator",
+      "label": "stanford_ideator",
+      "engine": "PipelineEngine",
+      "venue": "ICLR 2025 Main",
+      "status": "PASS",
+      "elapsed_sec": 1417.71,
+      "num_proposals": 2,
+      "llm_calls": 54,
+      "embedding_calls": 1,
+      "prompt_tokens": 27050,
+      "completion_tokens": 185605,
+      "total_tokens": 212655,
+      "reasoning_trace_count": 54,
+      "stopped_by_budget": false,
+      "proposals_complete": true,
+      "proposal_titles": [
+        "Faithfulness-Weighted Termination for Sequential Reasoning",
+        "Verification-First Path Pruning: Adaptive Compute Allocation for Reasoning LLMs"
+      ],
+      "proposals_dump": [
+        {
+          "proposal_id": "prop_1a1148f0",
+          "card_id": "card_52499c06",
+          "title": "Faithfulness-Weighted Termination for Sequential Reasoning",
+          "research_question": "How can adaptive test-time compute allocation improve reasoning LLM efficiency by dynamically terminating low-faithfulness reasoning paths before full generation?",
+          "sota_bottleneck_analysis": "Sequential scaling approaches incur high costs by continuing generation on reasoning paths that eventually hallucinate, while traditional faithfulness verification remains unavailable until generation concludes. This gap results in wasted compute on doomed trajectories without early intervention.",
+          "formal_method_design": "Introduce a lightweight intermediate faithfulness estimator that dynamically terminates the chain-of-thought expansion if the probability of faithful reasoning drops below a threshold, rather than relying on final answer confidence. The estimator utilizes prefix-based semantic consistency checks to predict trajectory divergence.",
+          "datasets_and_metrics": [
+            "GSM8K",
+            "MATH",
+            "Logical Deduction",
+            "compute-to-answer ratio",
+            "hallucination rate at termination",
+            "faithfulness correlation"
+          ],
+          "strong_baselines": [
+            "Static Token Limits",
+            "Final-Confidence Stopping",
+            "Standard Chain-of-Thought",
+            "Monte Carlo Tree Search"
+          ],
+          "ablation_matrix": [
+            "Estimator latency variations",
+            "Threshold sensitivity analysis",
+            "Estimator model size vs. accuracy trade-off"
+          ],
+          "mvp_pilot_experiment": "Evaluate compute efficiency and accuracy on reasoning benchmarks comparing proposed dynamic termination against static token limits and final-confidence stopping. Perform ablation on estimator latency and threshold sensitivity.",
+          "compute_tier": "academic_4_8x80g",
+          "risk_factors_and_limitations": [
+            "Estimator itself might hallucinate on rare edge cases",
+            "Overhead cost of estimation reduces net efficiency gains",
+            "Threshold tuning requires domain-specific calibration",
+            "Faithfulness metrics may not generalize across reasoning types"
+          ],
+          "grounding_paper_ids": [
+            "W4404781621",
+            "W7224650632",
+            "W7154702287",
+            "W4416156652",
+            "W4415285677",
+            "W4414758377",
+            "W7155550404"
+          ],
+          "final_rank_score": 4.5,
+          "evaluation_report": {
+            "scores": {
+              "swiss_points": 4.5
+            },
+            "critiques": []
+          }
+        },
+        {
+          "proposal_id": "prop_e330951e",
+          "card_id": "card_03f279b3",
+          "title": "Verification-First Path Pruning: Adaptive Compute Allocation for Reasoning LLMs",
+          "research_question": "How can test-time compute allocation be optimized to maximize reasoning accuracy while minimizing inference costs by integrating adaptive pruning strategies?",
+          "sota_bottleneck_analysis": "Full path generation (Forest-of-Thought) incurs quadratic cost scaling with depth, while verifier-guided refinement (Efficient Agentic AI) wastes compute on high-confidence paths due to indiscriminate application. The critical gap is the lack of node-level dynamic budgeting that prioritizes verification only where uncertainty exceeds a calibrated threshold, failing to balance exploration and verification costs during tree search.",
+          "formal_method_design": "Define a search tree where each node n has probability P(n) and verification cost C_v(n). Introduce a gating function G(n) that allocates budget B to run a lightweight verifier V_light on partial trace T_n. If confidence C(V_light, T_n) < tau, prune branch n. Otherwise, expand. Optimize tau and V_light weights to minimize total cost subject to accuracy constraint E[Accuracy] >= alpha.",
+          "datasets_and_metrics": [
+            "MATH-500 Verification Subset",
+            "GSM8K Hard Subsets",
+            "LogiQA Reasoning Tasks",
+            "Final Solution Accuracy",
+            "Total Inference Tokens",
+            "Time-to-Solution",
+            "Compute Efficiency Ratio"
+          ],
+          "strong_baselines": [
+            "Vanilla Tree of Thoughts (ToT)",
+            "Full Path Verification (Wang et al.)",
+            "Monte Carlo Tree Search (MCTS)",
+            "Self-Consistency Sampling"
+          ],
+          "ablation_matrix": [
+            "No Pruning (Full Expansion)",
+            "Fixed Threshold Pruning",
+            "Adaptive Threshold via Rolling Mean",
+            "Verifier Type: Logic vs. Semantic",
+            "Budget Reallocation Strategy: Greedy vs. Proportional"
+          ],
+          "mvp_pilot_experiment": "Implement Verification-First Path Pruning on GSM8K using a 7B parameter model with a rule-based arithmetic verifier. Evaluate on the top 100 hardest samples to prove feasibility of early termination.",
+          "compute_tier": "academic_4_8x80g",
+          "risk_factors_and_limitations": [
+            "Verifier false negatives may prevent reaching correct solution",
+            "Verifier overhead dominates model inference cost",
+            "Search instability due to aggressive pruning",
+            "Difficulty tuning threshold for diverse reasoning tasks"
+          ],
+          "grounding_paper_ids": [
+            "W7218352240",
+            "W4405354907",
+            "W7154702287",
+            "W4416156652",
+            "W7224650632",
+            "W4415285677",
+            "W4414758377",
+            "W7155550404"
+          ],
+          "final_rank_score": 4.0,
+          "evaluation_report": {
+            "scores": {
+              "swiss_points": 4.0
+            },
+            "critiques": []
+          }
+        }
+      ],
+      "error": null
+    },
+    "chain_of_ideas": {
+      "case_id": "chain_of_ideas",
+      "method": "chain_of_ideas",
+      "label": "chain_of_ideas",
+      "engine": "PipelineEngine",
+      "venue": "EMNLP 2025 Findings",
+      "status": "PASS",
+      "elapsed_sec": 712.28,
+      "num_proposals": 2,
+      "llm_calls": 26,
+      "embedding_calls": 0,
+      "prompt_tokens": 15754,
+      "completion_tokens": 99971,
+      "total_tokens": 115725,
+      "reasoning_trace_count": 26,
+      "stopped_by_budget": false,
+      "proposals_complete": true,
+      "proposal_titles": [
+        "Recursive Compute Pruning on Reasoning Graphs via Confidence Propagation",
+        "Hardware-Proportional Inference Budgeting via Energy-Per-Token Estimation"
+      ],
+      "proposals_dump": [],
+      "error": null
+    },
+    "vanilla__cot": {
+      "case_id": "vanilla__cot",
+      "method": "vanilla",
+      "label": "vanilla (cot)",
+      "engine": "PipelineEngine",
+      "venue": "Baseline",
+      "status": "PASS",
+      "elapsed_sec": 229.86,
+      "num_proposals": 2,
+      "llm_calls": 5,
+      "embedding_calls": 0,
+      "prompt_tokens": 2670,
+      "completion_tokens": 22406,
+      "total_tokens": 25076,
+      "reasoning_trace_count": 5,
+      "stopped_by_budget": false,
+      "proposals_complete": true,
+      "proposal_titles": [
+        "Logical Coherence Budgeting via Verifier Head",
+        "Compute-Pooling Tree Search with Entropy Pruning"
+      ],
+      "proposals_dump": [],
+      "error": null
+    },
+    "iris_mcts": {
+      "case_id": "iris_mcts",
+      "method": "iris_mcts",
+      "label": "iris_mcts",
+      "engine": "TreeQDEngine",
+      "venue": "ACL 2025 Demo",
+      "status": "PASS",
+      "elapsed_sec": 1014.82,
+      "num_proposals": 2,
+      "llm_calls": 16,
+      "embedding_calls": 0,
+      "prompt_tokens": 8278,
+      "completion_tokens": 65673,
+      "total_tokens": 73951,
+      "reasoning_trace_count": 16,
+      "stopped_by_budget": false,
+      "proposals_complete": true,
+      "proposal_titles": [
+        "Uncertainty-Aware Dynamic Compute Budgeting with Iterative Revision",
+        "Hierarchical Active Inference and Constrained Policy Optimization for Dynamic Compute Allocation in Reasoning LLMs"
+      ],
+      "proposals_dump": [
+        {
+          "proposal_id": "prop_326270d2",
+          "card_id": "card_iris_d461bde6",
+          "title": "Uncertainty-Aware Dynamic Compute Budgeting with Iterative Revision",
+          "research_question": "How can we dynamically adjust inference compute during generation based on real-time uncertainty signals to optimize the trade-off between reasoning accuracy and computational cost?",
+          "sota_bottleneck_analysis": "Current adaptive compute methods often decouple routing from reasoning path optimization or rely on static thresholds that fail to capture task difficulty variations. There is a need for a unified mechanism that simultaneously estimates epistemic uncertainty and optimizes compute allocation via reinforcement learning.",
+          "formal_method_design": "A hierarchical agent framework employing Active Inference for uncertainty estimation coupled with Constrained Policy Optimization (CPO). The core differentiable loss function performs joint optimization of uncertainty estimation and compute policy, penalizing premature termination and excessive computation simultaneously, thereby optimizing token allocation and trigger thresholds for revision loops based on confidence intervals.",
+          "datasets_and_metrics": [
+            "GSM8K",
+            "MATH",
+            "Success Rate",
+            "Token Usage",
+            "Cost per Query",
+            "Policy Convergence Speed"
+          ],
+          "strong_baselines": [
+            "SelfBudgeter",
+            "ODAR",
+            "BEST-Route"
+          ],
+          "ablation_matrix": [
+            "Active Inference vs Heuristic Uncertainty",
+            "CPO vs Standard RL Policy",
+            "Revision Trigger Threshold Sensitivity",
+            "Hierarchical Agent vs Flat Allocation"
+          ],
+          "mvp_pilot_experiment": "Implement the differentiable loss function wrapper on a frozen LLM, test on 500 GSM8K samples with 3x compute budget, measure Pareto frontier shifts compared to static budgeting.",
+          "compute_tier": "academic_4_8x80g",
+          "risk_factors_and_limitations": [
+            "High inference latency from Active Inference loops",
+            "Difficulty in tuning cost/accuracy weights dynamically",
+            "Overfitting to easy test-time distributions during training",
+            "GPU memory overhead for policy networks"
+          ],
+          "grounding_paper_ids": [
+            "W7154702287",
+            "W4416143515",
+            "W4416506165",
+            "W7133208025",
+            "W7203911768",
+            "W7148442901"
+          ],
+          "final_rank_score": 0.85,
+          "evaluation_report": {
+            "scores": {
+              "mcts_value": 0.85,
+              "mcts_visits": 2.0,
+              "tree_depth": 1.0
+            },
+            "critiques": [
+              "[IRIS action=expand_mechanism] What is the optimal threshold for triggering a revision step versus expanding the search tree during generation?",
+              "[MCTS reward=0.85] Strong integration of Active Inference and CPO for dynamic budgeting. However, the computational cost of Active Inference inference loops could be a bottleneck compared to simpler heuristic baselines. Ablation on the revision trigger mechanism is needed."
+            ]
+          }
+        },
+        {
+          "proposal_id": "prop_54ac4a61",
+          "card_id": "card_iris_b0b36ef6",
+          "title": "Hierarchical Active Inference and Constrained Policy Optimization for Dynamic Compute Allocation in Reasoning LLMs",
+          "research_question": "How can uncertainty estimation via Active Inference be coupled with Constrained Policy Optimization to dynamically allocate tokens and trigger revision loops based on confidence intervals in reasoning LLMs?",
+          "sota_bottleneck_analysis": "Current adaptive allocation methods such as SelfBudgeter and ODAR lack explicit mechanisms to trigger iterative revision loops based on real-time confidence intervals, leading to inefficient token usage on complex reasoning tasks where initial passes fail. The primary bottleneck is the decoupling of uncertainty estimation from the policy optimization objective, resulting in static heuristics that cannot adaptively gate compute expenditure during generation.",
+          "formal_method_design": "We define a hierarchical agent framework where the LLM policy pi_theta is optimized via Constrained Policy Optimization (CPO). The objective maximizes expected accuracy reward E[R] subject to a hard compute budget B and a dynamic uncertainty constraint derived from Active Inference free energy F. Specifically, we gate revision iterations based on whether F_t exceeds a learned threshold tau. To address overhead, we employ a lightweight proxy model for initial uncertainty estimation that triggers full Active Inference only when the proxy indicates high entropy, ensuring the computational cost of uncertainty estimation remains within the allocated budget.",
+          "datasets_and_metrics": [
+            "GSM8K",
+            "MATH",
+            "Success Rate (%)",
+            "Tokens per Problem",
+            "Cost per Query ($)",
+            "Convergence Speed (Episodes to Stable Accuracy)",
+            "Revision Trigger Frequency"
+          ],
+          "strong_baselines": [
+            "SelfBudgeter",
+            "ODAR",
+            "BEST-Route",
+            "Standard Chain-of-Thought",
+            "Rejection Sampling"
+          ],
+          "ablation_matrix": [
+            "Active Inference Uncertainty Signal (On/Off)",
+            "Revision Loop Mechanism (On/Off)",
+            "Constrained vs. Unconstrained Policy Objective",
+            "Static Threshold vs. Learned Threshold",
+            "Full AI Inference vs. Lightweight Proxy Uncertainty"
+          ],
+          "mvp_pilot_experiment": "Evaluate the proposed method against SelfBudgeter, ODAR, and BEST-Route on a subset of GSM8K. Measure success rate, token usage, and cost per query, specifically analyzing the convergence speed of the policy under varying compute budgets to operationalize the critique regarding confidence thresholds.",
+          "compute_tier": "academic_4_8x80g",
+          "risk_factors_and_limitations": [
+            "Computational overhead of Active Inference inference may conflict with efficiency goals if uncertainty estimation is too frequent",
+            "Constrained Policy Optimization may suffer from sample inefficiency in high-dimensional action spaces",
+            "Uncertainty estimates may be miscalibrated on out-of-distribution reasoning tasks",
+            "Difficulty in operationalizing convergence speed without a defined stability criterion"
+          ],
+          "grounding_paper_ids": [
+            "W7154702287",
+            "W4416143515",
+            "W4416506165",
+            "W7133208025",
+            "W7203911768",
+            "W7148442901"
+          ],
+          "final_rank_score": 0.85,
+          "evaluation_report": {
+            "scores": {
+              "mcts_value": 0.85,
+              "mcts_visits": 1.0,
+              "tree_depth": 2.0
+            },
+            "critiques": [
+              "[IRIS action=expand_mechanism] What is the optimal confidence threshold for triggering revision loops that maximizes the accuracy-per-token ratio?",
+              "[MCTS reward=0.85] The integration of Active Inference introduces significant computational overhead that may conflict with the efficiency goals of dynamic compute allocation. While the experimental design is robust with clear baselines, the metric for convergence speed under varying budgets requires precise operationalization."
+            ]
+          }
+        }
+      ],
+      "error": null
+    },
+    "scimuse": {
+      "case_id": "scimuse",
+      "method": "scimuse",
+      "label": "scimuse",
+      "engine": "CommunityEngine",
+      "venue": "PNAS 2026.11",
+      "status": "PASS",
+      "elapsed_sec": 914.52,
+      "num_proposals": 2,
+      "llm_calls": 15,
+      "embedding_calls": 0,
+      "prompt_tokens": 3915,
+      "completion_tokens": 53654,
+      "total_tokens": 57569,
+      "reasoning_trace_count": 15,
+      "stopped_by_budget": false,
+      "proposals_complete": true,
+      "proposal_titles": [
+        "Transductive Adaptive Compute Routing for Test-Time Reasoning",
+        "Human-Cognitive Alignments in Reasoning"
+      ],
+      "proposals_dump": [],
+      "error": null
+    },
+    "vanilla__rag": {
+      "case_id": "vanilla__rag",
+      "method": "vanilla",
+      "label": "vanilla (rag)",
+      "engine": "PipelineEngine",
+      "venue": "Baseline",
+      "status": "PASS",
+      "elapsed_sec": 263.17,
+      "num_proposals": 2,
+      "llm_calls": 5,
+      "embedding_calls": 0,
+      "prompt_tokens": 2830,
+      "completion_tokens": 23681,
+      "total_tokens": 26511,
+      "reasoning_trace_count": 5,
+      "stopped_by_budget": false,
+      "proposals_complete": true,
+      "proposal_titles": [
+        "Latent-Convergence Driven Step Pruning for Block Diffusion Inference",
+        "Adaptive Compute-Pooling for Test-Time Reasoning in Large Language Models"
+      ],
+      "proposals_dump": [
+        {
+          "proposal_id": "prop_625640a2",
+          "card_id": "card_56ad3816",
+          "title": "Latent-Convergence Driven Step Pruning for Block Diffusion Inference",
+          "research_question": "Can dynamic termination of diffusion iterations based on latent convergence rates significantly reduce test-time compute overhead in Block Diffusion models without compromising reasoning quality?",
+          "sota_bottleneck_analysis": "Current State-of-the-Art Block Diffusion architectures enforce fixed diffusion steps per reasoning block independent of semantic difficulty. This uniform step budget ignores per-block convergence rates, leading to redundant computation on easily generatable reasoning steps and delayed completion on complex paths, creating a latency floor that static heuristics cannot overcome.",
+          "formal_method_design": "Integrate a lightweight latent variance estimator \\(\\mathcal{E}_\\theta\\) at the end of each Block \\(B_i\\) during inference. Monitor latent distribution variance \\(\\sigma^2_{L_i}\\). Implement dynamic termination condition: if \\(\\sigma^2_{L_i} < \\tau_i\\) (task-specific threshold), terminate diffusion iterations for that block and generate output. Formulate \\(\\tau_i\\) as a learnable parameter optimized via reinforcement learning during pre-training to balance fidelity and efficiency.",
+          "datasets_and_metrics": [
+            "MATH-500",
+            "GSM8K",
+            "HumanEval-Plus",
+            "ProofWriter",
+            "Exact Match Accuracy",
+            "Inference Latency (ms)",
+            "Energy Consumption (J)",
+            "Compute Efficiency (Tokens/J)"
+          ],
+          "strong_baselines": [
+            "Fixed-Step Block Diffusion",
+            "Standard Chain-of-Thought LLM",
+            "Adaptive-Step Transformer",
+            "Global Early-Exit Diffusion"
+          ],
+          "ablation_matrix": [
+            "Variance Estimator Complexity (Full vs. Lightweight)",
+            "Threshold Selection (Static vs. Dynamic Learning)",
+            "Pruning Granularity (Per-Step vs. Per-Block)",
+            "Convergence Metric (Variance vs. KL-Divergence)"
+          ],
+          "mvp_pilot_experiment": "Deploy adaptive pruning on GSM8K subset (100 samples) using a 4x80GB GPU cluster. Compare inference latency and accuracy against fixed-step baseline. Target: achieve >20% latency reduction with <5% accuracy drop. Validate that variance thresholds correlate with reasoning complexity across different block types.",
+          "compute_tier": "academic_4_8x80g",
+          "risk_factors_and_limitations": [
+            "Variance Estimator Noise on Ambiguous Queries",
+            "Threshold Sensitivity to Task Difficulty Distribution",
+            "Over-Pruning Leading to Hallucination in Early Blocks",
+            "Increased Overhead of Estimator Computation During Inference"
+          ],
+          "grounding_paper_ids": [
+            "W7128613084",
+            "W7154702287",
+            "W4416143515",
+            "W4416506165",
+            "W7133208025",
+            "W7203911768",
+            "W7148442901"
+          ],
+          "final_rank_score": 0.0,
+          "evaluation_report": {
+            "scores": {},
+            "critiques": []
+          }
+        },
+        {
+          "proposal_id": "prop_a1703fd1",
+          "card_id": "card_7ee6dc0e",
+          "title": "Adaptive Compute-Pooling for Test-Time Reasoning in Large Language Models",
+          "research_question": "How can adaptive test-time compute allocation mechanisms maximize reasoning accuracy in parallel LLM inference while minimizing unnecessary computational waste across reasoning branches?",
+          "sota_bottleneck_analysis": "Current Test-Time Compute (TTC) methods like MCTS or Self-Consistency rely on pre-defined search depths or fixed parallel budgets. This static allocation fails to account for varying path difficulty during inference. Once a branch converges to a high-confidence answer, its remaining compute budget is wasted rather than reallocated to uncertain branches, leading to suboptimal accuracy for a given compute budget (accuracy-per-token).",
+          "formal_method_design": "We define the state space S as the set of active reasoning branches B_t. Each branch b in B_t maintains a confidence score P(b) and entropy H(b). We introduce a global compute reservoir R. The allocation policy pi maps H(b) to compute increments Delta c. If H(b) < tau_conv, branch b releases beta * c_allocated to R. Active branches pull from R based on normalized uncertainty H(b) / sum_{k in Active} H(k). This creates a feedback loop where compute density shifts toward high-variance decision nodes, decoupling depth from compute.",
+          "datasets_and_metrics": [
+            "GSM8K",
+            "MATH",
+            "BigBench-Hard",
+            "Reasoning Accuracy (Pass@1)",
+            "Tokens per Correct Answer",
+            "Total Inference Latency",
+            "Compute-Efficiency Ratio"
+          ],
+          "strong_baselines": [
+            "Self-Consistency (Fixed Depth)",
+            "Tree of Thoughts (Fixed Budget)",
+            "Monte Carlo Tree Search (MCTS)",
+            "Dynamic Beam Search",
+            "Iterative Refinement with Fixed Steps"
+          ],
+          "ablation_matrix": [
+            "Dynamic vs Static Pooling Threshold",
+            "Entropy-based vs Confidence-based Uncertainty Estimation",
+            "Global Pooling vs Local Branch Redistribution",
+            "Uncertainty Smoothing to Prevent Noise"
+          ],
+          "mvp_pilot_experiment": "Execute a controlled trial on GSM8K (100 samples) using Llama-3-8B-Instruct. Baseline: Fixed Beam Search (width=8, depth=4). Proposal: Dynamic Compute Pooling (width=8, depth=variable, budget=2000 tokens). Measure Pass@1 and TPC. Hypothesis: Dynamic pooling achieves >10% TPC reduction with parity in accuracy.",
+          "compute_tier": "academic_4_8x80g",
+          "risk_factors_and_limitations": [
+            "High variance in uncertainty estimation leading to budget starvation for rare correct paths",
+            "Increased system overhead for dynamic scheduling",
+            "Potential latency spikes due to compute reallocation bursts",
+            "Difficulty calibrating convergence thresholds across model architectures"
+          ],
+          "grounding_paper_ids": [
+            "W4405957588",
+            "W7133208025",
+            "W7154702287",
+            "W4416143515",
+            "W4416506165",
+            "W7203911768",
+            "W7148442901"
+          ],
+          "final_rank_score": 0.0,
+          "evaluation_report": {
+            "scores": {},
+            "critiques": []
+          }
+        }
+      ],
+      "error": null
+    },
+    "bon_rag": {
+      "case_id": "bon_rag",
+      "method": "bon_rag",
+      "label": "bon_rag",
+      "engine": "PipelineEngine",
+      "venue": "Compute-Matched Baseline",
+      "status": "PASS",
+      "elapsed_sec": 961.74,
+      "num_proposals": 2,
+      "llm_calls": 42,
+      "embedding_calls": 1,
+      "prompt_tokens": 21431,
+      "completion_tokens": 170647,
+      "total_tokens": 192078,
+      "reasoning_trace_count": 40,
+      "stopped_by_budget": false,
+      "proposals_complete": true,
+      "proposal_titles": [
+        "Lagrangian Active Inference for Hard Compute Constraints in Reasoning LLMs",
+        "Trace-Aware Compute Recycling for Failed Reasoning Paths"
+      ],
+      "proposals_dump": [],
+      "error": null
+    },
+    "nova": {
+      "case_id": "nova",
+      "method": "nova",
+      "label": "nova",
+      "engine": "LoopEngine",
+      "venue": "ACL 2025 Findings",
+      "status": "PASS",
+      "elapsed_sec": 1500.28,
+      "num_proposals": 2,
+      "llm_calls": 40,
+      "embedding_calls": 4,
+      "prompt_tokens": 20326,
+      "completion_tokens": 161273,
+      "total_tokens": 181599,
+      "reasoning_trace_count": 39,
+      "stopped_by_budget": false,
+      "proposals_complete": true,
+      "proposal_titles": [
+        "Dynamic Agent Pruning via Trace Consensus",
+        "Analogical Heuristic for Sampling Budget Allocation"
+      ],
+      "proposals_dump": [
+        {
+          "proposal_id": "prop_d9aa0651",
+          "card_id": "card_40af7059",
+          "title": "Dynamic Agent Pruning via Trace Consensus",
+          "research_question": "How can real-time trace consensus be utilized to dynamically prune divergent reasoning paths in LLMs, optimizing compute without sacrificing convergence quality?",
+          "sota_bottleneck_analysis": "Current test-time scaling methods (e.g., Self-Consistency, ToT) explore fixed or exhaustive search spaces, leading to quadratic compute growth with diminishing returns. Divergent paths often fail early but are not detected until completion, wasting tokens and latency on low-probability trajectories.",
+          "formal_method_design": "Model reasoning as a DAG where nodes are steps and edges are transitions. Define a consensus function C(v) aggregating sibling path outcomes. Introduce a pruning threshold tau where if C(v) < tau, terminate branch. Use a lightweight verifier to estimate convergence probability P_conv dynamically, adjusting tau based on path depth and confidence variance.",
+          "datasets_and_metrics": [
+            "MATH",
+            "GSM8K",
+            "HumanEval",
+            "ProofWriter",
+            "Answer Accuracy",
+            "Mean Time to Solution",
+            "Compute Cost (Tokens)",
+            "Path Divergence Rate"
+          ],
+          "strong_baselines": [
+            "Self-Consistency",
+            "Tree of Thoughts (ToT)",
+            "Graph of Thoughts (GoT)",
+            "Fixed-Depth Search"
+          ],
+          "ablation_matrix": [
+            "No Pruning (Full Search)",
+            "Static Threshold Pruning",
+            "Consensus-only Pruning",
+            "Verifier-weighted Pruning",
+            "Dynamic Threshold Pruning"
+          ],
+          "mvp_pilot_experiment": "Implement a prototype on GSM8K using a 7B model with 4 parallel paths. Measure latency vs. accuracy trade-off compared to standard Self-Consistency. Target: 10% latency reduction with <1% accuracy drop.",
+          "compute_tier": "academic_4_8x80g",
+          "risk_factors_and_limitations": [
+            "Over-pruning valid divergent paths",
+            "Verifier model bias",
+            "High overhead of consensus tracking",
+            "Scalability on very long chains of thought"
+          ],
+          "grounding_paper_ids": [
+            "arxiv:2611.02104",
+            "arxiv:2507.02076",
+            "W7154702287",
+            "W4416143515",
+            "W4416506165",
+            "W7133208025",
+            "W7203911768",
+            "W7148442901"
+          ],
+          "final_rank_score": 3.0,
+          "evaluation_report": {
+            "scores": {
+              "swiss_points": 3.0
+            },
+            "critiques": []
+          }
+        },
+        {
+          "proposal_id": "prop_e8dd610b",
+          "card_id": "card_1d3dbbf4",
+          "title": "Analogical Heuristic for Sampling Budget Allocation",
+          "research_question": "How can adaptive test-time compute allocation improve reasoning performance by dynamically distinguishing between structural and syntactic reasoning requirements?",
+          "sota_bottleneck_analysis": "Current test-time compute allocation strategies (e.g., uniform sampling, fixed-depth Tree-of-Thoughts) fail to discriminate between high-salience structural reasoning tasks and low-salience syntactic retrieval. This results in compute waste on trivial verification steps and insufficient exploration on complex analogical mappings, creating a bottleneck where budget is allocated based on step count rather than semantic difficulty.",
+          "formal_method_design": "Introduce a Structural-Adaptive Compute Gating Mechanism (SACGM). 1. Pre-compute structural similarity embeddings \\mathbf{e} \\in \\mathbb{R}^d for problem prompts using a frozen vision-language or contrastive text encoder. 2. Define a gating function g(\\mathbf{e}) = \\mathbb{I}(f(\\mathbf{e}) > \\theta) where f is a learned scalar projection. 3. Allocate sampling budget N dynamically: N = N_{low} if g(\\mathbf{e})=0 and N = N_{high} if g(\\mathbf{e})=1. 4. Integrate into the reasoning chain via a meta-controller that modulates the temperature and top-K parameters based on the structural embedding score.",
+          "datasets_and_metrics": [
+            "GSM8K",
+            "MATH-500",
+            "BigBench-Hard (Reasoning)",
+            "StrategyQA"
+          ],
+          "strong_baselines": [
+            "Chain-of-Thought (CoT)",
+            "Tree-of-Thoughts (ToT)",
+            "Step-back prompting",
+            "ReAct with MCTS",
+            "Uniform Sampling"
+          ],
+          "ablation_matrix": [
+            "Embedding Encoder Type (CLIP vs. LLM Encoder)",
+            "Gating Threshold \\theta Sensitivity",
+            "Budget Ratio (N_{high}:N_{low})",
+            "Embedding Dimensionality (d)",
+            "Integration Point (Start vs. Mid-chain)"
+          ],
+          "mvp_pilot_experiment": "Deploy SACGM on a stratified subset of GSM8K (200 problems) split by arithmetic vs. word-problem complexity. Measure the marginal gain in accuracy relative to uniform sampling while maintaining a constant average compute budget. Success criterion: >5% accuracy increase with <10% compute overhead.",
+          "compute_tier": "academic_4_8x80g",
+          "risk_factors_and_limitations": [
+            "Overhead of pre-computing embeddings may negate compute savings",
+            "Embedding noise for domain-specific reasoning tasks",
+            "Difficulty in defining universal structural similarity metrics",
+            "Potential instability in dynamic budgeting for very short chains"
+          ],
+          "grounding_paper_ids": [
+            "arxiv:2406.13803",
+            "W7133208025",
+            "W7154702287",
+            "W4416143515",
+            "W4416506165",
+            "W7203911768",
+            "W7148442901"
+          ],
+          "final_rank_score": 2.0,
+          "evaluation_report": {
+            "scores": {
+              "swiss_points": 2.0
+            },
+            "critiques": []
+          }
+        }
+      ],
+      "error": null
+    },
+    "sciagents": {
+      "case_id": "sciagents",
+      "method": "sciagents",
+      "label": "sciagents",
+      "engine": "CommunityEngine",
+      "venue": "Adv. Materials 2025",
+      "status": "PASS",
+      "elapsed_sec": 429.28,
+      "num_proposals": 2,
+      "llm_calls": 17,
+      "embedding_calls": 0,
+      "prompt_tokens": 8042,
+      "completion_tokens": 61452,
+      "total_tokens": 69494,
+      "reasoning_trace_count": 17,
+      "stopped_by_budget": false,
+      "proposals_complete": true,
+      "proposal_titles": [
+        "Adaptive Test-Time Compute Allocation via Trajectory-Aware Scheduling for Reasoning LLMs",
+        "Modality-Agnostic Spatial Compute Allocation for Reasoning LLMs"
+      ],
+      "proposals_dump": [],
+      "error": null
+    },
+    "scipip": {
+      "case_id": "scipip",
+      "method": "scipip",
+      "label": "scipip",
+      "engine": "PipelineEngine",
+      "venue": "arXiv 2024.10",
+      "status": "PASS",
+      "elapsed_sec": 1143.76,
+      "num_proposals": 2,
+      "llm_calls": 45,
+      "embedding_calls": 3,
+      "prompt_tokens": 24994,
+      "completion_tokens": 178382,
+      "total_tokens": 203376,
+      "reasoning_trace_count": 44,
+      "stopped_by_budget": false,
+      "proposals_complete": true,
+      "proposal_titles": [
+        "Entropy-Rate Dynamic Step Budgeting",
+        "Cost-Aware Multi-Model Orchestration with Iterative Revision Budgeting"
+      ],
+      "proposals_dump": [],
+      "error": null
+    },
+    "ideaspark": {
+      "case_id": "ideaspark",
+      "method": "ideaspark",
+      "label": "ideaspark",
+      "engine": "PipelineEngine",
+      "venue": "arXiv 2026.07",
+      "status": "PASS",
+      "elapsed_sec": 1556.59,
+      "num_proposals": 2,
+      "llm_calls": 51,
+      "embedding_calls": 1,
+      "prompt_tokens": 26833,
+      "completion_tokens": 231120,
+      "total_tokens": 257953,
+      "reasoning_trace_count": 50,
+      "stopped_by_budget": false,
+      "proposals_complete": true,
+      "proposal_titles": [
+        "Pre-Disentangled Failure Regime Routing",
+        "Entropy-Clipped Verification Budgeting (ECVB) for Adaptive Test-Time Compute in Reasoning LLMs"
+      ],
+      "proposals_dump": [],
+      "error": null
+    },
+    "ideagent_qd": {
+      "case_id": "ideagent_qd",
+      "method": "ideagent_qd",
+      "label": "ideagent_qd",
+      "engine": "TreeQDEngine",
+      "venue": "arXiv 2026.07",
+      "status": "PASS",
+      "elapsed_sec": 1381.5,
+      "num_proposals": 2,
+      "llm_calls": 36,
+      "embedding_calls": 1,
+      "prompt_tokens": 16044,
+      "completion_tokens": 156922,
+      "total_tokens": 172966,
+      "reasoning_trace_count": 36,
+      "stopped_by_budget": false,
+      "proposals_complete": true,
+      "proposal_titles": [
+        "Zero-Cost Introspection for Verification Budgeting in Reasoning LLMs",
+        "Continuous Revision Utility: Optimizing Test-Time Compute for Reasoning LLMs"
+      ],
+      "proposals_dump": [],
+      "error": null
+    },
+    "hyporefine__auto": {
+      "case_id": "hyporefine__auto",
+      "method": "hyporefine",
+      "label": "hyporefine (auto obs)",
+      "engine": "LoopEngine",
+      "venue": "ACL 2025 Main",
+      "status": "PASS",
+      "elapsed_sec": 1790.05,
+      "num_proposals": 2,
+      "llm_calls": 64,
+      "embedding_calls": 0,
+      "prompt_tokens": 35802,
+      "completion_tokens": 365385,
+      "total_tokens": 401187,
+      "reasoning_trace_count": 56,
+      "stopped_by_budget": false,
+      "proposals_complete": true,
+      "proposal_titles": [
+        "Context-Aware Reasoning Compression via Dynamic Compute Routing",
+        "Joint Model-Compute Optimization for Heterogeneous Reasoning Ensembles"
+      ],
+      "proposals_dump": [],
+      "error": null
+    },
+    "ai_scientist_ideator": {
+      "case_id": "ai_scientist_ideator",
+      "method": "ai_scientist_ideator",
+      "label": "ai_scientist_ideator",
+      "engine": "LoopEngine",
+      "venue": "Nature 2026.03",
+      "status": "PASS",
+      "elapsed_sec": 1350.2,
+      "num_proposals": 2,
+      "llm_calls": 38,
+      "embedding_calls": 3,
+      "prompt_tokens": 24241,
+      "completion_tokens": 145304,
+      "total_tokens": 169545,
+      "reasoning_trace_count": 37,
+      "stopped_by_budget": false,
+      "proposals_complete": true,
+      "proposal_titles": [
+        "Causal Counterfactual Pruning for Efficient Reasoning Traces",
+        "Uncertainty-Guided Compute Resource Swapping for Tool-Augmented LLM Reasoning"
+      ],
+      "proposals_dump": [],
+      "error": null
+    },
+    "flowpie": {
+      "case_id": "flowpie",
+      "method": "flowpie",
+      "label": "flowpie",
+      "engine": "TreeQDEngine",
+      "venue": "arXiv 2026.03",
+      "status": "PASS",
+      "elapsed_sec": 1657.51,
+      "num_proposals": 2,
+      "llm_calls": 29,
+      "embedding_calls": 0,
+      "prompt_tokens": 11870,
+      "completion_tokens": 113705,
+      "total_tokens": 125575,
+      "reasoning_trace_count": 28,
+      "stopped_by_budget": false,
+      "proposals_complete": true,
+      "proposal_titles": [
+        "Flow-Guided Rigor Enforcement via Adaptive Compute Allocation",
+        "Flow-Adaptive Compute Allocation for Reasoning LLMs"
+      ],
+      "proposals_dump": [],
+      "error": null
+    }
+  },
+  "plugins": {
+    "verbalized_sampling": {
+      "status": "PASS",
+      "elapsed_sec": 765.96,
+      "num_seeds_with_prior": 8,
+      "sample_priors": [
+        0.12,
+        0.13,
+        0.11,
+        0.15,
+        0.12
+      ],
+      "num_proposals": 2,
+      "llm_calls": 35
+    },
+    "custom_operator_pipeline": {
+      "status": "PASS",
+      "elapsed_sec": 205.47,
+      "num_proposals": 2,
+      "llm_calls": 6
+    },
+    "routing_and_temporal_firewall": {
+      "status": "PASS",
+      "elapsed_sec": 5.32,
+      "cutoff_date": "2024-06-01",
+      "papers_retrieved": 6,
+      "all_within_cutoff": true,
+      "all_citations_masked": true,
+      "role_routing_verified": true
+    }
+  },
+  "arena_and_eval": {
+    "status": "PASS",
+    "arena_elapsed_sec": 285.32,
+    "eval_elapsed_sec": 655.76,
+    "leaderboard": {
+      "topic": "Adaptive test-time compute allocation for reasoning LLMs",
+      "dimensions": [
+        "overall",
+        "novelty",
+        "soundness",
+        "feasibility",
+        "significance"
+      ],
+      "entries": [
+        {
+          "method": "virsci",
+          "elo_by_dimension": {
+            "overall": 1156.64,
+            "novelty": 1168.05,
+            "soundness": 1194.25,
+            "feasibility": 1096.67,
+            "significance": 1196.97
+          },
+          "overall_elo": 1156.64,
+          "wins": 5,
+          "draws": 3,
+          "losses": 0,
+          "win_rate": 0.8125,
+          "set_metrics": {
+            "vendi_score": 1.839,
+            "yield_count": 0,
+            "yield_indices": [],
+            "intra_set_distinctness": 0.5962,
+            "num_items": 2
+          }
+        },
+        {
+          "method": "iris_mcts",
+          "elo_by_dimension": {
+            "overall": 1028.93,
+            "novelty": 1168.05,
+            "soundness": 936.54,
+            "feasibility": 836.63,
+            "significance": 1027.82
+          },
+          "overall_elo": 1028.93,
+          "wins": 2,
+          "draws": 5,
+          "losses": 1,
+          "win_rate": 0.5625,
+          "set_metrics": {
+            "vendi_score": 1.5415,
+            "yield_count": 0,
+            "yield_indices": [],
+            "intra_set_distinctness": 0.3118,
+            "num_items": 2
+          }
+        },
+        {
+          "method": "stanford_ideator",
+          "elo_by_dimension": {
+            "overall": 999.08,
+            "novelty": 899.33,
+            "soundness": 996.77,
+            "feasibility": 1064.49,
+            "significance": 966.82
+          },
+          "overall_elo": 999.08,
+          "wins": 2,
+          "draws": 4,
+          "losses": 2,
+          "win_rate": 0.5,
+          "set_metrics": {
+            "vendi_score": 1.9077,
+            "yield_count": 0,
+            "yield_indices": [],
+            "intra_set_distinctness": 0.695,
+            "num_items": 2
+          }
+        },
+        {
+          "method": "nova",
+          "elo_by_dimension": {
+            "overall": 939.12,
+            "novelty": 899.33,
+            "soundness": 966.78,
+            "feasibility": 1129.96,
+            "significance": 936.12
+          },
+          "overall_elo": 939.12,
+          "wins": 2,
+          "draws": 2,
+          "losses": 4,
+          "win_rate": 0.375,
+          "set_metrics": {
+            "vendi_score": 1.91,
+            "yield_count": 0,
+            "yield_indices": [],
+            "intra_set_distinctness": 0.6989,
+            "num_items": 2
+          }
+        },
+        {
+          "method": "vanilla",
+          "elo_by_dimension": {
+            "overall": 876.22,
+            "novelty": 865.24,
+            "soundness": 905.66,
+            "feasibility": 872.25,
+            "significance": 872.28
+          },
+          "overall_elo": 876.22,
+          "wins": 1,
+          "draws": 2,
+          "losses": 5,
+          "win_rate": 0.25,
+          "set_metrics": {
+            "vendi_score": 1.9847,
+            "yield_count": 0,
+            "yield_indices": [],
+            "intra_set_distinctness": 0.8762,
+            "num_items": 2
+          }
+        }
+      ],
+      "win_rate_matrix": {
+        "vanilla": {
+          "vanilla": 0.5,
+          "stanford_ideator": 0.25,
+          "nova": 0.5,
+          "iris_mcts": 0.25,
+          "virsci": 0.0
+        },
+        "stanford_ideator": {
+          "vanilla": 0.75,
+          "stanford_ideator": 0.5,
+          "nova": 0.5,
+          "iris_mcts": 0.5,
+          "virsci": 0.25
+        },
+        "nova": {
+          "vanilla": 0.5,
+          "stanford_ideator": 0.5,
+          "nova": 0.5,
+          "iris_mcts": 0.25,
+          "virsci": 0.25
+        },
+        "iris_mcts": {
+          "vanilla": 0.75,
+          "stanford_ideator": 0.5,
+          "nova": 0.75,
+          "iris_mcts": 0.5,
+          "virsci": 0.25
+        },
+        "virsci": {
+          "vanilla": 1.0,
+          "stanford_ideator": 0.75,
+          "nova": 0.75,
+          "iris_mcts": 0.75,
+          "virsci": 0.5
+        }
+      },
+      "total_matches": 20
+    },
+    "eval_summaries": {
+      "vanilla": {
+        "mean_inno_overall": 7.61,
+        "mean_inno_novelty": 8.0,
+        "mean_inno_soundness": 7.25,
+        "mean_readiness": 3.75,
+        "mean_falsification_risk": 9.25,
+        "vendi_score": 1.9847,
+        "yield_count": 2,
+        "num_items": 2,
+        "intra_set_distinctness": 0.8762
+      },
+      "stanford_ideator": {
+        "mean_inno_overall": 7.53,
+        "mean_inno_novelty": 7.75,
+        "mean_inno_soundness": 6.75,
+        "mean_readiness": 7.5,
+        "mean_falsification_risk": 8.0,
+        "vendi_score": 1.9077,
+        "yield_count": 2,
+        "num_items": 2,
+        "intra_set_distinctness": 0.695
+      },
+      "nova": {
+        "mean_inno_overall": 7.7,
+        "mean_inno_novelty": 8.0,
+        "mean_inno_soundness": 7.5,
+        "mean_readiness": 6.5,
+        "mean_falsification_risk": 8.5,
+        "vendi_score": 1.91,
+        "yield_count": 2,
+        "num_items": 2,
+        "intra_set_distinctness": 0.6989
+      },
+      "iris_mcts": {
+        "mean_inno_overall": 7.38,
+        "mean_inno_novelty": 8.25,
+        "mean_inno_soundness": 7.25,
+        "mean_readiness": 4.5,
+        "mean_falsification_risk": 8.5,
+        "vendi_score": 1.5415,
+        "yield_count": 2,
+        "num_items": 2,
+        "intra_set_distinctness": 0.3118
+      },
+      "virsci": {
+        "mean_inno_overall": 8.04,
+        "mean_inno_novelty": 8.75,
+        "mean_inno_soundness": 8.0,
+        "mean_readiness": 6.75,
+        "mean_falsification_risk": 8.25,
+        "vendi_score": 1.839,
+        "yield_count": 2,
+        "num_items": 2,
+        "intra_set_distinctness": 0.5962
+      }
+    }
+  },
+  "stress_test": {
+    "status": "PASS",
+    "concurrent_structured_requests": 24,
+    "burst_elapsed_sec": 73.19,
+    "burst_prompt_tokens": 13838,
+    "burst_completion_tokens": 88149,
+    "completion_throughput_tok_s": 1204.34,
+    "total_throughput_tok_s": 1393.4,
+    "latency_p50_sec": 68.15,
+    "latency_p95_sec": 73.11,
+    "multi_topic_concurrent_runs": 4,
+    "multi_topic_elapsed_sec": 226.68,
+    "errors": 0,
+    "resource_warnings": 0,
+    "vram_before": [
+      {
+        "index": 0,
+        "name": "NVIDIA RTX PRO 5000 72GB Blackwell",
+        "total_mib": 73415,
+        "used_mib": 63338,
+        "free_mib": 9493,
+        "util_pct": 0
+      }
+    ],
+    "vram_during": [
+      {
+        "index": 0,
+        "name": "NVIDIA RTX PRO 5000 72GB Blackwell",
+        "total_mib": 73415,
+        "used_mib": 63338,
+        "free_mib": 9493,
+        "util_pct": 100
+      }
+    ]
+  }
+}

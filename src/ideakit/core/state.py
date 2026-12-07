@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import inspect
+import logging
+from collections.abc import Callable
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 
@@ -16,6 +19,9 @@ if TYPE_CHECKING:
     from ideakit.backends.embeddings import UnifiedEmbeddingClient
     from ideakit.backends.literature import UnifiedLiteratureClient
     from ideakit.backends.llm import AsyncLLMGateway
+
+logger = logging.getLogger(__name__)
+ProgressCallback = Callable[[str, "IdeationState"], Any]
 
 
 @dataclass
@@ -118,10 +124,25 @@ class IdeationState(BaseModel):
 
     # Non-serialized shared runtime handle (preserved across deep copies)
     _runtime: RuntimeResources | None = PrivateAttr(default=None)
+    _on_step: ProgressCallback | None = PrivateAttr(default=None)
 
     def bind_runtime(self, runtime: RuntimeResources) -> IdeationState:
         self._runtime = runtime
         return self
+
+    def bind_progress_callback(self, callback: ProgressCallback | None) -> IdeationState:
+        self._on_step = callback
+        return self
+
+    def emit_progress(self, step_name: str) -> None:
+        if self._on_step is None:
+            return
+        try:
+            res = self._on_step(step_name, self)
+            if inspect.iscoroutine(res):
+                res.close()
+        except (RuntimeError, TypeError, ValueError, AttributeError) as exc:
+            logger.debug("Progress callback ignored error on step '%s': %s", step_name, exc)
 
     def has_runtime(self) -> bool:
         return self._runtime is not None
@@ -131,7 +152,7 @@ class IdeationState(BaseModel):
             self._runtime = RuntimeResources.from_config(self.config)
         return self._runtime
 
-    def to_result(self, method_name: str) -> IdeationResult:
+    def to_result(self, method_name: str, *, include_traces: bool = False) -> IdeationResult:
         return IdeationResult(
             method=method_name,
             topic=self.topic,
@@ -140,4 +161,6 @@ class IdeationState(BaseModel):
             seeds=self.seeds,
             budget_summary=self.ledger.model_dump(),
             reasoning_trace_count=len(self.reasoning_traces),
+            reasoning_traces=[t.model_dump() for t in self.reasoning_traces] if include_traces else [],
+            run_metadata=dict(self.metadata) if include_traces else {},
         )

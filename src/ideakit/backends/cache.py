@@ -8,16 +8,36 @@ import logging
 import sqlite3
 import threading
 import time
+from collections.abc import Callable
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, Literal
+from typing import TYPE_CHECKING, Any, Literal, TypeVar
 
 if TYPE_CHECKING:
     from typing_extensions import Self
 
 logger = logging.getLogger(__name__)
 
+T = TypeVar("T")
 CacheTable = Literal["llm_cache", "embedding_cache", "literature_cache"]
 VALID_TABLES: frozenset[str] = frozenset({"llm_cache", "embedding_cache", "literature_cache"})
+
+_PATH_LOCKS_GUARD = threading.Lock()
+_PATH_LOCKS: dict[Path, threading.RLock] = {}
+
+
+def _get_path_lock(db_path: Path) -> threading.RLock:
+    resolved = db_path.expanduser().resolve()
+    with _PATH_LOCKS_GUARD:
+        lock = _PATH_LOCKS.get(resolved)
+        if lock is None:
+            lock = threading.RLock()
+            _PATH_LOCKS[resolved] = lock
+        return lock
+
+
+def _is_busy_sqlite_error(exc: sqlite3.Error) -> bool:
+    msg = str(exc).lower()
+    return "locked" in msg or "busy" in msg
 
 
 class SQLiteCache:
@@ -33,7 +53,7 @@ class SQLiteCache:
         self.db_path = Path(db_path)
         self.default_ttl = default_ttl
         self.enabled = enabled
-        self._lock = threading.RLock()
+        self._lock = _get_path_lock(self.db_path)
         self._conn: sqlite3.Connection | None = None
         self._degraded = False
 
@@ -72,12 +92,12 @@ class SQLiteCache:
                 self.db_path.parent.mkdir(parents=True, exist_ok=True)
                 conn = sqlite3.connect(
                     str(self.db_path),
-                    timeout=5.0,
+                    timeout=10.0,
                     check_same_thread=False,
                 )
                 conn.execute("PRAGMA journal_mode=WAL;")
                 conn.execute("PRAGMA synchronous=NORMAL;")
-                conn.execute("PRAGMA busy_timeout=5000;")
+                conn.execute("PRAGMA busy_timeout=10000;")
                 for table in VALID_TABLES:
                     conn.execute(
                         f"""
@@ -99,6 +119,28 @@ class SQLiteCache:
                 logger.warning("SQLiteCache initialization failed (%s); degrading to no-op cache.", exc)
                 self._degrade()
 
+    def _run_sqlite_op(self, op_name: str, default: T, fn: Callable[[sqlite3.Connection], T]) -> T:
+        if not self.is_available:
+            return default
+        with self._lock:
+            for attempt in range(6):
+                if self._conn is None:
+                    return default
+                try:
+                    return fn(self._conn)
+                except sqlite3.OperationalError as exc:
+                    if _is_busy_sqlite_error(exc) and attempt < 5:
+                        time.sleep(0.005 * (2**attempt))
+                        continue
+                    logger.warning("SQLiteCache %s failed (%s); degrading cache.", op_name, exc)
+                    self._degrade()
+                    return default
+                except sqlite3.Error as exc:
+                    logger.warning("SQLiteCache %s failed (%s); degrading cache.", op_name, exc)
+                    self._degrade()
+                    return default
+            return default
+
     def _degrade(self) -> None:
         self._degraded = True
         if self._conn is not None:
@@ -115,37 +157,33 @@ class SQLiteCache:
             return None
         cache_key = self._resolve_key(key)
         now = time.time()
-        with self._lock:
-            if self._conn is None:
+
+        def _op(conn: sqlite3.Connection) -> Any | None:
+            row = conn.execute(
+                f"SELECT payload, expires_at FROM {table_name} WHERE cache_key = ?;",
+                (cache_key,),
+            ).fetchone()
+            if row is None:
+                return None
+            payload, expires_at = row
+            if expires_at is not None and now >= float(expires_at):
+                conn.execute(
+                    f"DELETE FROM {table_name} WHERE cache_key = ?;",
+                    (cache_key,),
+                )
+                conn.commit()
                 return None
             try:
-                row = self._conn.execute(
-                    f"SELECT payload, expires_at FROM {table_name} WHERE cache_key = ?;",
+                return json.loads(payload)
+            except (json.JSONDecodeError, TypeError):
+                conn.execute(
+                    f"DELETE FROM {table_name} WHERE cache_key = ?;",
                     (cache_key,),
-                ).fetchone()
-                if row is None:
-                    return None
-                payload, expires_at = row
-                if expires_at is not None and now >= float(expires_at):
-                    self._conn.execute(
-                        f"DELETE FROM {table_name} WHERE cache_key = ?;",
-                        (cache_key,),
-                    )
-                    self._conn.commit()
-                    return None
-                try:
-                    return json.loads(payload)
-                except (json.JSONDecodeError, TypeError):
-                    self._conn.execute(
-                        f"DELETE FROM {table_name} WHERE cache_key = ?;",
-                        (cache_key,),
-                    )
-                    self._conn.commit()
-                    return None
-            except sqlite3.Error as exc:
-                logger.warning("SQLiteCache get failed (%s); degrading cache.", exc)
-                self._degrade()
+                )
+                conn.commit()
                 return None
+
+        return self._run_sqlite_op("get", None, _op)
 
     def set(
         self,
@@ -169,23 +207,18 @@ class SQLiteCache:
             logger.warning("SQLiteCache skipped unserializable value for %s: %s", table_name, exc)
             return False
 
-        with self._lock:
-            if self._conn is None:
-                return False
-            try:
-                self._conn.execute(
-                    f"""
-                    INSERT OR REPLACE INTO {table_name} (cache_key, payload, created_at, expires_at)
-                    VALUES (?, ?, ?, ?);
-                    """,
-                    (cache_key, payload, now, expires_at),
-                )
-                self._conn.commit()
-                return True
-            except sqlite3.Error as exc:
-                logger.warning("SQLiteCache set failed (%s); degrading cache.", exc)
-                self._degrade()
-                return False
+        def _op(conn: sqlite3.Connection) -> bool:
+            conn.execute(
+                f"""
+                INSERT OR REPLACE INTO {table_name} (cache_key, payload, created_at, expires_at)
+                VALUES (?, ?, ?, ?);
+                """,
+                (cache_key, payload, now, expires_at),
+            )
+            conn.commit()
+            return True
+
+        return self._run_sqlite_op("set", False, _op)
 
     def delete(self, table: CacheTable, key: str | Any) -> bool:
         """Delete a single entry from the given cache table."""
@@ -193,36 +226,29 @@ class SQLiteCache:
         if not self.is_available:
             return False
         cache_key = self._resolve_key(key)
-        with self._lock:
-            if self._conn is None:
-                return False
-            try:
-                cur = self._conn.execute(
-                    f"DELETE FROM {table_name} WHERE cache_key = ?;",
-                    (cache_key,),
-                )
-                self._conn.commit()
-                return cur.rowcount > 0
-            except sqlite3.Error as exc:
-                logger.warning("SQLiteCache delete failed (%s); degrading cache.", exc)
-                self._degrade()
-                return False
+
+        def _op(conn: sqlite3.Connection) -> bool:
+            cur = conn.execute(
+                f"DELETE FROM {table_name} WHERE cache_key = ?;",
+                (cache_key,),
+            )
+            conn.commit()
+            return cur.rowcount > 0
+
+        return self._run_sqlite_op("delete", False, _op)
 
     def clear(self, table: CacheTable | None = None) -> None:
         """Clear one table or all cache tables."""
         tables = [self._validate_table(table)] if table is not None else sorted(VALID_TABLES)
         if not self.is_available:
             return
-        with self._lock:
-            if self._conn is None:
-                return
-            try:
-                for t in tables:
-                    self._conn.execute(f"DELETE FROM {t};")
-                self._conn.commit()
-            except sqlite3.Error as exc:
-                logger.warning("SQLiteCache clear failed (%s); degrading cache.", exc)
-                self._degrade()
+
+        def _op(conn: sqlite3.Connection) -> None:
+            for t in tables:
+                conn.execute(f"DELETE FROM {t};")
+            conn.commit()
+
+        self._run_sqlite_op("clear", None, _op)
 
     def purge_expired(self, table: CacheTable | None = None) -> int:
         """Remove expired rows from one or all cache tables and return the deleted count."""
@@ -230,41 +256,34 @@ class SQLiteCache:
         if not self.is_available:
             return 0
         now = time.time()
-        removed = 0
-        with self._lock:
-            if self._conn is None:
-                return 0
-            try:
-                for t in tables:
-                    cur = self._conn.execute(
-                        f"DELETE FROM {t} WHERE expires_at IS NOT NULL AND expires_at <= ?;",
-                        (now,),
-                    )
-                    removed += cur.rowcount
-                self._conn.commit()
-                return removed
-            except sqlite3.Error as exc:
-                logger.warning("SQLiteCache purge_expired failed (%s); degrading cache.", exc)
-                self._degrade()
-                return 0
+
+        def _op(conn: sqlite3.Connection) -> int:
+            removed = 0
+            for t in tables:
+                cur = conn.execute(
+                    f"DELETE FROM {t} WHERE expires_at IS NOT NULL AND expires_at <= ?;",
+                    (now,),
+                )
+                removed += cur.rowcount
+            conn.commit()
+            return removed
+
+        return self._run_sqlite_op("purge_expired", 0, _op)
 
     def stats(self) -> dict[str, int]:
         """Return entry counts per cache table."""
         counts: dict[str, int] = {t: 0 for t in sorted(VALID_TABLES)}
         if not self.is_available:
             return counts
-        with self._lock:
-            if self._conn is None:
-                return counts
-            try:
-                for t in counts:
-                    row = self._conn.execute(f"SELECT COUNT(*) FROM {t};").fetchone()
-                    counts[t] = int(row[0]) if row else 0
-                return counts
-            except sqlite3.Error as exc:
-                logger.warning("SQLiteCache stats failed (%s); degrading cache.", exc)
-                self._degrade()
-                return {t: 0 for t in sorted(VALID_TABLES)}
+
+        def _op(conn: sqlite3.Connection) -> dict[str, int]:
+            out = dict(counts)
+            for t in out:
+                row = conn.execute(f"SELECT COUNT(*) FROM {t};").fetchone()
+                out[t] = int(row[0]) if row else 0
+            return out
+
+        return self._run_sqlite_op("stats", counts, _op)
 
     def close(self) -> None:
         """Close the underlying SQLite connection."""

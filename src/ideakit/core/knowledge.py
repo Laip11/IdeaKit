@@ -319,6 +319,15 @@ class ConceptGraph(BaseModel):
                     score = 0.05 / math.sqrt(deg[u] * deg[v])
                     candidates.append((u, v, float(score)))
 
+        if not candidates and len(nodes) >= 2:
+            for i in range(len(nodes)):
+                for j in range(i + 1, len(nodes)):
+                    candidates.append((nodes[i], nodes[j], 0.01))
+                    if len(candidates) >= top_k:
+                        break
+                if len(candidates) >= top_k:
+                    break
+
         candidates.sort(key=lambda item: (-item[2], item[0], item[1]))
         return candidates[:top_k]
 

@@ -6,8 +6,9 @@ import asyncio
 import uuid
 from typing import Any
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
+from ideakit.core.coercion import as_clean_str, coerce_float_in_range, coerce_optional_float
 from ideakit.core.operator import BaseOperator
 from ideakit.core.registry import register_operator
 from ideakit.core.schema import AuthorProfile, IdeaCard
@@ -28,7 +29,7 @@ def _topic_jaccard(a: AuthorProfile, b: AuthorProfile) -> float:
 
 
 class _CardListOutput(BaseModel):
-    cards: list[dict[str, str]] = Field(default_factory=list)
+    cards: list[dict[str, Any]] = Field(default_factory=list)
 
 
 class _DiscussionTurnOutput(BaseModel):
@@ -37,6 +38,11 @@ class _DiscussionTurnOutput(BaseModel):
     core_mechanism: str = ""
     experiment_plan: str = ""
 
+    @field_validator("synthesis", "proposed_title", "core_mechanism", "experiment_plan", mode="before")
+    @classmethod
+    def _coerce_strs(cls, value: Any) -> str:
+        return as_clean_str(value)
+
 
 class _PeerReviewOutput(BaseModel):
     review_score: float = Field(default=7.5, ge=1.0, le=10.0)
@@ -44,11 +50,31 @@ class _PeerReviewOutput(BaseModel):
     revised_method: str = ""
     revised_experiment: str = ""
 
+    @field_validator("review_score", mode="before")
+    @classmethod
+    def _coerce_score(cls, value: Any) -> float:
+        return coerce_float_in_range(value, 1.0, 10.0, default=7.5)
+
+    @field_validator("critique", "revised_method", "revised_experiment", mode="before")
+    @classmethod
+    def _coerce_rev_strs(cls, value: Any) -> str:
+        return as_clean_str(value)
+
 
 class _FSMOutput(BaseModel):
     summary: str
-    cards: list[dict[str, str]] = Field(default_factory=list)
+    cards: list[dict[str, Any]] = Field(default_factory=list)
     review_score: float = Field(default=7.5, ge=1.0, le=10.0)
+
+    @field_validator("review_score", mode="before")
+    @classmethod
+    def _coerce_fsm_score(cls, value: Any) -> float:
+        return coerce_float_in_range(value, 1.0, 10.0, default=7.5)
+
+    @field_validator("summary", mode="before")
+    @classmethod
+    def _coerce_fsm_sum(cls, value: Any) -> str:
+        return as_clean_str(value)
 
 
 class _SwarmRoleOutput(BaseModel):
@@ -59,6 +85,20 @@ class _SwarmRoleOutput(BaseModel):
     core_method: str = ""
     experiment_outline: str = ""
     protected_novel_core: str = ""
+
+    @field_validator(
+        "role_summary",
+        "title",
+        "research_question",
+        "motivation_and_gap",
+        "core_method",
+        "experiment_outline",
+        "protected_novel_core",
+        mode="before",
+    )
+    @classmethod
+    def _coerce_swarm_strs(cls, value: Any) -> str:
+        return as_clean_str(value)
 
 
 @register_operator("balanced_scholar_team_assembler")
@@ -185,21 +225,31 @@ class IntraTeamDiscussionOperator(BaseOperator):
             state=state,
             step_name="virsci_intra_cards",
         )
-        for item in batch.cards[: max(state.num_ideas, 2)]:
-            title = (item.get("title") or (last_out.proposed_title if last_out else state.topic)).strip()
-            method = (item.get("core_method") or (last_out.core_mechanism if last_out else title)).strip()
+        raw_batch_cards = [item for item in batch.cards if isinstance(item, dict)][: max(state.num_ideas, 2)]
+        if not raw_batch_cards:
+            raw_batch_cards = [
+                {
+                    "title": (last_out.proposed_title if last_out else "") or f"VirSci Synthesis: {state.topic}",
+                    "core_method": (last_out.core_mechanism if last_out else "") or f"Collaborative mechanism for {state.topic}",
+                    "experiment_outline": (last_out.experiment_plan if last_out else "") or "Controlled benchmark validation.",
+                }
+            ]
+        for item in raw_batch_cards:
+            title = as_clean_str(item.get("title")) or (last_out.proposed_title if last_out else state.topic) or state.topic
+            method = as_clean_str(item.get("core_method")) or (last_out.core_mechanism if last_out else title) or title
             state.cards.append(
                 IdeaCard(
                     card_id=_uid("card_virsci"),
                     title=title,
-                    research_question=(item.get("research_question") or f"How to advance {state.topic}?").strip(),
-                    motivation_and_gap=(item.get("motivation_and_gap") or "Cross-disciplinary gap.").strip(),
+                    research_question=as_clean_str(item.get("research_question"), f"How to advance {state.topic}?"),
+                    motivation_and_gap=as_clean_str(item.get("motivation_and_gap"), "Cross-disciplinary gap."),
                     core_method=method,
                     experiment_outline=(
-                        item.get("experiment_outline")
+                        as_clean_str(item.get("experiment_outline"))
                         or (last_out.experiment_plan if last_out else "Benchmark vs baselines.")
-                    ).strip(),
-                    protected_novel_core=(item.get("protected_novel_core") or method).strip(),
+                        or "Benchmark vs baselines."
+                    ),
+                    protected_novel_core=as_clean_str(item.get("protected_novel_core"), method),
                     critique_history=["[VirSci IntraTeam] Synthesized via balanced scholar discussion."],
                 )
             )
@@ -333,18 +383,21 @@ class ResearchTownFSMOperator(BaseOperator):
             state=state,
             step_name="rtown_fsm_brainstorm",
         )
-        for item in b_out.cards[: max(state.num_ideas, 2)]:
-            title = (item.get("title") or state.topic).strip()
-            method = (item.get("core_method") or title).strip()
+        raw_b_cards = [item for item in b_out.cards if isinstance(item, dict)][: max(state.num_ideas, 2)]
+        if not raw_b_cards:
+            raw_b_cards = [{"title": f"ResearchTown Seminar: {state.topic}", "core_method": b_out.summary or state.topic}]
+        for item in raw_b_cards:
+            title = as_clean_str(item.get("title"), state.topic)
+            method = as_clean_str(item.get("core_method"), title)
             state.cards.append(
                 IdeaCard(
                     card_id=_uid("card_rtown"),
                     title=title,
-                    research_question=(item.get("research_question") or f"RQ on {title}").strip(),
-                    motivation_and_gap=(item.get("motivation_and_gap") or "Neighborhood gap.").strip(),
+                    research_question=as_clean_str(item.get("research_question"), f"RQ on {title}"),
+                    motivation_and_gap=as_clean_str(item.get("motivation_and_gap"), "Neighborhood gap."),
                     core_method=method,
-                    experiment_outline=(item.get("experiment_outline") or "Standard evaluation.").strip(),
-                    protected_novel_core=(item.get("protected_novel_core") or method).strip(),
+                    experiment_outline=as_clean_str(item.get("experiment_outline"), "Standard evaluation."),
+                    protected_novel_core=as_clean_str(item.get("protected_novel_core"), method),
                 )
             )
         fsm_log.append(
@@ -374,11 +427,13 @@ class ResearchTownFSMOperator(BaseOperator):
             step_name="rtown_fsm_discuss",
         )
         for idx, item in enumerate(d_out.cards):
-            if idx < len(state.cards):
-                if item.get("core_method"):
-                    state.cards[idx].core_method = item["core_method"].strip()
-                if item.get("experiment_outline"):
-                    state.cards[idx].experiment_outline = item["experiment_outline"].strip()
+            if idx < len(state.cards) and isinstance(item, dict):
+                cm = as_clean_str(item.get("core_method"))
+                eo = as_clean_str(item.get("experiment_outline"))
+                if cm:
+                    state.cards[idx].core_method = cm
+                if eo:
+                    state.cards[idx].experiment_outline = eo
         fsm_log.append(
             {
                 "state": "Discuss",
@@ -431,12 +486,14 @@ class ResearchTownFSMOperator(BaseOperator):
         )
         for idx, c in enumerate(state.cards):
             invariant_core = c.protected_novel_core
-            if idx < len(reb_out.cards):
+            if idx < len(reb_out.cards) and isinstance(reb_out.cards[idx], dict):
                 item = reb_out.cards[idx]
-                if item.get("core_method"):
-                    c.core_method = item["core_method"].strip()
-                if item.get("experiment_outline"):
-                    c.experiment_outline = item["experiment_outline"].strip()
+                cm = as_clean_str(item.get("core_method"))
+                eo = as_clean_str(item.get("experiment_outline"))
+                if cm:
+                    c.core_method = cm
+                if eo:
+                    c.experiment_outline = eo
             if invariant_core:
                 c.protected_novel_core = invariant_core
             c.critique_history.append(f"[ResearchTown Rebuttal] {reb_out.summary}")
@@ -496,17 +553,27 @@ class ConceptBridgeProposer(BaseOperator, VerbalizedSamplingMixin):
             state=state,
             step_name="scimuse_bridge_propose",
         )
-        raw_cards = out.cards[: max(len(pair_records), state.num_ideas)]
+        raw_cards = [item for item in out.cards if isinstance(item, dict)][: max(len(pair_records), state.num_ideas)]
+        if not raw_cards:
+            raw_cards = [
+                {
+                    "title": f"Bridge: {pair['concept_a']} x {pair['concept_b']}",
+                    "core_method": f"Couple {pair['concept_a']} and {pair['concept_b']} for {state.topic}.",
+                }
+                for pair in pair_records[: max(2, state.num_ideas)]
+            ]
         if state.use_verbalized_sampling and raw_cards:
             probs = self._normalize_probabilities(
-                [float(item["prior_probability"]) if "prior_probability" in item else None for item in raw_cards]
+                [coerce_optional_float(item.get("prior_probability"), low=0.0) for item in raw_cards]
             )
         else:
             probs = []
 
         for idx, item in enumerate(raw_cards):
-            title = (item.get("title") or f"Bridge: {pair_records[idx % len(pair_records)]['concept_a']} x {pair_records[idx % len(pair_records)]['concept_b']}").strip()
-            method = (item.get("core_method") or title).strip()
+            fallback_pair = pair_records[idx % len(pair_records)]
+            fallback_title = f"Bridge: {fallback_pair['concept_a']} x {fallback_pair['concept_b']}"
+            title = as_clean_str(item.get("title"), fallback_title)
+            method = as_clean_str(item.get("core_method"), title)
             scores: dict[str, float] = {}
             if state.use_verbalized_sampling and idx < len(probs):
                 scores["prior_probability"] = float(probs[idx])
@@ -514,11 +581,20 @@ class ConceptBridgeProposer(BaseOperator, VerbalizedSamplingMixin):
                 IdeaCard(
                     card_id=_uid("card_muse"),
                     title=title,
-                    research_question=(item.get("research_question") or f"How does bridging these concepts advance {state.topic}?").strip(),
-                    motivation_and_gap=(item.get("motivation_and_gap") or "Unexplored cross-cluster synergy.").strip(),
+                    research_question=as_clean_str(
+                        item.get("research_question"),
+                        f"How does bridging these concepts advance {state.topic}?",
+                    ),
+                    motivation_and_gap=as_clean_str(
+                        item.get("motivation_and_gap"),
+                        "Unexplored cross-cluster synergy.",
+                    ),
                     core_method=method,
-                    experiment_outline=(item.get("experiment_outline") or "Cross-domain ablation study.").strip(),
-                    protected_novel_core=(item.get("protected_novel_core") or method).strip(),
+                    experiment_outline=as_clean_str(
+                        item.get("experiment_outline"),
+                        "Cross-domain ablation study.",
+                    ),
+                    protected_novel_core=as_clean_str(item.get("protected_novel_core"), method),
                     scores=scores,
                 )
             )

@@ -3,7 +3,8 @@
 from __future__ import annotations
 
 import asyncio
-from collections.abc import Sequence
+import logging
+from collections.abc import Callable, Sequence
 from typing import Any, Literal
 
 from ideakit.core.config import (
@@ -68,7 +69,9 @@ from ideakit.eval import (
     compute_set_metrics,
 )
 
-__version__ = "0.1.0"
+__version__ = "1.0.0"
+
+logging.getLogger("ideakit").addHandler(logging.NullHandler())
 
 
 async def agenerate(
@@ -81,6 +84,8 @@ async def agenerate(
     runtime: RuntimeResources | None = None,
     num_ideas: int = 4,
     use_verbalized_sampling: bool = False,
+    on_step: Callable[[str, IdeationState], Any] | None = None,
+    include_traces: bool = False,
     **method_kwargs: Any,
 ) -> IdeationResult:
     """Run an open-source preset method or a user-composed custom operator pipeline asynchronously."""
@@ -97,6 +102,8 @@ async def agenerate(
         use_verbalized_sampling=use_verbalized_sampling,
         config=resolved_cfg,
     )
+    if on_step is not None:
+        state.bind_progress_callback(on_step)
     owns_runtime = runtime is None
     if runtime is not None:
         state.bind_runtime(runtime)
@@ -115,7 +122,7 @@ async def agenerate(
     finally:
         if owns_runtime and state.has_runtime():
             await state.get_runtime().aclose()
-    return final_state.to_result(method_label)
+    return final_state.to_result(method_label, include_traces=include_traces)
 
 
 def generate(
@@ -128,6 +135,8 @@ def generate(
     runtime: RuntimeResources | None = None,
     num_ideas: int = 4,
     use_verbalized_sampling: bool = False,
+    on_step: Callable[[str, IdeationState], Any] | None = None,
+    include_traces: bool = False,
     **method_kwargs: Any,
 ) -> IdeationResult:
     """Synchronous convenience wrapper around agenerate()."""
@@ -141,6 +150,8 @@ def generate(
             runtime=runtime,
             num_ideas=num_ideas,
             use_verbalized_sampling=use_verbalized_sampling,
+            on_step=on_step,
+            include_traces=include_traces,
             **method_kwargs,
         )
     )

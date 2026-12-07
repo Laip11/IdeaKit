@@ -66,6 +66,16 @@ def extract_reasoning_and_clean(
                 think_blocks.append(prefix)
             cleaned = suffix
 
+    # Handle truncated unclosed `<think>` blocks where generation hit max_tokens before `</think>`.
+    if "<think>" in cleaned.lower():
+        open_match = re.search(r"<think>", cleaned, re.IGNORECASE)
+        if open_match is not None:
+            prefix = cleaned[: open_match.start()].strip()
+            suffix = cleaned[open_match.end() :].strip()
+            if suffix:
+                think_blocks.append(suffix)
+            cleaned = prefix
+
     for block in think_blocks:
         if block not in reasoning_parts:
             reasoning_parts.append(block)
@@ -84,6 +94,10 @@ def extract_json_text(text: str) -> str:
         fenced = fence_match.group(1).strip()
         if fenced:
             cleaned = fenced
+    else:
+        open_fence = re.search(r"```(?:json|JSON)?\s*\n?", cleaned)
+        if open_fence is not None:
+            cleaned = cleaned[open_fence.end() :].strip()
 
     start = -1
     for i, ch in enumerate(cleaned):
@@ -139,7 +153,16 @@ def repair_json_string(raw: str) -> str:
         ch = s[i]
         if in_string:
             if escaped:
-                out.append(ch)
+                if ch in '"\\/bfnrt':
+                    out.append(ch)
+                elif ch == "u":
+                    hex_tail = s[i + 1 : i + 5]
+                    if len(hex_tail) == 4 and all(c in "0123456789abcdefABCDEF" for c in hex_tail):
+                        out.append(ch)
+                    else:
+                        out.append("\\u")
+                else:
+                    out.append("\\" + ch)
                 escaped = False
             elif ch == "\\":
                 out.append(ch)
@@ -207,12 +230,30 @@ def repair_json_string(raw: str) -> str:
             out.append("\\")
         out.append('"')
 
-    # Strip trailing comma before auto-closing remaining brackets
-    j = len(out) - 1
-    while j >= 0 and out[j] in " \t\r\n":
-        j -= 1
-    if j >= 0 and out[j] == ",":
-        out.pop(j)
+    # Strip trailing comma before auto-closing remaining brackets, and drop dangling object keys/colons.
+    def _strip_trailing_comma(buf: list[str]) -> None:
+        idx = len(buf) - 1
+        while idx >= 0 and buf[idx] in " \t\r\n":
+            idx -= 1
+        if idx >= 0 and buf[idx] == ",":
+            del buf[idx:]
+
+    _strip_trailing_comma(out)
+
+    if stack and stack[-1] == "}":
+        tail = "".join(out)
+        # Case 1: truncated right after a colon in an object entry (`{"a": 1, "b":`)
+        dangling_colon = re.search(r'(?:,|(?<=\{))\s*"(?:[^"\\]|\\.)*"\s*:\s*$', tail)
+        if dangling_colon is not None:
+            out = list(tail[: dangling_colon.start()])
+            if out and out[-1] not in "{":
+                pass
+        else:
+            # Case 2: truncated after a key string inside an object without `:` (`{"a": 1, "b"`)
+            dangling_key = re.search(r'(?:,|(?<=\{))\s*"(?:[^"\\]|\\.)*"\s*$', tail)
+            if dangling_key is not None:
+                out = list(tail[: dangling_key.start()])
+        _strip_trailing_comma(out)
 
     while stack:
         out.append(stack.pop())
@@ -257,6 +298,8 @@ def _is_retryable_llm_error(exc: BaseException) -> bool:
         return True
     if isinstance(exc, openai.APIStatusError):
         return exc.status_code in _TRANSIENT_STATUS_CODES
+    if isinstance(exc, httpx.HTTPStatusError):
+        return exc.response.status_code in _TRANSIENT_STATUS_CODES
     return False
 
 
@@ -316,7 +359,7 @@ class AsyncLLMGateway:
         cache: SQLiteCache | None = None,
         clients: dict[str, Any] | None = None,
         client_factory: Callable[[EndpointConfig], Any] | None = None,
-        timeout: float = 120.0,
+        timeout: float = 300.0,
         max_retries: int = 3,
         retry_min_wait: float = 0.5,
         retry_max_wait: float = 16.0,
@@ -354,7 +397,8 @@ class AsyncLLMGateway:
             if self._client_factory is not None:
                 client = self._client_factory(endpoint)
             else:
-                client, owned_hc = _build_async_openai_client(endpoint, self.timeout)
+                effective_timeout = max(self.timeout, float(getattr(endpoint, "request_timeout", self.timeout)))
+                client, owned_hc = _build_async_openai_client(endpoint, effective_timeout)
                 if owned_hc is not None:
                     self._owned_http_clients.append(owned_hc)
             self._owned_clients[cache_key] = client
@@ -507,6 +551,7 @@ class AsyncLLMGateway:
                 max_calls=state.config.budget.max_llm_calls,
                 max_tokens=state.config.budget.max_total_tokens,
             )
+            state.emit_progress(step_name)
 
         result = LLMResponse(
             content=clean_content,

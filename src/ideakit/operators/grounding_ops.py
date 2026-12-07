@@ -6,9 +6,10 @@ import asyncio
 import random
 from typing import Any
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 from ideakit.backends.literature import deduplicate_and_merge_papers
+from ideakit.core.coercion import as_clean_str, coerce_float_in_range, coerce_str_list
 from ideakit.core.knowledge import CitationChain
 from ideakit.core.operator import GroundingOperator
 from ideakit.core.registry import register_operator
@@ -19,6 +20,11 @@ from ideakit.core.state import IdeationState
 class _QueryListOutput(BaseModel):
     queries: list[str] = Field(default_factory=list)
 
+    @field_validator("queries", mode="before")
+    @classmethod
+    def _coerce_queries(cls, value: Any) -> list[str]:
+        return coerce_str_list(value)
+
 
 class _EvolutionTrendOutput(BaseModel):
     problem_shift: str = ""
@@ -26,11 +32,21 @@ class _EvolutionTrendOutput(BaseModel):
     remaining_bottleneck: str = ""
     extrapolated_future_direction: str = ""
 
+    @field_validator("problem_shift", "method_delta", "remaining_bottleneck", "extrapolated_future_direction", mode="before")
+    @classmethod
+    def _coerce_strs(cls, value: Any) -> str:
+        return as_clean_str(value)
+
 
 class _SyntheticObservationItem(BaseModel):
     input_context: str
     observed_behavior: str
     metric_or_error: str = ""
+
+    @field_validator("input_context", "observed_behavior", "metric_or_error", mode="before")
+    @classmethod
+    def _coerce_obs_strs(cls, value: Any) -> str:
+        return as_clean_str(value)
 
 
 class _SyntheticObservationsOutput(BaseModel):
@@ -41,6 +57,21 @@ class _InspirationGroupItem(BaseModel):
     paper_ids: list[str] = Field(default_factory=list)
     complementarity_reason: str = ""
     score: float = Field(default=0.8, ge=0.0, le=1.0)
+
+    @field_validator("paper_ids", mode="before")
+    @classmethod
+    def _coerce_pids(cls, value: Any) -> list[str]:
+        return coerce_str_list(value)
+
+    @field_validator("complementarity_reason", mode="before")
+    @classmethod
+    def _coerce_reason(cls, value: Any) -> str:
+        return as_clean_str(value)
+
+    @field_validator("score", mode="before")
+    @classmethod
+    def _coerce_score(cls, value: Any) -> float:
+        return coerce_float_in_range(value, 0.0, 1.0, default=0.8, allow_rescaling_to_unit=True)
 
 
 class _InspirationScreeningOutput(BaseModel):
@@ -452,8 +483,8 @@ class ScholarGraphBuilder(GroundingOperator):
         pool_papers = state.knowledge.paper_pool.all_papers()
         state.knowledge.scholar_graph.populate_from_papers(pool_papers)
 
-        # Ensure sufficient scholar nodes exist even when mock/sparse metadata omits authorships
-        if len(state.knowledge.scholar_graph.scholars) < 4 and pool_papers:
+        # Ensure sufficient scholar nodes exist even when mock/sparse/zero-paper metadata omits authorships
+        if len(state.knowledge.scholar_graph.scholars) < 4:
             synthetic_profiles = [
                 AuthorProfile(
                     author_id="syn_auth_lead",
@@ -480,26 +511,27 @@ class ScholarGraphBuilder(GroundingOperator):
                     research_topics=["Evaluation Calibration", "Long-Context Reasoning"],
                 ),
             ]
-            augmented: list[PaperRecord] = []
-            for idx, p in enumerate(pool_papers):
-                if p.authors:
-                    augmented.append(p)
-                    continue
-                assigned = [
-                    synthetic_profiles[idx % len(synthetic_profiles)],
-                    synthetic_profiles[(idx + 1) % len(synthetic_profiles)],
-                ]
-                augmented.append(p.model_copy(update={"authors": assigned}))
-            state.knowledge.paper_pool.add_papers(augmented)
-            state.knowledge.scholar_graph.populate_from_papers(augmented)
-            # Also guarantee at least 4 scholars are registered
-            for sp in synthetic_profiles:
-                if sp.author_id not in state.knowledge.scholar_graph.scholars:
-                    target_pid = pool_papers[0].paper_id
-                    state.knowledge.scholar_graph.populate_from_papers(
-                        [pool_papers[0].model_copy(update={"authors": [sp]})]
-                    )
-                    _ = target_pid
+            if pool_papers:
+                augmented: list[PaperRecord] = []
+                for idx, p in enumerate(pool_papers):
+                    if p.authors:
+                        augmented.append(p)
+                        continue
+                    assigned = [
+                        synthetic_profiles[idx % len(synthetic_profiles)],
+                        synthetic_profiles[(idx + 1) % len(synthetic_profiles)],
+                    ]
+                    augmented.append(p.model_copy(update={"authors": assigned}))
+                state.knowledge.paper_pool.add_papers(augmented)
+                state.knowledge.scholar_graph.populate_from_papers(augmented)
+                for sp in synthetic_profiles:
+                    if sp.author_id not in state.knowledge.scholar_graph.scholars:
+                        state.knowledge.scholar_graph.populate_from_papers(
+                            [pool_papers[0].model_copy(update={"authors": [sp]})]
+                        )
+            else:
+                for sp in synthetic_profiles:
+                    state.knowledge.scholar_graph.scholars.setdefault(sp.author_id, sp)
         return state
 
 

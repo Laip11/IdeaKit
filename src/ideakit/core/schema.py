@@ -4,7 +4,15 @@ from __future__ import annotations
 
 from typing import Any, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
+
+from ideakit.core.coercion import (
+    as_clean_str,
+    coerce_compute_tier,
+    coerce_optional_float,
+    coerce_score_dict,
+    coerce_str_list,
+)
 
 
 class AuthorProfile(BaseModel):
@@ -65,6 +73,16 @@ class IdeaSeed(BaseModel):
     )
     lineage_id: str = ""
 
+    @field_validator("inspiration_paper_ids", mode="before")
+    @classmethod
+    def _coerce_seed_papers(cls, value: Any) -> list[str]:
+        return coerce_str_list(value)
+
+    @field_validator("prior_probability", mode="before")
+    @classmethod
+    def _coerce_seed_prob(cls, value: Any) -> float | None:
+        return coerce_optional_float(value, low=0.0)
+
 
 class IdeaCard(BaseModel):
     """Tier 2: Canonical 5-field anonymous card for iterative refinement and style-debiased evaluation."""
@@ -83,6 +101,16 @@ class IdeaCard(BaseModel):
     inspiration_paper_ids: list[str] = Field(default_factory=list)
     scores: dict[str, float] = Field(default_factory=dict)
     critique_history: list[str] = Field(default_factory=list)
+
+    @field_validator("inspiration_paper_ids", "critique_history", mode="before")
+    @classmethod
+    def _coerce_card_lists(cls, value: Any) -> list[str]:
+        return coerce_str_list(value)
+
+    @field_validator("scores", mode="before")
+    @classmethod
+    def _coerce_card_scores(cls, value: Any) -> dict[str, float]:
+        return coerce_score_dict(value)
 
 
 class CSResearchProposal(BaseModel):
@@ -115,6 +143,33 @@ class CSResearchProposal(BaseModel):
     final_rank_score: float | None = None
     evaluation_report: dict[str, Any] = Field(default_factory=dict)
 
+    @field_validator("title", "research_question", "sota_bottleneck_analysis", "formal_method_design", "mvp_pilot_experiment", mode="before")
+    @classmethod
+    def _coerce_prop_strs(cls, value: Any) -> str:
+        return as_clean_str(value)
+
+    @field_validator("compute_tier", mode="before")
+    @classmethod
+    def _coerce_prop_tier(cls, value: Any) -> str:
+        return coerce_compute_tier(value)
+
+    @field_validator(
+        "datasets_and_metrics",
+        "strong_baselines",
+        "ablation_matrix",
+        "risk_factors_and_limitations",
+        "grounding_paper_ids",
+        mode="before",
+    )
+    @classmethod
+    def _coerce_prop_lists(cls, value: Any) -> list[str]:
+        return coerce_str_list(value)
+
+    @field_validator("final_rank_score", mode="before")
+    @classmethod
+    def _coerce_prop_rank_score(cls, value: Any) -> float | None:
+        return coerce_optional_float(value)
+
 
 class IdeationResult(BaseModel):
     """Standardized return object of ideakit.generate() / agenerate()."""
@@ -126,3 +181,5 @@ class IdeationResult(BaseModel):
     seeds: list[IdeaSeed] = Field(default_factory=list)
     budget_summary: dict[str, Any] = Field(default_factory=dict)
     reasoning_trace_count: int = 0
+    reasoning_traces: list[Any] = Field(default_factory=list)
+    run_metadata: dict[str, Any] = Field(default_factory=dict)

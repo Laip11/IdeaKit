@@ -1,0 +1,58 @@
+name: IdeaKit CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  test-and-package:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.11", "3.12"]
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install IdeaKit with dev dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+
+      - name: Run Ruff lint checks
+        run: ruff check src tests examples scripts
+
+      - name: Run pytest suite
+        run: pytest -v
+
+      - name: Build and verify wheel package tree
+        run: |
+          mkdir -p dist
+          pip wheel --no-deps --no-build-isolation -w dist .
+          python - <<'PY'
+          import pathlib, zipfile
+          wheels = list(pathlib.Path("dist").glob("ideakit-*.whl"))
+          assert len(wheels) == 1, f"Expected 1 wheel, found {wheels}"
+          with zipfile.ZipFile(wheels[0]) as zf:
+              names = zf.namelist()
+          assert "ideakit/py.typed" in names, "Missing PEP 561 py.typed marker in wheel"
+          for pkg in ("core", "backends", "operators", "methods", "eval"):
+              assert any(n.startswith(f"ideakit/{pkg}/") for n in names), f"Missing subpackage: {pkg}"
+          assert not any(".ideakit_cache" in n or n.startswith("tests/") for n in names), "Stray cache/test files leaked into wheel"
+          print(f"Verified wheel {wheels[0].name} ({len(names)} files)")
+          PY
+
+      - name: Clean import verification outside repository root
+        run: |
+          cd /tmp
+          python -c "import ideakit; assert len(ideakit.list_methods()) == 19; assert len(ideakit.list_operators()) == 50"
+          ideakit info

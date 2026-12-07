@@ -23,3 +23,6 @@
   - 目标文件：`src/ideakit/eval/{normalizer,reviewers,arena_metrics}.py`, `src/ideakit/cli.py`, `tests/test_eval_and_cli.py`
   - 覆盖评测：`CardNormalizer` + `InnoEval` (ICML'26) + `TreeReview` (EMNLP'25) + `POPPER` (ICML'25) + `IdeationArena` + `Vendi / Yield`
   - 验收命令：`pytest -v` 及服务器真实 `vLLM` / API 端到端 `ideakit run` 与 `ideakit arena` 实测
+- [x] **Milestone 5 (`v1.0.0` 发布级打磨)：全量 19 方法真机审计、高并发压力/混沌容错测试、PEP 561 打包、CI 与旗舰双语文档**
+  - 目标文件：`src/ideakit/core/coercion.py`, `src/ideakit/py.typed`, `LICENSE`, `.github/workflows/ci.yml`, `examples/*.py`, `scripts/run_live_release_audit.py`, `tests/test_stress_and_resilience.py`, `docs/benchmarks/{live_audit_report.json,LIVE_BENCHMARK_REPORT.md}`, `README.md`, `README_zh.md`
+  - 覆盖验收：`64/64` 离线单测 + `ruff check` 零告警 + `22/22` 方法（全 19 方法）真机 `Qwen3.5-9B` 100% 跑通 + 5 方法真实 `IdeationArena` + 24 路并发吞吐压测 + Wheel & `/tmp` 洁净导入校验

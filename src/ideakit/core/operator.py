@@ -44,6 +44,7 @@ class SequentialOperator(BaseOperator):
     async def arun(self, state: IdeationState) -> IdeationState:
         current = state
         for op in self.operators:
+            current.emit_progress(op.name)
             current = await op.arun(current)
         return current
 
@@ -69,6 +70,8 @@ class ParallelOperator(BaseOperator):
         for _ in self.operators:
             snap = state.model_copy(deep=True)
             snap.bind_runtime(rt)
+            if state._on_step is not None:
+                snap.bind_progress_callback(state._on_step)
             snapshots.append(snap)
 
         results = await asyncio.gather(*(op.arun(snap) for op, snap in zip(self.operators, snapshots)))

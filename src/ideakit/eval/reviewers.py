@@ -3,10 +3,16 @@
 from __future__ import annotations
 
 import asyncio
-from typing import Literal
+from typing import Any, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
+from ideakit.core.coercion import (
+    as_clean_str,
+    coerce_float_in_range,
+    coerce_question_status,
+    coerce_str_list,
+)
 from ideakit.core.config import IdeaKitConfig
 from ideakit.core.schema import CSResearchProposal, IdeaCard
 from ideakit.core.state import IdeationState, RuntimeResources
@@ -57,17 +63,47 @@ class _SingleJudgeOutput(BaseModel):
     score: float = Field(default=7.0, ge=1.0, le=10.0)
     summary: str = ""
 
+    @field_validator("score", mode="before")
+    @classmethod
+    def _coerce_score(cls, value: Any) -> float:
+        return coerce_float_in_range(value, 1.0, 10.0, default=7.0)
+
+    @field_validator("summary", mode="before")
+    @classmethod
+    def _coerce_summary(cls, value: Any) -> str:
+        return as_clean_str(value)
+
 
 class _AreaChairOutput(BaseModel):
     significance: float = Field(default=7.0, ge=1.0, le=10.0)
     clarity: float = Field(default=7.0, ge=1.0, le=10.0)
     summary: str = ""
 
+    @field_validator("significance", "clarity", mode="before")
+    @classmethod
+    def _coerce_dims(cls, value: Any) -> float:
+        return coerce_float_in_range(value, 1.0, 10.0, default=7.0)
+
+    @field_validator("summary", mode="before")
+    @classmethod
+    def _coerce_summary(cls, value: Any) -> str:
+        return as_clean_str(value)
+
 
 class _QuestionSpec(BaseModel):
     question: str
     status: Literal["verified", "doubtful", "falsified"] = "doubtful"
     evidence_or_probe: str = ""
+
+    @field_validator("question", "evidence_or_probe", mode="before")
+    @classmethod
+    def _coerce_strs(cls, value: Any) -> str:
+        return as_clean_str(value)
+
+    @field_validator("status", mode="before")
+    @classmethod
+    def _coerce_status(cls, value: Any) -> str:
+        return coerce_question_status(value)
 
 
 class _QuestionTreeLayerOutput(BaseModel):
@@ -79,6 +115,26 @@ class _PopperExecutionAuditOutput(BaseModel):
     execution_readiness_score: float = Field(default=7.5, ge=0.0, le=10.0)
     fatal_premise_flaws: list[str] = Field(default_factory=list)
     mvp_audit_verdict: str = ""
+
+    @field_validator("falsification_risk_score", mode="before")
+    @classmethod
+    def _coerce_risk(cls, value: Any) -> float:
+        return coerce_float_in_range(value, 0.0, 10.0, default=4.0)
+
+    @field_validator("execution_readiness_score", mode="before")
+    @classmethod
+    def _coerce_ready(cls, value: Any) -> float:
+        return coerce_float_in_range(value, 0.0, 10.0, default=7.5)
+
+    @field_validator("fatal_premise_flaws", mode="before")
+    @classmethod
+    def _coerce_flaws(cls, value: Any) -> list[str]:
+        return coerce_str_list(value)
+
+    @field_validator("mvp_audit_verdict", mode="before")
+    @classmethod
+    def _coerce_verdict(cls, value: Any) -> str:
+        return as_clean_str(value)
 
 
 def _resolve_eval_state(

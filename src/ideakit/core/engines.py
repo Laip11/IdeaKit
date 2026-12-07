@@ -303,6 +303,7 @@ class LoopEngine(BaseOperator):
         current = state
         for iteration in range(self.max_iters):
             current.metadata["loop_iteration"] = iteration
+            current.emit_progress(f"{self.name}:iter_{iteration + 1}")
             if self.stop_condition is not None and self.stop_condition(current, iteration):
                 break
             try:
@@ -356,6 +357,7 @@ class TreeQDEngine(BaseOperator):
             for level in range(1, total_levels + 1):
                 state.metadata["tree_step"] = level - 1
                 state.metadata["beam_level"] = level
+                state.emit_progress(f"{self.name}:beam_l{level}")
                 if self.stop_condition is not None and self.stop_condition(state, level - 1):
                     break
                 if self.expander is not None:
@@ -405,6 +407,7 @@ class TreeQDEngine(BaseOperator):
         try:
             for step in range(self.max_steps):
                 state.metadata["tree_step"] = step
+                state.emit_progress(f"{self.name}:mcts_s{step + 1}")
                 if self.stop_condition is not None and self.stop_condition(state, step):
                     break
 
@@ -450,6 +453,7 @@ class TreeQDEngine(BaseOperator):
         try:
             for step in range(self.max_steps):
                 state.metadata["tree_step"] = step
+                state.emit_progress(f"{self.name}:qd_s{step + 1}")
                 if self.stop_condition is not None and self.stop_condition(state, step):
                     break
                 if self.expander is not None:
@@ -513,6 +517,7 @@ class CommunityEngine(BaseOperator):
         trace: list[str] = list(state.metadata.setdefault("community_trace", []))
         for op in self.steps:
             try:
+                state.emit_progress(op.name)
                 state = await op.arun(state)
                 trace.append(op.name)
                 state.metadata["community_trace"] = trace

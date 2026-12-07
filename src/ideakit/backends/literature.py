@@ -350,12 +350,21 @@ class UnifiedLiteratureClient:
         self.timeout = timeout
         self.fetch_ar5iv = fetch_ar5iv
         self.retry_base_delay = retry_base_delay
+        self._http_semaphores: dict[int, asyncio.Semaphore] = {}
+
+    def _get_http_semaphore(self) -> asyncio.Semaphore:
+        loop_id = id(asyncio.get_running_loop())
+        sem = self._http_semaphores.get(loop_id)
+        if sem is None:
+            sem = asyncio.Semaphore(4)
+            self._http_semaphores[loop_id] = sem
+        return sem
 
     def _get_http_client(self) -> httpx.AsyncClient:
         if self._external_http_client is not None:
             return self._external_http_client
         if self._owned_http_client is None:
-            headers = {"User-Agent": "IdeaKit/0.1.0 (https://github.com/Laip11/IdeaKit)"}
+            headers = {"User-Agent": "IdeaKit/1.0.0 (https://github.com/Laip11/IdeaKit)"}
             try:
                 self._owned_http_client = httpx.AsyncClient(
                     timeout=self.timeout,
@@ -416,12 +425,29 @@ class UnifiedLiteratureClient:
         if effective_cutoff:
             params["filter"] = f"to_publication_date:{effective_cutoff}"
 
-        try:
-            resp = await client.get("https://api.openalex.org/works", params=params)
-            resp.raise_for_status()
-            payload = resp.json()
-        except (httpx.HTTPError, ValueError, TypeError) as exc:
-            logger.warning("OpenAlex search failed for query '%s': %s", query, exc)
+        payload: dict[str, Any] | None = None
+        for attempt in range(3):
+            try:
+                async with self._get_http_semaphore():
+                    resp = await client.get("https://api.openalex.org/works", params=params)
+                if resp.status_code == 429:
+                    if attempt < 2:
+                        retry_after = resp.headers.get("Retry-After")
+                        delay = self.retry_base_delay * (2**attempt)
+                        if retry_after and retry_after.isdigit():
+                            delay = min(float(retry_after), self.retry_base_delay * 4)
+                        await asyncio.sleep(delay)
+                        continue
+                    logger.warning("OpenAlex rate-limited (429) for query '%s'; degrading cleanly.", query)
+                    return []
+                resp.raise_for_status()
+                payload = resp.json()
+                break
+            except (httpx.HTTPError, ValueError, TypeError) as exc:
+                logger.warning("OpenAlex search failed for query '%s': %s", query, exc)
+                return []
+
+        if payload is None:
             return []
 
         records: list[PaperRecord] = []
@@ -541,11 +567,12 @@ class UnifiedLiteratureClient:
         payload: dict[str, Any] | None = None
         for attempt in range(3):
             try:
-                resp = await client.get(
-                    "https://api.semanticscholar.org/graph/v1/paper/search",
-                    params=params,
-                    headers=headers,
-                )
+                async with self._get_http_semaphore():
+                    resp = await client.get(
+                        "https://api.semanticscholar.org/graph/v1/paper/search",
+                        params=params,
+                        headers=headers,
+                    )
                 if resp.status_code == 429:
                     if attempt < 2:
                         retry_after = resp.headers.get("Retry-After")
@@ -657,13 +684,15 @@ class UnifiedLiteratureClient:
             )
 
         client = self._get_http_client()
+        max_fetch = min(100, max(limit * 5, 25)) if effective_cutoff else max(1, min(limit, 100))
         params = {
             "search_query": f"all:{query}",
             "start": 0,
-            "max_results": max(1, min(limit, 100)),
+            "max_results": max_fetch,
         }
         try:
-            resp = await client.get("https://export.arxiv.org/api/query", params=params)
+            async with self._get_http_semaphore():
+                resp = await client.get("https://export.arxiv.org/api/query", params=params)
             resp.raise_for_status()
             root = ET.fromstring(resp.text)
         except (httpx.HTTPError, ET.ParseError, ValueError, TypeError) as exc:
@@ -785,11 +814,12 @@ class UnifiedLiteratureClient:
             "per_page": max(1, min(limit, 100)),
         }
         try:
-            resp = await client.get(
-                "https://api.github.com/search/repositories",
-                params=params,
-                headers=headers,
-            )
+            async with self._get_http_semaphore():
+                resp = await client.get(
+                    "https://api.github.com/search/repositories",
+                    params=params,
+                    headers=headers,
+                )
             resp.raise_for_status()
             payload = resp.json()
         except (httpx.HTTPError, ValueError, TypeError) as exc:

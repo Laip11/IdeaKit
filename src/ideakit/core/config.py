@@ -38,6 +38,7 @@ class EndpointConfig(BaseModel):
         description="API key or '${ENV_VAR}' placeholder ('EMPTY' for local vLLM).",
     )
     max_concurrency: int = Field(default=32, ge=1, description="Async semaphore concurrency limit.")
+    request_timeout: float = Field(default=300.0, ge=1.0, description="Per-request HTTP/API timeout in seconds.")
     temperature: float = Field(default=0.7, ge=0.0, le=2.0)
     max_tokens: int = Field(default=4096, ge=64)
     structured_mode: Literal["auto", "json_schema", "vllm_guided_json", "prompt_and_repair"] = Field(

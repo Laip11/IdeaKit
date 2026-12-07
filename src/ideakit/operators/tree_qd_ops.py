@@ -6,8 +6,9 @@ import asyncio
 import uuid
 from typing import Any
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
+from ideakit.core.coercion import as_clean_str, coerce_compute_tier, coerce_float_in_range
 from ideakit.core.engines import (
     load_qd_archive,
     load_search_tree,
@@ -39,6 +40,19 @@ class _BeamBranchItem(BaseModel):
     experiment_outline: str = ""
     protected_novel_core: str = ""
 
+    @field_validator(
+        "title",
+        "research_question",
+        "motivation_and_gap",
+        "core_method",
+        "experiment_outline",
+        "protected_novel_core",
+        mode="before",
+    )
+    @classmethod
+    def _coerce_strs(cls, value: Any) -> str:
+        return as_clean_str(value)
+
 
 class _BeamExpansionOutput(BaseModel):
     branches: list[_BeamBranchItem] = Field(default_factory=list)
@@ -47,6 +61,16 @@ class _BeamExpansionOutput(BaseModel):
 class _BeamScoreOutput(BaseModel):
     score: float = Field(default=0.75, ge=0.0, le=1.0)
     rationale: str = ""
+
+    @field_validator("score", mode="before")
+    @classmethod
+    def _coerce_score(cls, value: Any) -> float:
+        return coerce_float_in_range(value, 0.0, 1.0, default=0.75, allow_rescaling_to_unit=True)
+
+    @field_validator("rationale", mode="before")
+    @classmethod
+    def _coerce_rat(cls, value: Any) -> str:
+        return as_clean_str(value)
 
 
 class _MCTSNodeCardOutput(BaseModel):
@@ -58,6 +82,20 @@ class _MCTSNodeCardOutput(BaseModel):
     protected_novel_core: str = ""
     sub_question: str = ""
 
+    @field_validator(
+        "title",
+        "research_question",
+        "motivation_and_gap",
+        "core_method",
+        "experiment_outline",
+        "protected_novel_core",
+        "sub_question",
+        mode="before",
+    )
+    @classmethod
+    def _coerce_strs(cls, value: Any) -> str:
+        return as_clean_str(value)
+
 
 class _MCTSRewardOutput(BaseModel):
     reward: float = Field(default=0.75, ge=0.0, le=1.0)
@@ -66,10 +104,25 @@ class _MCTSRewardOutput(BaseModel):
     rigor: float = Field(default=0.75, ge=0.0, le=1.0)
     critique: str = ""
 
+    @field_validator("reward", "novelty", "feasibility", "rigor", mode="before")
+    @classmethod
+    def _coerce_unit_scores(cls, value: Any) -> float:
+        return coerce_float_in_range(value, 0.0, 1.0, default=0.75, allow_rescaling_to_unit=True)
+
+    @field_validator("critique", mode="before")
+    @classmethod
+    def _coerce_crit(cls, value: Any) -> str:
+        return as_clean_str(value)
+
 
 class _FlowQueryOutput(BaseModel):
     query: str
     target_weakness: str = ""
+
+    @field_validator("query", "target_weakness", mode="before")
+    @classmethod
+    def _coerce_strs(cls, value: Any) -> str:
+        return as_clean_str(value)
 
 
 class _QDCandidateOutput(BaseModel):
@@ -81,6 +134,20 @@ class _QDCandidateOutput(BaseModel):
     protected_novel_core: str = ""
     lineage_note: str = ""
 
+    @field_validator(
+        "title",
+        "research_question",
+        "motivation_and_gap",
+        "core_method",
+        "experiment_outline",
+        "protected_novel_core",
+        "lineage_note",
+        mode="before",
+    )
+    @classmethod
+    def _coerce_strs(cls, value: Any) -> str:
+        return as_clean_str(value)
+
 
 class _QDBatchOutput(BaseModel):
     candidates: list[_QDCandidateOutput] = Field(default_factory=list)
@@ -91,6 +158,21 @@ class _QDNicheEvalOutput(BaseModel):
     paradigm: str = "architectural"
     compute_tier: str = "academic_4_8x80g"
     critique: str = ""
+
+    @field_validator("rigor_score", mode="before")
+    @classmethod
+    def _coerce_rigor(cls, value: Any) -> float:
+        return coerce_float_in_range(value, 0.0, 1.0, default=0.75, allow_rescaling_to_unit=True)
+
+    @field_validator("compute_tier", mode="before")
+    @classmethod
+    def _coerce_tier(cls, value: Any) -> str:
+        return coerce_compute_tier(value)
+
+    @field_validator("paradigm", "critique", mode="before")
+    @classmethod
+    def _coerce_strs(cls, value: Any) -> str:
+        return as_clean_str(value)
 
 
 @register_operator("hierarchical_beam_expander")
@@ -137,7 +219,19 @@ class HierarchicalBeamExpander(BaseOperator):
                 state=state,
                 step_name=f"moose_beam_l{level}_{parent_id}",
             )
-            return [(parent_id, item) for item in out.branches[: self.branches_per_node]]
+            branches = out.branches[: self.branches_per_node]
+            if not branches:
+                branches = [
+                    _BeamBranchItem(
+                        title=parent_node.card.title if parent_node.card else f"{state.topic} ({level_name})",
+                        core_method=(
+                            parent_node.card.core_method
+                            if parent_node.card
+                            else f"Refined {level_name} formulation for {state.topic}."
+                        ),
+                    )
+                ]
+            return [(parent_id, item) for item in branches]
 
         expanded_groups = await asyncio.gather(*(_expand_parent(pid) for pid in frontier_ids))
         for group in expanded_groups:

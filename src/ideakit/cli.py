@@ -27,7 +27,7 @@ from ideakit.core.operator import (
 )
 from ideakit.core.registry import get_operator_cls, list_methods, list_operators
 from ideakit.core.schema import CSResearchProposal, IdeaCard, IdeationResult
-from ideakit.core.state import RuntimeResources
+from ideakit.core.state import IdeationState, RuntimeResources
 
 app = typer.Typer(
     name="ideakit",
@@ -395,6 +395,14 @@ def run_ideation(
         str | None,
         typer.Option("--cutoff-date", help="Optional ISO date YYYY-MM-DD temporal firewall."),
     ] = None,
+    save_traces: Annotated[
+        bool,
+        typer.Option("--save-traces/--no-save-traces", help="Include reasoning traces and graph/tree metadata in JSON output."),
+    ] = False,
+    quiet: Annotated[
+        bool,
+        typer.Option("--quiet", "-q", help="Suppress interactive status spinner and rich terminal panels."),
+    ] = False,
     output: Annotated[
         Path | None,
         typer.Option("--output", "-o", help="Optional path to save IdeationResult JSON."),
@@ -403,7 +411,7 @@ def run_ideation(
     """Generate structured AI/CS research proposals using a registered IdeaKit method."""
     cfg = _load_cli_config(config, cutoff_date=cutoff_date)
 
-    async def _exec() -> IdeationResult:
+    async def _exec(on_step: Any | None = None) -> IdeationResult:
         rt = _create_runtime(cfg)
         try:
             return await ideakit.agenerate(
@@ -413,40 +421,54 @@ def run_ideation(
                 runtime=rt,
                 num_ideas=num_ideas,
                 use_verbalized_sampling=vs,
+                on_step=on_step,
+                include_traces=save_traces,
             )
         finally:
             await rt.aclose()
 
-    result = asyncio.run(_exec())
+    if quiet:
+        result = asyncio.run(_exec())
+    else:
+        with console.status(f"[bold cyan]Running '{method}'...[/bold cyan]") as status:
+            def _on_step(step_name: str, st: IdeationState) -> None:
+                status.update(
+                    f"[bold cyan]{method}[/bold cyan] | step={step_name} | "
+                    f"llm_calls={st.ledger.llm_calls} | tokens={st.ledger.total_tokens}"
+                )
 
-    console.print(
-        Panel.fit(
-            f"[bold cyan]Method:[/bold cyan] {result.method}\n"
-            f"[bold cyan]Topic:[/bold cyan] {result.topic}\n"
-            f"[bold cyan]Proposals:[/bold cyan] {len(result.proposals)} | "
-            f"[bold cyan]Reasoning Traces:[/bold cyan] {result.reasoning_trace_count}\n"
-            f"[bold cyan]Budget Ledger:[/bold cyan] {result.budget_summary}",
-            title="IdeaKit Run Summary",
-        )
-    )
-    for idx, prop in enumerate(result.proposals, start=1):
-        method_preview = prop.formal_method_design[:220] + ("..." if len(prop.formal_method_design) > 220 else "")
-        mvp_preview = prop.mvp_pilot_experiment[:200] + ("..." if len(prop.mvp_pilot_experiment) > 200 else "")
+            result = asyncio.run(_exec(_on_step))
+
+    if not quiet:
         console.print(
-            Panel(
-                f"[bold]RQ:[/bold] {prop.research_question}\n"
-                f"[bold]Method:[/bold] {method_preview}\n"
-                f"[bold]MVP Pilot:[/bold] {mvp_preview}\n"
-                f"[bold]Compute Tier:[/bold] {prop.compute_tier}",
-                title=f"[{idx}] {prop.title}",
-                border_style="green",
+            Panel.fit(
+                f"[bold cyan]Method:[/bold cyan] {result.method}\n"
+                f"[bold cyan]Topic:[/bold cyan] {result.topic}\n"
+                f"[bold cyan]Proposals:[/bold cyan] {len(result.proposals)} | "
+                f"[bold cyan]Reasoning Traces:[/bold cyan] {result.reasoning_trace_count}\n"
+                f"[bold cyan]Budget Ledger:[/bold cyan] {result.budget_summary}",
+                title="IdeaKit Run Summary",
             )
         )
+        for idx, prop in enumerate(result.proposals, start=1):
+            method_preview = prop.formal_method_design[:220] + ("..." if len(prop.formal_method_design) > 220 else "")
+            mvp_preview = prop.mvp_pilot_experiment[:200] + ("..." if len(prop.mvp_pilot_experiment) > 200 else "")
+            console.print(
+                Panel(
+                    f"[bold]RQ:[/bold] {prop.research_question}\n"
+                    f"[bold]Method:[/bold] {method_preview}\n"
+                    f"[bold]MVP Pilot:[/bold] {mvp_preview}\n"
+                    f"[bold]Compute Tier:[/bold] {prop.compute_tier}",
+                    title=f"[{idx}] {prop.title}",
+                    border_style="green",
+                )
+            )
 
     if output is not None:
         output.parent.mkdir(parents=True, exist_ok=True)
         output.write_text(result.model_dump_json(indent=2), encoding="utf-8")
-        console.print(f"[bold green]Saved run result to:[/bold green] {output}")
+        if not quiet:
+            console.print(f"[bold green]Saved run result to:[/bold green] {output}")
 
 
 @app.command("eval")
@@ -467,6 +489,10 @@ def eval_proposals(
         float,
         typer.Option("--quality-threshold", help="Minimum score threshold for MIS Yield."),
     ] = 6.5,
+    quiet: Annotated[
+        bool,
+        typer.Option("--quiet", "-q", help="Suppress interactive status spinner and rich terminal tables."),
+    ] = False,
     output: Annotated[
         Path | None,
         typer.Option("--output", "-o", help="Optional path to save evaluation report JSON."),
@@ -490,61 +516,67 @@ def eval_proposals(
         finally:
             await rt.aclose()
 
-    report = asyncio.run(_exec())
+    if quiet:
+        report = asyncio.run(_exec())
+    else:
+        with console.status(f"[bold cyan]Evaluating {len(items)} proposals (mode={mode})...[/bold cyan]"):
+            report = asyncio.run(_exec())
 
     inno_list = report.get("innoeval", [])
     popper_list = report.get("treepopper", [])
     set_metrics = report.get("set_metrics", {})
 
-    if inno_list:
-        t_inno = Table(title="InnoEval Multi-Perspective Calibration Scores (1-10)")
-        t_inno.add_column("Title", style="cyan")
-        t_inno.add_column("Novelty", justify="right")
-        t_inno.add_column("Soundness", justify="right")
-        t_inno.add_column("Feasibility", justify="right")
-        t_inno.add_column("Significance", justify="right")
-        t_inno.add_column("Clarity", justify="right")
-        t_inno.add_column("Overall", justify="right", style="bold green")
-        for r in inno_list:
-            t_inno.add_row(
-                str(r["title"])[:45],
-                f"{r['novelty']:.2f}",
-                f"{r['soundness']:.2f}",
-                f"{r['feasibility']:.2f}",
-                f"{r['significance']:.2f}",
-                f"{r['clarity']:.2f}",
-                f"{r['overall_score']:.2f}",
-            )
-        console.print(t_inno)
+    if not quiet:
+        if inno_list:
+            t_inno = Table(title="InnoEval Multi-Perspective Calibration Scores (1-10)")
+            t_inno.add_column("Title", style="cyan")
+            t_inno.add_column("Novelty", justify="right")
+            t_inno.add_column("Soundness", justify="right")
+            t_inno.add_column("Feasibility", justify="right")
+            t_inno.add_column("Significance", justify="right")
+            t_inno.add_column("Clarity", justify="right")
+            t_inno.add_column("Overall", justify="right", style="bold green")
+            for r in inno_list:
+                t_inno.add_row(
+                    str(r["title"])[:45],
+                    f"{r['novelty']:.2f}",
+                    f"{r['soundness']:.2f}",
+                    f"{r['feasibility']:.2f}",
+                    f"{r['significance']:.2f}",
+                    f"{r['clarity']:.2f}",
+                    f"{r['overall_score']:.2f}",
+                )
+            console.print(t_inno)
 
-    if popper_list:
-        t_pop = Table(title="TreeReview + POPPER Execution-Gap Audit")
-        t_pop.add_column("Title", style="cyan")
-        t_pop.add_column("Falsification Risk", justify="right", style="yellow")
-        t_pop.add_column("Execution Readiness", justify="right", style="green")
-        t_pop.add_column("Fatal Flaws", justify="right")
-        for r in popper_list:
-            t_pop.add_row(
-                str(r["title"])[:45],
-                f"{r['falsification_risk_score']:.2f}",
-                f"{r['execution_readiness_score']:.2f}",
-                str(len(r.get("fatal_premise_flaws", []))),
-            )
-        console.print(t_pop)
+        if popper_list:
+            t_pop = Table(title="TreeReview + POPPER Execution-Gap Audit")
+            t_pop.add_column("Title", style="cyan")
+            t_pop.add_column("Falsification Risk", justify="right", style="yellow")
+            t_pop.add_column("Execution Readiness", justify="right", style="green")
+            t_pop.add_column("Fatal Flaws", justify="right")
+            for r in popper_list:
+                t_pop.add_row(
+                    str(r["title"])[:45],
+                    f"{r['falsification_risk_score']:.2f}",
+                    f"{r['execution_readiness_score']:.2f}",
+                    str(len(r.get("fatal_premise_flaws", []))),
+                )
+            console.print(t_pop)
 
-    console.print(
-        Panel.fit(
-            f"[bold]Vendi Score:[/bold] {set_metrics.get('vendi_score', 0.0):.4f} | "
-            f"[bold]Yield (MIS):[/bold] {set_metrics.get('yield_count', 0)}/{set_metrics.get('num_items', 0)} | "
-            f"[bold]Intra-Set Distinctness:[/bold] {set_metrics.get('intra_set_distinctness', 0.0):.4f}",
-            title="Set Quality-Diversity Metrics",
+        console.print(
+            Panel.fit(
+                f"[bold]Vendi Score:[/bold] {set_metrics.get('vendi_score', 0.0):.4f} | "
+                f"[bold]Yield (MIS):[/bold] {set_metrics.get('yield_count', 0)}/{set_metrics.get('num_items', 0)} | "
+                f"[bold]Intra-Set Distinctness:[/bold] {set_metrics.get('intra_set_distinctness', 0.0):.4f}",
+                title="Set Quality-Diversity Metrics",
+            )
         )
-    )
 
     if output is not None:
         output.parent.mkdir(parents=True, exist_ok=True)
         output.write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
-        console.print(f"[bold green]Saved eval report to:[/bold green] {output}")
+        if not quiet:
+            console.print(f"[bold green]Saved eval report to:[/bold green] {output}")
 
 
 @app.command("arena")
@@ -563,6 +595,10 @@ def run_arena(
         typer.Option("--config", "-c", exists=True, readable=True, help="Optional YAML config path."),
     ] = None,
     num_ideas: Annotated[int, typer.Option("--num-ideas", "-n", min=1, help="Proposals per method.")] = 2,
+    quiet: Annotated[
+        bool,
+        typer.Option("--quiet", "-q", help="Suppress interactive status spinner and rich terminal tables."),
+    ] = False,
     output: Annotated[
         Path | None,
         typer.Option("--output", "-o", help="Optional path to save ArenaLeaderboard JSON."),
@@ -599,34 +635,40 @@ def run_arena(
         finally:
             await rt.aclose()
 
-    board = asyncio.run(_exec())
+    if quiet:
+        board = asyncio.run(_exec())
+    else:
+        with console.status("[bold cyan]Running double-blind IdeationArena matches...[/bold cyan]"):
+            board = asyncio.run(_exec())
 
-    table = Table(title=f"IdeaKit Double-Blind Arena Leaderboard ({board.total_matches} matches)")
-    table.add_column("Rank", justify="right", style="dim")
-    table.add_column("Method", style="cyan", no_wrap=True)
-    table.add_column("Overall Elo", justify="right", style="bold green")
-    table.add_column("W-D-L", justify="center")
-    table.add_column("Win Rate", justify="right")
-    table.add_column("Vendi", justify="right")
-    table.add_column("Yield", justify="right")
+    if not quiet:
+        table = Table(title=f"IdeaKit Double-Blind Arena Leaderboard ({board.total_matches} matches)")
+        table.add_column("Rank", justify="right", style="dim")
+        table.add_column("Method", style="cyan", no_wrap=True)
+        table.add_column("Overall Elo", justify="right", style="bold green")
+        table.add_column("W-D-L", justify="center")
+        table.add_column("Win Rate", justify="right")
+        table.add_column("Vendi", justify="right")
+        table.add_column("Yield", justify="right")
 
-    for rank, entry in enumerate(board.entries, start=1):
-        sm = entry.set_metrics
-        table.add_row(
-            str(rank),
-            entry.method,
-            f"{entry.overall_elo:.2f}",
-            f"{entry.wins}-{entry.draws}-{entry.losses}",
-            f"{entry.win_rate * 100:.1f}%",
-            f"{sm.vendi_score:.2f}" if sm else "-",
-            str(sm.yield_count) if sm else "-",
-        )
-    console.print(table)
+        for rank, entry in enumerate(board.entries, start=1):
+            sm = entry.set_metrics
+            table.add_row(
+                str(rank),
+                entry.method,
+                f"{entry.overall_elo:.2f}",
+                f"{entry.wins}-{entry.draws}-{entry.losses}",
+                f"{entry.win_rate * 100:.1f}%",
+                f"{sm.vendi_score:.2f}" if sm else "-",
+                str(sm.yield_count) if sm else "-",
+            )
+        console.print(table)
 
     if output is not None:
         output.parent.mkdir(parents=True, exist_ok=True)
         output.write_text(board.model_dump_json(indent=2), encoding="utf-8")
-        console.print(f"[bold green]Saved arena leaderboard to:[/bold green] {output}")
+        if not quiet:
+            console.print(f"[bold green]Saved arena leaderboard to:[/bold green] {output}")
 
 
 if __name__ == "__main__":

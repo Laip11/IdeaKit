@@ -3,15 +3,16 @@
 from __future__ import annotations
 
 import asyncio
-from typing import Literal
+from typing import Any, Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, field_validator
 
 from ideakit.backends.embeddings import (
     cluster_and_select_representatives,
     compute_yield_mis,
     greedy_cosine_deduplicate,
 )
+from ideakit.core.coercion import as_clean_str, coerce_winner
 from ideakit.core.operator import SelectorOperator
 from ideakit.core.registry import register_operator
 from ideakit.core.schema import IdeaCard
@@ -21,6 +22,16 @@ from ideakit.core.state import IdeationState
 class _PairwiseJudgmentOutput(BaseModel):
     winner: Literal["A", "B", "TIE"] = "A"
     rationale: str = ""
+
+    @field_validator("winner", mode="before")
+    @classmethod
+    def _coerce_win(cls, value: Any) -> str:
+        return coerce_winner(value)
+
+    @field_validator("rationale", mode="before")
+    @classmethod
+    def _coerce_rat(cls, value: Any) -> str:
+        return as_clean_str(value)
 
 
 def _card_composite_score(card: IdeaCard) -> float:
@@ -437,6 +448,7 @@ class PairwiseEloRanker(SelectorOperator):
         card_by_id = {c.card_id: c for c in cards}
         played_pairs: set[frozenset[str]] = set()
         elo_history: list[dict[str, float | str]] = []
+        had_bye: set[str] = set()
 
         async def _compare_once(first: IdeaCard, second: IdeaCard, tag: str) -> str:
             prompt = (
@@ -457,12 +469,18 @@ class PairwiseEloRanker(SelectorOperator):
 
         for round_idx in range(self.rounds):
             ordered_ids = sorted(ratings.keys(), key=lambda cid: -ratings[cid])
-            pairings = _find_swiss_pairing(ordered_ids, played_pairs)
+            active_ids = list(ordered_ids)
+            if len(active_ids) % 2 == 1:
+                candidates_for_bye = [cid for cid in reversed(active_ids) if cid not in had_bye]
+                bye_id = candidates_for_bye[0] if candidates_for_bye else active_ids[-1]
+                had_bye.add(bye_id)
+                active_ids.remove(bye_id)
+            pairings = _find_swiss_pairing(active_ids, played_pairs)
             if not pairings:
                 # Fallback round-robin slice if all pairs exhausted
                 pairings = [
-                    (ordered_ids[i], ordered_ids[i + 1])
-                    for i in range(0, len(ordered_ids) - 1, 2)
+                    (active_ids[i], active_ids[i + 1])
+                    for i in range(0, len(active_ids) - 1, 2)
                 ]
             if not pairings:
                 break
