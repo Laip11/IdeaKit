@@ -104,7 +104,7 @@
       <div class="flex flex-wrap items-start justify-between gap-3">
         <div class="space-y-1.5 min-w-0">
           <div class="flex flex-wrap items-center gap-2">
-            <span class="badge-primary px-2.5 py-0.5 rounded-full text-xs font-semibold">ideakit 架构与权威文献核验看板 v2.1</span>
+            <span class="badge-primary px-2.5 py-0.5 rounded-full text-xs font-semibold">ideakit 架构与实时工程进度看板 v2.3 (每完结一棒实时增量更新)</span>
             <span class="badge-success px-2.5 py-0.5 rounded-full text-xs font-semibold">铁律 1：100% Training-Free 免训练</span>
             <span class="badge-success px-2.5 py-0.5 rounded-full text-xs font-semibold">铁律 2：100% 有真实官方开源代码</span>
           </div>
@@ -122,28 +122,28 @@
       <div class="bg-[var(--background)] border border-[var(--card-border)] rounded-xl p-3.5 space-y-2.5">
         <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
           <span class="font-bold">📍 当前项目所处进度与全流程位置：</span>
-          <span class="font-mono text-[var(--primary)] font-semibold">当前阶段：核验权威来源与确认统一框架蓝图（尚未写业务代码）</span>
+          <span class="font-mono text-[var(--primary)] font-semibold">当前阶段：Milestone 1 服务器 13/13 单测绿灯通过 → 推进 Milestone 2 首批 9 个真开源方法合并</span>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2 text-xs">
           <div class="border border-[var(--success)] rounded-lg p-2.5 space-y-0.5">
-            <div class="font-bold text-[var(--success)]">✓ 1. 滚雪球文献与基线重查</div>
-            <div class="text-[var(--muted-foreground)]">核验 OpenAlex、5 大 Awesome 库及 15 篇论文对比基线</div>
+            <div class="font-bold text-[var(--success)]">✓ 1. 权威核验与源码精读</div>
+            <div class="text-[var(--muted-foreground)]">核实出版收录页链接、引用与 25+ 官方仓库源码</div>
           </div>
           <div class="border border-[var(--success)] rounded-lg p-2.5 space-y-0.5">
-            <div class="font-bold text-[var(--success)]">✓ 2. 权威出版链接与源码精读</div>
-            <div class="text-[var(--muted-foreground)]">逐篇核实正式发表链接、机构引用及官方 .py 源码</div>
+            <div class="font-bold text-[var(--success)]">✓ 2. Milestone 0 远程建库</div>
+            <div class="text-[var(--muted-foreground)]">Laip11/IdeaKit 初始化与 core 七大契约锁定</div>
+          </div>
+          <div class="border border-[var(--success)] rounded-lg p-2.5 space-y-0.5">
+            <div class="font-bold text-[var(--success)]">✓ 3. Milestone 1 底座验收</div>
+            <div class="text-[var(--muted-foreground)]">vllm_d 无损挂载 · 四大后端与知识图 13/13 单测通过</div>
           </div>
           <div class="border-2 border-[var(--primary)] rounded-lg p-2.5 space-y-0.5 bg-[var(--card)]">
-            <div class="font-bold text-[var(--primary)]">👉 3. 当前：确认收录与蓝图</div>
-            <div class="text-[var(--foreground)]">核查下方论文权威性与统一框架覆盖表，拍板即开工</div>
+            <div class="font-bold text-[var(--primary)]">👉 4. 当前：Milestone 2</div>
+            <div class="text-[var(--foreground)]">5 大原子算子库 + Pipeline/Loop 9 方法 + 双基线</div>
           </div>
           <div class="border border-[var(--card-border)] rounded-lg p-2.5 space-y-0.5 opacity-80">
-            <div class="font-bold">4. 建库与分批源码级合并</div>
-            <div class="text-[var(--muted-foreground)]">按 Milestone 1 → 3 依次创建 .py 模块与单元测试</div>
-          </div>
-          <div class="border border-[var(--card-border)] rounded-lg p-2.5 space-y-0.5 opacity-80">
-            <div class="font-bold">5. 开源评测与 CLI 交付</div>
-            <div class="text-[var(--muted-foreground)]">集成 InnoEval / TreeReview / POPPER / Arena 与命令行</div>
+            <div class="font-bold">5. Milestone 3 &amp; 4</div>
+            <div class="text-[var(--muted-foreground)]">树/社区图 7 方法 + 开源顶会评测套件与 CLI</div>
           </div>
         </div>
       </div>
@@ -165,18 +165,21 @@
           <div class="text-base sm:text-lg font-bold font-mono mt-0.5">12 篇已剔除 (附核查链接)</div>
           <div class="text-xs text-[var(--warning)] mt-1">查看闭源/空壳/需微调剔除依据 →</div>
         </button>
-        <button onclick="switchTab('roadmap')" class="text-left bg-[var(--background)] border border-[var(--card-border)] rounded-lg p-3 card-hover">
-          <div class="text-xs text-[var(--muted-foreground)]">具体到文件级的开发路线</div>
-          <div class="text-base sm:text-lg font-bold font-mono mt-0.5">4 个里程碑 · 28 个文件</div>
-          <div class="text-xs text-[var(--success)] mt-1">查看每步写什么文件与验收标准 →</div>
+        <button onclick="switchTab('progress')" class="text-left bg-[var(--background)] border border-[var(--primary)] rounded-lg p-3 card-hover">
+          <div class="text-xs text-[var(--primary)] font-semibold">实时工程进度与模块讲解</div>
+          <div class="text-base sm:text-lg font-bold font-mono mt-0.5">M0 &amp; M1 已验收 (13/13)</div>
+          <div class="text-xs text-[var(--success)] mt-1">点击查看已交付 API 与汇报导览 →</div>
         </button>
       </div>
     </header>
 
     <!-- NAVIGATION TABS -->
     <nav class="border-b border-[var(--border)] overflow-x-auto whitespace-nowrap flex gap-1 sm:gap-2">
-      <button id="tab-btn-authority" onclick="switchTab('authority')" class="tab-active px-3 sm:px-4 py-2.5 text-xs sm:text-sm transition-colors">
-        🏛️ 1. 论文权威来源、发表状态与链接核验总表 (最新补齐)
+      <button id="tab-btn-progress" onclick="switchTab('progress')" class="tab-active px-3 sm:px-4 py-2.5 text-xs sm:text-sm transition-colors">
+        🚀 0. 实时工程进度与已交付模块讲解 (组会/汇报导览)
+      </button>
+      <button id="tab-btn-authority" onclick="switchTab('authority')" class="px-3 sm:px-4 py-2.5 text-xs sm:text-sm text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors">
+        🏛️ 1. 论文权威来源、发表状态与链接核验总表
       </button>
       <button id="tab-btn-framework" onclick="switchTab('framework')" class="px-3 sm:px-4 py-2.5 text-xs sm:text-sm text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors">
         🎯 2. 我们的统一框架长什么样 &amp; 源码覆盖映射
@@ -188,14 +191,140 @@
         🔍 4. 滚雪球基线溯源与不收录清单
       </button>
       <button id="tab-btn-roadmap" onclick="switchTab('roadmap')" class="px-3 sm:px-4 py-2.5 text-xs sm:text-sm text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors">
-        🗺️ 5. 具体文件级开发计划与里程碑
+        🗺️ 5. 具体文件级目录树与四步里程碑
       </button>
     </nav>
 
     <!-- ===================================================================== -->
+    <!-- TAB 0: LIVE ENGINEERING PROGRESS & PRESENTATION WALKTHROUGH           -->
+    <!-- ===================================================================== -->
+    <section id="tab-progress" class="space-y-5">
+      <!-- Live Server & Repo Status Overview -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <span class="badge-success px-2 py-0.5 rounded text-xs font-semibold">实时研发台账 · 每完成一个 Milestone 同步刷新</span>
+            <h2 class="text-base font-bold mt-1">IdeaKit (Laip11/IdeaKit) 工程落地全景与讲解提纲</h2>
+            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">
+              本页签专供<strong>日常开发对照、师兄协作同步与组会讲解汇报</strong>使用：直观展示目前已写完并通过测试的代码模块、核心技术创新点、服务器共享 GPU 部署机制，以及下一步推进清单。
+            </p>
+          </div>
+          <div class="bg-[var(--background)] border border-[var(--card-border)] rounded-lg px-3 py-2 text-xs font-mono space-y-0.5">
+            <div><span class="text-[var(--muted-foreground)]">GitHub:</span> git@github.com:Laip11/IdeaKit.git</div>
+            <div><span class="text-[var(--muted-foreground)]">Server:</span> /home/laip/zyx/ideagen/IdeaKit</div>
+            <div><span class="text-[var(--muted-foreground)]">Env:</span> vllm_d (vllm 0.33.0 · torch 2.14.0+cu132)</div>
+          </div>
+        </div>
+
+        <!-- 5-Milestone Visual Progress Bar -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-semibold">总体代码交付进度：已完成 2 / 5 阶段（底层契约 + 四大推理/检索/知识图底座 100% 就绪）</span>
+            <span class="font-mono font-bold text-[var(--success)]">40% · 13/13 单测通过 · ruff 0 告警</span>
+          </div>
+          <div class="w-full h-2.5 bg-[var(--secondary)] rounded-full overflow-hidden flex">
+            <div class="h-full bg-[var(--success)]" style="width: 20%" title="Milestone 0 已完成"></div>
+            <div class="h-full bg-[var(--success)] border-l border-[var(--card)]" style="width: 20%" title="Milestone 1 已验收"></div>
+            <div class="h-full bg-[var(--primary)] opacity-65" style="width: 20%" title="Milestone 2 当前进行中"></div>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs pt-1">
+            <div class="bg-[var(--background)] border border-[var(--success)] rounded-lg p-2">
+              <div class="font-bold text-[var(--success)]">✅ Milestone 0</div>
+              <div class="text-[var(--muted-foreground)]">建库 &amp; core 七大契约</div>
+            </div>
+            <div class="bg-[var(--background)] border border-[var(--success)] rounded-lg p-2">
+              <div class="font-bold text-[var(--success)]">✅ Milestone 1</div>
+              <div class="text-[var(--muted-foreground)]">四大后端 &amp; 知识图 (13单测)</div>
+            </div>
+            <div class="bg-[var(--background)] border-2 border-[var(--primary)] rounded-lg p-2">
+              <div class="font-bold text-[var(--primary)]">👉 Milestone 2</div>
+              <div class="text-[var(--foreground)]">5算子库 + 首批 11 方法</div>
+            </div>
+            <div class="bg-[var(--background)] border border-[var(--card-border)] rounded-lg p-2 opacity-80">
+              <div class="font-bold">⏳ Milestone 3</div>
+              <div class="text-[var(--muted-foreground)]">树/QD &amp; 社区图 8 方法</div>
+            </div>
+            <div class="bg-[var(--background)] border border-[var(--card-border)] rounded-lg p-2 opacity-80">
+              <div class="font-bold">⏳ Milestone 4</div>
+              <div class="text-[var(--muted-foreground)]">顶会评测套件 &amp; vLLM 实测</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Walkthrough of Completed Milestones (Great for explaining to advisor/senior) -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <!-- Milestone 0 Card -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <span class="badge-success px-2.5 py-0.5 rounded-full text-xs font-bold">✅ Milestone 0 已交付</span>
+            <span class="font-mono text-xs text-[var(--muted-foreground)]">3/3 Smoke Tests Passed</span>
+          </div>
+          <h3 class="text-sm font-bold">核心架构契约层 (<code>src/ideakit/core/</code>) — 讲解要点</h3>
+          <ul class="text-xs space-y-2 leading-relaxed text-[var(--foreground)] list-disc pl-4">
+            <li><strong>为什么设计三级渐进式 Schema (<code>schema.py</code>)？</strong>早期发散采样只生成 ~150 tokens 的轻量 <code>IdeaSeed</code>（节省 80% Token、防过早格式束缚），中间精炼与匿名盲评统一使用五段式 <code>IdeaCard</code>（含防磨平字段 <code>protected_novel_core</code>），最终胜出 Top-K 再扩写为含基线矩阵、消融表、低成本可证伪先导实验 <code>mvp_pilot_experiment</code> 的完整 <code>CSResearchProposal</code>。</li>
+            <li><strong>算子即积木，引擎即控制流 (<code>operator.py</code> &amp; <code>engines.py</code>)：</strong>将 17 篇顶会/开源工作统一抽象为 <strong>5 类可插拔原子算子</strong>（<code>Grounding</code> / <code>Proposer</code> / <code>Critique</code> / <code>Evolution</code> / <code>Selector</code>，支持 <code>OpA | OpB</code> 串联与 <code>OpA &amp; OpB</code> 并行）× <strong>4 类执行引擎</strong>（<code>Pipeline</code> / <code>Loop</code> / <code>TreeQD</code> / <code>Community</code>）。用户仅需 ~10 行代码加 <code>@register_operator</code> 即可注入自定义算子。</li>
+            <li><strong>算力公平账本 (<code>state.py</code>)：</strong>内置 <code>BudgetLedger</code> 精确追踪每次运行的 LLM 调用次数、Embedding 次数与 Prompt/Completion Tokens，确保不同构思框架可在同等算力预算下公平对比。</li>
+          </ul>
+        </div>
+
+        <!-- Milestone 1 Card -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <span class="badge-success px-2.5 py-0.5 rounded-full text-xs font-bold">✅ Milestone 1 服务器已验收</span>
+            <span class="font-mono text-xs text-[var(--success)]">13 passed in 0.79s · ruff 0 warning</span>
+          </div>
+          <h3 class="text-sm font-bold">推理、几何向量、时间锁检索与知识图底座 (<code>src/ideakit/backends/</code>) — 讲解要点</h3>
+          <ul class="text-xs space-y-2 leading-relaxed text-[var(--foreground)] list-disc pl-4">
+            <li><strong>云边双模推理网关 (<code>backends/llm.py</code> · <code>AsyncLLMGateway</code>)：</strong>统一兼容本地 <code>vLLM</code> 与云端 <code>API Key</code>，支持 <code>default / cheap / critic</code> 三角色分流路由；针对 <code>DeepSeek-R1 / Qwen3-Thinking</code> 自动剥离归档 <code>&lt;think&gt;</code> 思维链（不强锁第 0 Token JSON 以保护深度推理），配合确定性 JSON 修复与自愈重试。</li>
+            <li><strong>纯 NumPy 几何与多样性内核 (<code>backends/embeddings.py</code>)：</strong>异步向量客户端 + 零重型依赖实现 <code>greedy_cosine_deduplicate(0.80)</code>、<code>cluster_and_select_representatives</code>、核特征值指数熵 <code>compute_vendi_score</code> 与最大语义独立集 <code>compute_yield_mis</code>。</li>
+            <li><strong>四源学术检索 + 四重防穿越时间锁 (<code>backends/literature.py</code> &amp; <code>cache.py</code>)：</strong>免部署整合 <code>OpenAlex + Semantic Scholar + arXiv/Ar5iv HTML 章节解析 + GitHub</code> 并持久化至三表 <code>SQLiteCache</code>；开启 <code>cutoff_date</code> 回测时间锁时强制过滤发表日、<strong>自动将 <code>citation_count</code> 掩码置空防未来引用泄漏</strong>、校验 arXiv 版本与 GitHub 时间戳。</li>
+            <li><strong>零运维内存知识图 (<code>core/knowledge.py</code> &amp; <code>cli.py</code>)：</strong>从检索结果一键构建 <code>PaperPool</code>、<code>CitationChain</code>、<code>ConceptGraph</code>（含跨簇桥接概念对挖掘）、<code>ScholarGraph</code>（平替原论文笨重的 Java GROBID / Neo4j / 百 GB 离线库），并交付绕过系统代理的 <code>ideakit check-endpoint</code> 探针。</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Shared GPU (0-3) vllm_scripts Strategy + Next Unified Single Prompt -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-2.5">
+          <div class="flex items-center gap-2">
+            <span class="badge-primary px-2 py-0.5 rounded text-xs font-semibold">服务器部署设计</span>
+            <h3 class="text-sm font-bold">共享显卡 (<code>0-3</code> 号卡) + <code>vllm_scripts</code> 低显存无损共存方案</h3>
+          </div>
+          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+            针对实验室服务器 <code>0-3</code> 号卡上有同学运行轻量任务（占少量显存）的实际情况，采用<strong>环境变量覆盖 + 单端口零显存向量回退</strong>双保险：
+          </p>
+          <pre class="bg-[var(--background)] border border-[var(--card-border)] rounded-lg p-3 text-xs font-mono whitespace-pre-wrap text-[var(--code-foreground)] leading-relaxed m-0"># 免改 /home/laip/zyx/models/vllm_scripts 原脚本，直接压低物理显存预占比例：
+conda activate vllm_d
+CUDA_VISIBLE_DEVICES=2 GPU_MEMORY_UTILIZATION=0.50 MAX_MODEL_LEN=32768 \
+  bash /home/laip/zyx/models/vllm_scripts/&lt;选定模型脚本&gt;.sh</pre>
+          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+            💡 <strong>单脚本即开即跑</strong>：Milestone 2 同步内置 <code>provider: "local_ngram"</code> 纯 NumPy 确定性向量回退器——哪怕只挂一个生成大模型脚本（不开第二个 Embedding 端口），去重、聚类与 Vendi/Yield 也能零显存开销直接运行！
+          </p>
+        </div>
+
+        <div class="bg-[var(--card)] border border-[var(--primary)] rounded-xl p-4 sm:p-5 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="badge-warning px-2 py-0.5 rounded text-xs font-semibold">下一步操作 (一体化 Prompt)</span>
+              <h3 class="text-sm font-bold">Milestone 2 服务器 CLI Agent 单条完整指令</h3>
+            </div>
+            <button id="copy-m2-btn" onclick="copyCurrentPrompt()" class="badge-primary px-2.5 py-1 rounded-lg text-xs font-semibold cursor-pointer">📋 一键复制完整 Prompt</button>
+          </div>
+          <p class="text-xs text-[var(--muted-foreground)]">
+            已将「Milestone 1 本地 commit 存档 + <code>git pull</code> 拉取规范 + 阅读 <code>docs/milestones/M2_PIPELINE_AND_LOOP.md</code> + 开发测试验收」合并为<strong>单条完整 Prompt</strong>，无需拆成两步：
+          </p>
+          <pre id="current-cli-prompt" class="bg-[var(--background)] border border-[var(--card-border)] rounded-lg p-3 text-xs font-mono whitespace-pre-wrap text-[var(--code-foreground)] leading-relaxed m-0">你正在 /home/laip/zyx/ideagen/IdeaKit 仓库中开发 ideakit（统一使用 /home/laip/miniconda3/envs/vllm_d/bin/python，严禁安装或改动任何环境包）。请按顺序一次性完成以下步骤：
+1. 先检查 git status：若当前工作区有 Milestone 1 尚未提交的改动，先执行 git add -A &amp;&amp; git commit -m "feat(m1): complete backends, temporal firewall, and knowledge builders" 本地存档，随后执行 git pull --no-rebase origin main 拉取远程最新上传的 docs/milestones/ 规范文档（暂不 git push）。
+2. 完整阅读刚拉取下来的 docs/milestones/M2_PIPELINE_AND_LOOP.md 与 docs/implementation_plan.md，严格按照规范中的所有架构加固细节、开源源码对标要求与测试标准，完成 Milestone 2（5 大原子算子库 + 11 个 Pipeline/Loop 方法预设 + Verbalized Sampling 插件）的全部代码开发、pytest 离线单测与 ruff 检查，完成后本地 git commit 并按文档末尾模板输出验收汇报。</pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
     <!-- TAB 1: AUTHORITY, PUBLICATION STATUS & DIRECT LINKS VERIFICATION      -->
     <!-- ===================================================================== -->
-    <section id="tab-authority" class="space-y-4">
+    <section id="tab-authority" class="hidden space-y-4">
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3.5">
         <div>
           <h2 class="text-base font-bold">全部入选构思方法与开源评测基准「权威来源 &amp; 正式发表核验总表」（共 23 项真开源工作）</h2>
@@ -481,49 +610,57 @@
     <section id="tab-roadmap" class="hidden space-y-5">
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
         <div>
-          <h2 class="text-base font-bold">即将在当前工作区创建的清晰工程目录树（共 28 个核心 Python 文件）</h2>
+          <h2 class="text-base font-bold">IdeaKit 工程目录树与逐文件交付状态（带实时进度标记）</h2>
           <p class="text-xs text-[var(--muted-foreground)] mt-0.5">
-            落地目录：<code>c:\Users\48260\Desktop\gemini_dir\idea_generation\</code>（轻量纯推理依赖：<code>pydantic, openai, httpx, numpy, pyyaml, tenacity, typer, rich</code>）。
+            远程库：<code>git@github.com:Laip11/IdeaKit.git</code> · 服务器路径：<code>/home/laip/zyx/ideagen/IdeaKit</code>（每完成一个里程碑自动更新各文件状态）。
           </p>
         </div>
-        <pre class="bg-[var(--background)] border border-[var(--card-border)] rounded-xl p-4 text-xs font-mono whitespace-pre overflow-x-auto text-[var(--code-foreground)] leading-relaxed m-0">ideakit/
-├── pyproject.toml                         # 极简免训练依赖栈，零 PyTorch/CUDA/Java/Neo4j 负担
+        <pre class="bg-[var(--background)] border border-[var(--card-border)] rounded-xl p-4 text-xs font-mono whitespace-pre overflow-x-auto text-[var(--code-foreground)] leading-relaxed m-0">IdeaKit/
+├── pyproject.toml                         # [✅ M0 已完成] 极简免训练依赖栈，无损兼容服务器 vllm_d 环境
 ├── configs/
-│   ├── vllm_local.yaml                    # 本地双实例 vLLM (8000 生成 + 8001 bge-m3 向量) 开箱配置
-│   └── cloud_api.example.yaml             # OpenAI / DeepSeek / Claude / Gemini / 百炼 / SiliconFlow 配置模版
+│   ├── vllm_local.yaml                    # [✅ M0 已完成] 本地 vLLM 端点配置模版
+│   └── cloud_api.example.yaml             # [✅ M0 已完成] 云端 OpenAI / DeepSeek / Claude / 百炼 API 模版
+├── docs/
+│   ├── implementation_plan.md             # [✅ M0 已完成] v2.1 总体四层架构规范与源码对标清单
+│   ├── ideation_survey_dashboard.html     # [✅ 持续更新] 权威文献核验 + 实时工程进度讲解看板
+│   └── milestones/                        # [✅ 已推送远程] M2 ~ M4 逐阶段开发对照规范与共享 GPU 指南
+│       ├── README.md
+│       ├── M2_PIPELINE_AND_LOOP.md
+│       ├── M3_TREE_AND_COMMUNITY.md
+│       └── M4_EVAL_CLI_AND_VLLM_LIVE.md
 ├── src/ideakit/
-│   ├── __init__.py                        # 顶层入口: generate(), agenerate(), evaluate(), arena(), list_methods()
-│   ├── core/                              # 【核心数据对象与引擎协议】
-│   │   ├── schema.py                      # 三级渐进对象: IdeaSeed -> IdeaCard -> CSResearchProposal
-│   │   ├── state.py                       # IdeationState 运行时上下文 + Token/调用次数预算账本
-│   │   ├── config.py                      # EndpointConfig & RuntimeModelRouting (支持 Main/Cheap/Critic 角色路由)
-│   │   ├── knowledge.py                   # 4 类内存知识结构: PaperPool, CitationChain, ConceptGraph, ScholarGraph
-│   │   ├── operator.py                    # 5 大原子算子基类 (Grounding/Proposer/Critique/Evolution/Selector) 与 `|` 组合符
-│   │   ├── engines.py                     # 4 大标准执行引擎: PipelineEngine, LoopEngine, TreeQDEngine, CommunityEngine
-│   │   └── registry.py                    # @register_method / @register_operator 插件注册表 (方便用户自定义算子)
-│   ├── backends/                          # 【模型、向量与免运维学术检索底座】
-│   │   ├── llm.py                         # 异步 vLLM / API Key 网关 (<think> 思维链归档 + 自适应 JSON 修复自愈)
-│   │   ├── embeddings.py                  # 统一异步 Embedding 客户端 + 余弦矩阵/聚类/Vendi/Yield 纯 NumPy 计算
-│   │   ├── cache.py                       # 本地 SQLite 持久化缓存 (缓存文献、向量与中间请求，防断连重跑)
-│   │   └── literature.py                  # OpenAlex + Semantic Scholar + arXiv/Ar5iv + GitHub 异步客户端 (带严格时间锁)
-│   ├── operators/                         # 【从开源仓提炼的可复用原子算子库 (用户可自由混搭)】
-│   │   ├── grounding_ops.py               # 检索词改写、演化链构建(CoI)、主动搜索规划(NOVA)、概念桥接(SciMuse)、学者建图(VirSci)
-│   │   ├── proposer_ops.py                # 种子超量生成(Stanford)、趋势外推(CoI)、双路径脑暴(SciPIP)、15模式卡生成(IdeaSpark)、显式分布采样(VS)
-│   │   ├── critique_ops.py                # S2/OpenAlex 两阶段查重、五维并行审稿(ResearchAgent)、模式死法审计(IdeaSpark)、动态问题树(TreeReview)
-│   │   ├── evolution_ops.py               # 近邻对比定向变异(SciMON)、文献+观测样本UCB精炼(HypoRefine)、锁死创新核修补(IDEAgent)
-│   │   └── selector_ops.py                # 瑞士轮锦标赛(Stanford/NOVA)、Elo 对战排序(SciMuse)、质量-多样性 Yield 网格选择(IDEAgent)
-│   ├── methods/                           # 【全部真开源免训练方法 + 2 个标准基线的预设组装模块】
-│   │   ├── baselines.py                   # vanilla (Zero-Shot/CoT/RAG) + bon_rag (算力对齐 Best-of-N RAG)
-│   │   ├── pipeline_methods.py            # stanford_ideator, chain_of_ideas, scipip, ideaspark
-│   │   ├── loop_methods.py                # scimon, nova, research_agent, ai_scientist_ideator, hyporefine
-│   │   ├── tree_qd_methods.py             # moose_hierarchical (含 MOOSE 1&2), iris_mcts, flowpie, ideagent_qd
-│   │   └── community_methods.py           # virsci, research_town, scimuse, sciagents
-│   ├── eval/                              # 【全开源免训练评测套件 (全部为顶会主会/Nature子刊已发表开源工作)】
-│   │   ├── normalizer.py                  # 评测前置匿名五段式字数/排版消偏器
-│   │   ├── reviewers.py                   # InnoEval (ICML'26) + TreeReview (EMNLP'25) + POPPER (ICML'25) 证伪审查
-│   │   └── arena_metrics.py               # 双盲位置交换 Bradley-Terry Elo 竞技场 + IdeaBench/LiveIdeaBench + Vendi/Yield
-│   └── cli.py                             # `ideakit run` | `ideakit custom` | `ideakit eval` | `ideakit arena` | `ideakit methods`
-└── tests/                                 # 每个里程碑配套的自动化单测契约</pre>
+│   ├── __init__.py                        # [✅ M0/M1 已就绪] 顶层入口: generate(), agenerate(), list_methods()
+│   ├── core/                              # 【✅ M0 &amp; M1 已全部完成并通过单测】
+│   │   ├── schema.py                      #   ✅ 三级渐进对象: IdeaSeed -> IdeaCard -> CSResearchProposal
+│   │   ├── state.py                       #   ✅ IdeationState 运行时黑板 + BudgetLedger 算力账本
+│   │   ├── config.py                      #   ✅ EndpointConfig &amp; RuntimeModelRouting (default/cheap/critic)
+│   │   ├── knowledge.py                   #   ✅ PaperPool, CitationChain, ConceptGraph, ScholarGraph 及构建器
+│   │   ├── operator.py                    #   ✅ 5 大原子算子基类与 `|` 串联 / `&amp;` 并行组合器
+│   │   ├── engines.py                     #   ✅ PipelineEngine, LoopEngine, TreeQDEngine, CommunityEngine
+│   │   └── registry.py                    #   ✅ @register_method / @register_operator 插件注册表
+│   ├── backends/                          # 【✅ M1 已全部完成并通过 13/13 单测】
+│   │   ├── llm.py                         #   ✅ AsyncLLMGateway (&lt;think&gt; 思维链剥离归档 + JSON 自愈解析)
+│   │   ├── embeddings.py                  #   ✅ UnifiedEmbeddingClient + 余弦去重/聚类/Vendi/Yield 纯 NumPy 库
+│   │   ├── cache.py                       #   ✅ SQLiteCache 三表本地持久化缓存 (llm / embedding / literature)
+│   │   └── literature.py                  #   ✅ OpenAlex + S2 + arXiv/Ar5iv + GitHub 客户端 (含四重时间锁)
+│   ├── operators/                         # 【👉 M2 当前正在开发】
+│   │   ├── grounding_ops.py               #   👉 检索改写、演化链构建(CoI)、主动搜索规划(NOVA)、实证样本注入
+│   │   ├── proposer_ops.py                #   👉 种子超量洗牌(Stanford)、趋势外推、双路径脑暴、15模式卡、VS分布采样
+│   │   ├── critique_ops.py                #   👉 二次检索查重、五维并行审稿(ResearchAgent)、死法审计、反例 UCB
+│   │   ├── evolution_ops.py               #   👉 近邻对比变异(SciMON)、观测协同精炼(HypoRefine)、锁死创新核修补
+│   │   └── selector_ops.py                #   👉 5轮位置交换瑞士轮(Stanford/NOVA)、聚类选代表、文献数据并集优选
+│   ├── methods/                           # 【👉 M2 开发前3个文件 · ⏳ M3 开发后2个文件】
+│   │   ├── baselines.py                   #   👉 M2: vanilla (zero_shot/cot/rag) + bon_rag
+│   │   ├── pipeline_methods.py            #   👉 M2: stanford_ideator, chain_of_ideas, scipip, ideaspark
+│   │   ├── loop_methods.py                #   👉 M2: scimon, nova, research_agent, ai_scientist_ideator, hyporefine
+│   │   ├── tree_qd_methods.py             #   ⏳ M3: moose_hierarchical (1&amp;2), iris_mcts, flowpie, ideagent_qd
+│   │   └── community_methods.py           #   ⏳ M3: virsci, research_town, scimuse, sciagents
+│   ├── eval/                              # 【⏳ M4 待开发】
+│   │   ├── normalizer.py                  #   ⏳ 评测前置匿名五段式字数/排版消偏器
+│   │   ├── reviewers.py                   #   ⏳ InnoEval (ICML'26) + TreeReview (EMNLP'25) + POPPER (ICML'25)
+│   │   └── arena_metrics.py               #   ⏳ 双盲对称 Bradley-Terry Elo 竞技场 + IdeaBench/LiveIdeaBench + Vendi/Yield
+│   └── cli.py                             # [✅ check-endpoint/validate-config 已就绪 · ⏳ M4 补齐 run/eval/arena]
+└── tests/                                 # [✅ test_smoke + test_core_and_backends 13/13 通过 · 👉 M2~M4 递增]</pre>
       </div>
 
       <div class="space-y-3">
@@ -536,7 +673,7 @@
 
   <script>
     function switchTab(tabId) {
-      ["authority", "framework", "methods", "exclusions", "roadmap"].forEach(id => {
+      ["progress", "authority", "framework", "methods", "exclusions", "roadmap"].forEach(id => {
         document.getElementById("tab-" + id).classList.toggle("hidden", id !== tabId);
         const btn = document.getElementById("tab-btn-" + id);
         if (id === tabId) {
@@ -546,6 +683,15 @@
           btn.classList.remove("tab-active");
           btn.classList.add("text-[var(--muted-foreground)]");
         }
+      });
+    }
+
+    function copyCurrentPrompt() {
+      const txt = document.getElementById("current-cli-prompt").textContent;
+      navigator.clipboard.writeText(txt).then(() => {
+        const btn = document.getElementById("copy-m2-btn");
+        btn.textContent = "✅ 已复制！直接粘贴给服务器 CLI";
+        setTimeout(() => { btn.textContent = "📋 一键复制完整 Prompt"; }, 2200);
       });
     }
 
@@ -1257,6 +1403,8 @@ scipip = PipelineEngine([
     const MILESTONES = [
       {
         step: "Milestone 1",
+        statusLabel: "✅ 服务器已验收通过 (13 passed in 0.79s · ruff 0 告警)",
+        statusClass: "badge-success",
         title: "统一底座与四层核心内核 (零业务阻塞基建)",
         files: "pyproject.toml, core/{schema,state,config,knowledge,operator,engines,registry}.py, backends/{llm,embeddings,cache,literature}.py, tests/test_core_and_backends.py",
         repos: "基础架构层（平替各论文杂乱的 GROBID / FAISS / Neo4j / 旧版 OpenAI SDK）",
@@ -1264,24 +1412,30 @@ scipip = PipelineEngine([
       },
       {
         step: "Milestone 2",
-        title: "第一批主力开源框架合并：流水线引擎 + 反馈闭环引擎 (9 个高频方法 + 双基线)",
-        files: "operators/{grounding_ops,proposer_ops,critique_ops,evolution_ops,selector_ops}.py, methods/{baselines,pipeline_methods,loop_methods}.py, tests/test_pipeline_and_loop_methods.py",
+        statusLabel: "👉 当前进行中 (规范已上传 docs/milestones/M2_PIPELINE_AND_LOOP.md)",
+        statusClass: "badge-primary",
+        title: "第一批主力开源框架合并：流水线引擎 + 反馈闭环引擎 (9 个高频方法 + 双基线 + VS 插件)",
+        files: "docs/milestones/M2_PIPELINE_AND_LOOP.md -> operators/{grounding_ops,proposer_ops,critique_ops,evolution_ops,selector_ops}.py, methods/{baselines,pipeline_methods,loop_methods}.py, tests/test_pipeline_and_loop_methods.py",
         repos: "逐仓对齐 NoviScl/AI-Researcher, DAMO-NLP-SG/CoI-Agent, cheerss/SciPIP, microsoft/ResearchStudio, EagleW/CLBD, hflyzju/Nova, JinheonBaek/ResearchAgent, SakanaAI/AI-Scientist-v2, ChicagoHAI/hypothesis-generation + CHATS-lab/verbalize-sampling",
-        doneCriteria: "一行 `ideakit.generate(method=..., topic=...)` 即可跑通上述全部 9 个开源方法 + 2 个基线（vanilla / bon_rag），并且任意两个方法的原子算子可通过 `|` 或 `LoopEngine` 自由混搭。"
+        doneCriteria: "一行 `ideakit.generate(method=..., topic=...)` 即可跑通上述全部 9 个开源方法 + 2 个基线（vanilla / bon_rag），并且任意两个方法的原子算子可通过 `|` / `&` 或 `LoopEngine` 自由混搭。"
       },
       {
         step: "Milestone 3",
-        title: "第二批进阶开源框架合并：树/QD 搜索引擎 + 多智能体社区图引擎 (7 个方法)",
-        files: "methods/{tree_qd_methods,community_methods}.py, tests/test_tree_and_community_methods.py",
-        repos: "逐仓对齐 ZonglinY/MOOSE-Chem2, Anikethh/IRIS, AIforIP/FlowPIE, declare-lab/IDEAgent, open-sciencelab/Virtual-Scientists, ulab-uiuc/research-town, artificial-scientist-lab/SciMuse, lamm-mit/SciAgentsDiscovery",
-        doneCriteria: "全部 16 个真开源免训练方法（加双基线共 18 个 `method=` 选项）全部注册就绪并通过端到端轨迹测试。"
+        statusLabel: "📄 规范已上传 (docs/milestones/M3_TREE_AND_COMMUNITY.md)",
+        statusClass: "badge-muted",
+        title: "第二批进阶开源框架合并：树/QD 搜索引擎 + 多智能体社区图引擎 (8 个方法预设)",
+        files: "docs/milestones/M3_TREE_AND_COMMUNITY.md -> core/engines.py, methods/{tree_qd_methods,community_methods}.py, tests/test_tree_and_community_methods.py",
+        repos: "逐仓对齐 ZonglinY/MOOSE-Chem(1&2), Anikethh/IRIS, AIforIP/FlowPIE, declare-lab/IDEAgent, open-sciencelab/Virtual-Scientists, ulab-uiuc/research-town, artificial-scientist-lab/SciMuse, lamm-mit/SciAgentsDiscovery",
+        doneCriteria: "全部真开源免训练方法（累计 19 个注册 `method=` 预设）全部注册就绪并通过端到端机制级轨迹单测。"
       },
       {
         step: "Milestone 4",
-        title: "全开源顶会评测套件、CLI 命令行与自定义算子教程交付",
-        files: "eval/{normalizer,reviewers,arena_metrics}.py, cli.py, configs/{vllm_local,cloud_api.example}.yaml, README.md, tests/test_eval_and_cli.py",
+        statusLabel: "📄 规范已上传 (docs/milestones/M4_EVAL_CLI_AND_VLLM_LIVE.md)",
+        statusClass: "badge-muted",
+        title: "全开源顶会评测套件、完整 CLI 与 0-3 卡低显存占比挂载 vllm_scripts 实测",
+        files: "docs/milestones/M4_EVAL_CLI_AND_VLLM_LIVE.md -> eval/{normalizer,reviewers,arena_metrics}.py, cli.py, configs/server_live.yaml, tests/test_eval_and_cli.py",
         repos: "逐仓对齐 zjunlp/InnoEval (ICML'26), YuanChang98/tree-review (EMNLP'25), snap-stanford/POPPER (ICML'25), amir-hassan25/IdeaBench (KDD'25), x66ccff/liveideabench (Nat.Comm.'26)",
-        doneCriteria: "支持 `ideakit run` 生成提案、`ideakit arena` 消偏双盲 Elo 对战打榜、`ideakit eval` 五维证据评审与证伪审查。"
+        doneCriteria: "离线评测与 CLI 单测全绿 + 在服务器 vllm_d 环境联动 /home/laip/zyx/models/vllm_scripts 以调低 GPU_MEMORY_UTILIZATION 安全拉起本地 vLLM 跑通 `ideakit run` 与 `ideakit eval`。"
       }
     ];
 
@@ -1473,9 +1627,12 @@ scipip = PipelineEngine([
     function renderMilestones() {
       document.getElementById("milestones-container").innerHTML = MILESTONES.map(ms => `
         <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2.5">
-          <div class="flex flex-wrap items-center gap-2">
-            <span class="badge-primary px-2.5 py-0.5 rounded font-mono text-xs font-bold">${ms.step}</span>
-            <h3 class="text-sm font-bold">${ms.title}</h3>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="badge-primary px-2.5 py-0.5 rounded font-mono text-xs font-bold">${ms.step}</span>
+              <h3 class="text-sm font-bold">${ms.title}</h3>
+            </div>
+            <span class="${ms.statusClass || 'badge-muted'} px-2.5 py-0.5 rounded-full text-xs font-semibold">${ms.statusLabel || ''}</span>
           </div>
           <div class="grid grid-cols-1 lg:grid-cols-3 gap-3 text-xs">
             <div class="bg-[var(--background)] border border-[var(--card-border)] rounded-lg p-3 space-y-1">

@@ -48,23 +48,25 @@ CUDA_VISIBLE_DEVICES=2 GPU_MEMORY_UTILIZATION=0.55 bash /home/laip/zyx/models/vl
 
 ---
 
-## 三、 服务器端每阶段极简操作流（每次仅需 2 行 Prompt）
+## 三、 服务器端每阶段一体化 CLI Agent Prompt（连拉取代码到开发验收一步到位）
 
-### 首次同步本文档库（在服务器终端执行一次）
-```bash
-cd /home/laip/zyx/ideagen/IdeaKit
-git add -A && git commit -m "feat(m1): complete backends, temporal firewall, and knowledge builders"
-git pull --no-rebase
+无需手动在终端敲 `git` 命令，每个阶段只需把对应这**一段完整 Prompt** 直接发给服务器上的 CLI Agent 即可自动完成「本地存档 → 拉取最新规范 → 阅读 `.md` 规范 → 编码与单测 → 本地提交汇报」全流程：
+
+### 1. 当前执行 Milestone 2（直接整段复制给服务器 CLI Agent）
+```text
+你正在 /home/laip/zyx/ideagen/IdeaKit 仓库中开发 ideakit（统一使用 /home/laip/miniconda3/envs/vllm_d/bin/python，严禁安装或改动任何环境包）。请按顺序一次性完成以下步骤：
+1. 先检查 git status：若当前工作区有 Milestone 1 尚未提交的改动，先执行 git add -A && git commit -m "feat(m1): complete backends, temporal firewall, and knowledge builders" 本地存档，随后执行 git pull --no-rebase origin main 拉取远程最新上传的 docs/milestones/ 规范文档（暂不 git push）。
+2. 完整阅读刚拉取下来的 docs/milestones/M2_PIPELINE_AND_LOOP.md 与 docs/implementation_plan.md，严格按照规范中的所有架构加固细节、开源源码对标要求与测试标准，完成 Milestone 2（5 大原子算子库 + 11 个 Pipeline/Loop 方法预设 + Verbalized Sampling 插件）的全部代码开发、pytest 离线单测与 ruff 检查，完成后本地 git commit 并按文档末尾模板输出验收汇报。
 ```
-*（注：`docs/milestones/` 下均为新增文件，与服务器 Milestone 1 修改文件零重叠，`git pull --no-rebase` 不会产生任何冲突。）*
 
-### 驱动服务器 Agent 依次推进 M2 → M3 → M4
+### 2. 下一棒执行 Milestone 3（M2 验收后复制给服务器 CLI Agent）
+```text
+你正在 /home/laip/zyx/ideagen/IdeaKit 仓库中开发 ideakit（统一使用 /home/laip/miniconda3/envs/vllm_d/bin/python，严禁安装或改动任何环境包）。请先执行 git status（如有未提交改动先本地 commit）并执行 git pull --no-rebase origin main 同步最新文档，随后完整阅读 docs/milestones/M3_TREE_AND_COMMUNITY.md，严格按照规范完成 Milestone 3（TreeQDEngine 与 CommunityEngine 深化及 8 个树/社区图方法预设，集齐全部 19 个注册方法）的全部开发、pytest 单测与 ruff 检查，完成后本地 git commit 并按文档末尾模板输出验收汇报。
+```
 
-1. **执行 Milestone 2 时发给服务器 Agent**：
-   > 请先阅读仓库中的 `docs/milestones/M2_PIPELINE_AND_LOOP.md`，严格按照文档中的所有架构细节、方法源码对标要求与环境红线，完成 Milestone 2 的全部代码开发与离线单测验收，并按文档末尾模板输出汇报。
-
-2. **执行 Milestone 3 时发给服务器 Agent**：
-   > 请先阅读仓库中的 `docs/milestones/M3_TREE_AND_COMMUNITY.md`，严格按照文档规范完成 Milestone 3 的树搜索/QD 与学术社区图引擎及 8 个方法预设开发与单测验收，并按文档末尾模板输出汇报。
-
-3. **执行 Milestone 4（含挂载 `/home/laip/zyx/models/vllm_scripts` 实测）时发给服务器 Agent**：
-   > 请先阅读仓库中的 `docs/milestones/M4_EVAL_CLI_AND_VLLM_LIVE.md`，严格按照文档完成 Milestone 4 开源评测套件与 CLI 开发、离线单测，并检查 `0-3` 号卡显存与 `/home/laip/zyx/models/vllm_scripts`，以低 `GPU_MEMORY_UTILIZATION` 安全拉起或连接本地 `vLLM` 完成真实端到端生成与评测验收。
+### 3. 收官执行 Milestone 4 + 共享 GPU 挂载真实 `vLLM` 实测（M3 验收后复制给服务器 CLI Agent）
+```text
+你正在 /home/laip/zyx/ideagen/IdeaKit 仓库中开发 ideakit（统一使用 /home/laip/miniconda3/envs/vllm_d/bin/python，严禁安装或改动任何环境包）。请先执行 git status（如有未提交改动先本地 commit）并执行 git pull --no-rebase origin main 同步最新文档，随后完整阅读 docs/milestones/M4_EVAL_CLI_AND_VLLM_LIVE.md，严格按照规范完成：
+1. Milestone 4 全开源顶会评测套件（CardNormalizer + InnoEval + TreePopper + 双盲对称 IdeationArena Elo + Vendi/Yield）与完整 CLI 命令开发，跑通全套离线 pytest 与 ruff 零告警；
+2. 只读检查 nvidia-smi（0-3 号共享卡空闲显存）与 /home/laip/zyx/models/vllm_scripts（严禁修改原脚本、严禁影响卡上他人进程），以调低的 GPU_MEMORY_UTILIZATION 在 vllm_d 环境下安全拉起或连接本地 vLLM，生成 configs/server_live.yaml 并跑通真实的 ideakit check-endpoint、ideakit run 与 ideakit eval 端到端实测，收尾清理临时进程、本地 git commit 并按文档末尾模板输出完整收官汇报。
+```
