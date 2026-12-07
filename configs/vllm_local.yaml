@@ -1,0 +1,52 @@
+# ============================================================================
+# IdeaKit 本地双实例 vLLM 默认部署配置模版 (GPU 服务器开箱即用)
+# ============================================================================
+# 示例一键启动命令 (Linux GPU Server):
+#   实例 1 (生成/推理模型, 8000 端口):
+#     CUDA_VISIBLE_DEVICES=0,1 vllm serve Qwen/Qwen3-32B --tensor-parallel-size 2 --port 8000
+#     (若使用 DeepSeek-R1 / Qwen3-Thinking 等推理模型，可附加 --reasoning-parser deepseek_r1)
+#
+#   实例 2 (高速向量模型, 8001 端口):
+#     CUDA_VISIBLE_DEVICES=2 vllm serve BAAI/bge-m3 --task embed --port 8001
+# ============================================================================
+
+routing:
+  default_llm:
+    provider: "vllm"
+    model: "Qwen/Qwen3-32B"
+    base_url: "http://127.0.0.1:8000/v1"
+    api_key: "EMPTY"
+    max_concurrency: 32
+    temperature: 0.7
+    max_tokens: 4096
+    structured_mode: "auto"          # "auto": 推理模型保留 <think> 后自愈解析；常规模型启用 json_schema
+    extract_reasoning_trace: true    # 自动提取 reasoning_content 与 <think>...</think> 独立归档
+
+  # 可选：为检索词改写、粗筛等高频轻量步骤指定小模型；留空 (null) 则自动复用 default_llm
+  cheap_llm: null
+
+  # 可选：为严谨度证伪、五维审稿与锦标赛裁判单独指定强推理模型；留空 (null) 则自动复用 default_llm
+  critic_llm: null
+
+  embedding:
+    provider: "vllm"
+    model: "BAAI/bge-m3"
+    base_url: "http://127.0.0.1:8001/v1"
+    api_key: "EMPTY"
+    max_concurrency: 64
+
+literature:
+  sources:
+    - "openalex"
+    - "semantic_scholar"
+    - "arxiv"
+  openalex_mailto: ""                # 可选：填入邮箱可提升 OpenAlex 礼貌池配额
+  semantic_scholar_api_key_env: "S2_API_KEY"
+  github_token_env: "GITHUB_TOKEN"
+  cutoff_date: null                  # 历史回测防泄漏时间锁，如 "2024-10-01"；常规使用设为 null
+  cache_db_path: ".ideakit_cache/ideakit_cache.sqlite3"
+
+budget:
+  preset: "standard"                 # "fast" | "standard" | "thorough"
+  max_llm_calls: 80
+  max_total_tokens: 250000

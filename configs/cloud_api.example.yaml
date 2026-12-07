@@ -1,0 +1,59 @@
+# ============================================================================
+# IdeaKit 云端 API Key / 云边混合路由配置模版
+# 兼容 OpenAI / DeepSeek / 百炼 DashScope / SiliconFlow / OpenRouter / Gemini 等
+# 建议通过环境变量注入密钥 (支持 "${ENV_VAR_NAME}" 语法，避免明文提交密钥)
+# ============================================================================
+
+routing:
+  default_llm:
+    provider: "openai_compatible"
+    model: "deepseek-chat"
+    base_url: "https://api.deepseek.com/v1"
+    api_key: "${DEEPSEEK_API_KEY}"
+    max_concurrency: 16
+    temperature: 0.7
+    max_tokens: 4096
+    structured_mode: "auto"
+    extract_reasoning_trace: true
+
+  cheap_llm:
+    provider: "openai_compatible"
+    model: "deepseek-chat"
+    base_url: "https://api.deepseek.com/v1"
+    api_key: "${DEEPSEEK_API_KEY}"
+    max_concurrency: 24
+    temperature: 0.5
+    max_tokens: 2048
+
+  critic_llm:
+    provider: "openai_compatible"
+    model: "deepseek-reasoner"
+    base_url: "https://api.deepseek.com/v1"
+    api_key: "${DEEPSEEK_API_KEY}"
+    max_concurrency: 8
+    temperature: 0.2
+    max_tokens: 4096
+    structured_mode: "prompt_and_repair"
+    extract_reasoning_trace: true
+
+  embedding:
+    provider: "openai_compatible"
+    model: "BAAI/bge-m3"
+    base_url: "https://api.siliconflow.cn/v1"
+    api_key: "${SILICONFLOW_API_KEY}"
+    max_concurrency: 32
+
+literature:
+  sources:
+    - "openalex"
+    - "semantic_scholar"
+    - "arxiv"
+  semantic_scholar_api_key_env: "S2_API_KEY"
+  github_token_env: "GITHUB_TOKEN"
+  cutoff_date: null
+  cache_db_path: ".ideakit_cache/ideakit_cache.sqlite3"
+
+budget:
+  preset: "standard"
+  max_llm_calls: 80
+  max_total_tokens: 250000

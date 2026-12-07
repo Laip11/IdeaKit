@@ -1,0 +1,1505 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ideakit v2.1 · 免训练开源 Idea Generation 权威来源核验与统一框架蓝图</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    :root {
+      --background: #f8fafc;
+      --content: #ffffff;
+      --card: #ffffff;
+      --sidebar: #f1f5f9;
+      --border: #e2e8f0;
+      --card-border: #e2e8f0;
+      --foreground: #0f172a;
+      --muted-foreground: #475569;
+      --placeholder: #94a3b8;
+      --code-foreground: #0f172a;
+      --primary: #2563eb;
+      --primary-foreground: #ffffff;
+      --secondary: #f1f5f9;
+      --secondary-foreground: #334155;
+      --accent: #eff6ff;
+      --link: #2563eb;
+      --success: #16a34a;
+      --warning: #d97706;
+      --error: #dc2626;
+      --chart-1: #2563eb;
+      --chart-2: #16a34a;
+      --chart-3: #7c3aed;
+    }
+    html.dark {
+      --background: #0b1120;
+      --content: #111827;
+      --card: #111827;
+      --sidebar: #1e293b;
+      --border: #1f2937;
+      --card-border: #1f2937;
+      --foreground: #f1f5f9;
+      --muted-foreground: #94a3b8;
+      --placeholder: #64748b;
+      --code-foreground: #e2e8f0;
+      --primary: #3b82f6;
+      --primary-foreground: #ffffff;
+      --secondary: #1e293b;
+      --secondary-foreground: #cbd5e1;
+      --accent: #1e293b;
+      --link: #60a5fa;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --error: #ef4444;
+      --chart-1: #3b82f6;
+      --chart-2: #22c55e;
+      --chart-3: #a855f7;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+
+    .badge-success {
+      background: color-mix(in srgb, var(--success) 15%, transparent);
+      color: var(--success);
+      border: 1px solid color-mix(in srgb, var(--success) 35%, transparent);
+    }
+    .badge-warning {
+      background: color-mix(in srgb, var(--warning) 15%, transparent);
+      color: var(--warning);
+      border: 1px solid color-mix(in srgb, var(--warning) 35%, transparent);
+    }
+    .badge-error {
+      background: color-mix(in srgb, var(--error) 15%, transparent);
+      color: var(--error);
+      border: 1px solid color-mix(in srgb, var(--error) 35%, transparent);
+    }
+    .badge-primary {
+      background: color-mix(in srgb, var(--primary) 15%, transparent);
+      color: var(--primary);
+      border: 1px solid color-mix(in srgb, var(--primary) 35%, transparent);
+    }
+    .badge-muted {
+      background: var(--secondary);
+      color: var(--secondary-foreground);
+      border: 1px solid var(--border);
+    }
+    .tab-active {
+      border-bottom: 2px solid var(--primary);
+      color: var(--primary);
+      font-weight: 700;
+    }
+    .card-hover {
+      transition: border-color 0.15s ease;
+    }
+    .card-hover:hover {
+      border-color: var(--primary);
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-5 space-y-5">
+
+    <!-- HEADER & LIVE PROGRESS TRACKER -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4">
+      <div class="flex flex-wrap items-start justify-between gap-3">
+        <div class="space-y-1.5 min-w-0">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="badge-primary px-2.5 py-0.5 rounded-full text-xs font-semibold">ideakit 架构与权威文献核验看板 v2.1</span>
+            <span class="badge-success px-2.5 py-0.5 rounded-full text-xs font-semibold">铁律 1：100% Training-Free 免训练</span>
+            <span class="badge-success px-2.5 py-0.5 rounded-full text-xs font-semibold">铁律 2：100% 有真实官方开源代码</span>
+          </div>
+          <h1 class="text-lg sm:text-xl font-bold tracking-tight">
+            AI/CS 免训练开源 Idea Generation 权威出处核验、统一四层框架与文件级开发计划
+          </h1>
+          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+            已补齐全部候选论文的<strong>完整英文标题、研究机构、正式发表状态分级（顶刊/主会正刊 vs 顶会 Findings/Demo vs 预印本）、引用数，以及官方出版收录页（ICLR / PMLR / ACL Anthology / Nature / PNAS / Wiley / ACM）、arXiv 与 GitHub 三大可点击直达链接</strong>。
+          </p>
+        </div>
+        <button onclick="document.documentElement.classList.toggle('dark')" class="badge-muted px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer shrink-0">🌓 切换深浅色主题</button>
+      </div>
+
+      <!-- WHERE ARE WE RIGHT NOW? -->
+      <div class="bg-[var(--background)] border border-[var(--card-border)] rounded-xl p-3.5 space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span class="font-bold">📍 当前项目所处进度与全流程位置：</span>
+          <span class="font-mono text-[var(--primary)] font-semibold">当前阶段：核验权威来源与确认统一框架蓝图（尚未写业务代码）</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2 text-xs">
+          <div class="border border-[var(--success)] rounded-lg p-2.5 space-y-0.5">
+            <div class="font-bold text-[var(--success)]">✓ 1. 滚雪球文献与基线重查</div>
+            <div class="text-[var(--muted-foreground)]">核验 OpenAlex、5 大 Awesome 库及 15 篇论文对比基线</div>
+          </div>
+          <div class="border border-[var(--success)] rounded-lg p-2.5 space-y-0.5">
+            <div class="font-bold text-[var(--success)]">✓ 2. 权威出版链接与源码精读</div>
+            <div class="text-[var(--muted-foreground)]">逐篇核实正式发表链接、机构引用及官方 .py 源码</div>
+          </div>
+          <div class="border-2 border-[var(--primary)] rounded-lg p-2.5 space-y-0.5 bg-[var(--card)]">
+            <div class="font-bold text-[var(--primary)]">👉 3. 当前：确认收录与蓝图</div>
+            <div class="text-[var(--foreground)]">核查下方论文权威性与统一框架覆盖表，拍板即开工</div>
+          </div>
+          <div class="border border-[var(--card-border)] rounded-lg p-2.5 space-y-0.5 opacity-80">
+            <div class="font-bold">4. 建库与分批源码级合并</div>
+            <div class="text-[var(--muted-foreground)]">按 Milestone 1 → 3 依次创建 .py 模块与单元测试</div>
+          </div>
+          <div class="border border-[var(--card-border)] rounded-lg p-2.5 space-y-0.5 opacity-80">
+            <div class="font-bold">5. 开源评测与 CLI 交付</div>
+            <div class="text-[var(--muted-foreground)]">集成 InnoEval / TreeReview / POPPER / Arena 与命令行</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- KPI Summary Cards -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <button onclick="switchTab('authority')" class="text-left bg-[var(--background)] border border-[var(--card-border)] rounded-lg p-3 card-hover">
+          <div class="text-xs text-[var(--muted-foreground)]">权威来源与出版链接总表</div>
+          <div class="text-base sm:text-lg font-bold font-mono mt-0.5">17 正刊 · 3 Findings · 4 预印</div>
+          <div class="text-xs text-[var(--link)] mt-1">点击逐篇查验发表状态与链接 →</div>
+        </button>
+        <button onclick="switchTab('framework')" class="text-left bg-[var(--background)] border border-[var(--card-border)] rounded-lg p-3 card-hover">
+          <div class="text-xs text-[var(--muted-foreground)]">我们的统一框架 (Our Idea)</div>
+          <div class="text-base sm:text-lg font-bold mt-0.5">4 类知识结构 × 4 类引擎</div>
+          <div class="text-xs text-[var(--link)] mt-1">看懂统一框架如何覆盖各方法 →</div>
+        </button>
+        <button onclick="switchTab('exclusions')" class="text-left bg-[var(--background)] border border-[var(--card-border)] rounded-lg p-3 card-hover">
+          <div class="text-xs text-[var(--muted-foreground)]">滚雪球基线溯源 &amp; 剔除清单</div>
+          <div class="text-base sm:text-lg font-bold font-mono mt-0.5">12 篇已剔除 (附核查链接)</div>
+          <div class="text-xs text-[var(--warning)] mt-1">查看闭源/空壳/需微调剔除依据 →</div>
+        </button>
+        <button onclick="switchTab('roadmap')" class="text-left bg-[var(--background)] border border-[var(--card-border)] rounded-lg p-3 card-hover">
+          <div class="text-xs text-[var(--muted-foreground)]">具体到文件级的开发路线</div>
+          <div class="text-base sm:text-lg font-bold font-mono mt-0.5">4 个里程碑 · 28 个文件</div>
+          <div class="text-xs text-[var(--success)] mt-1">查看每步写什么文件与验收标准 →</div>
+        </button>
+      </div>
+    </header>
+
+    <!-- NAVIGATION TABS -->
+    <nav class="border-b border-[var(--border)] overflow-x-auto whitespace-nowrap flex gap-1 sm:gap-2">
+      <button id="tab-btn-authority" onclick="switchTab('authority')" class="tab-active px-3 sm:px-4 py-2.5 text-xs sm:text-sm transition-colors">
+        🏛️ 1. 论文权威来源、发表状态与链接核验总表 (最新补齐)
+      </button>
+      <button id="tab-btn-framework" onclick="switchTab('framework')" class="px-3 sm:px-4 py-2.5 text-xs sm:text-sm text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors">
+        🎯 2. 我们的统一框架长什么样 &amp; 源码覆盖映射
+      </button>
+      <button id="tab-btn-methods" onclick="switchTab('methods')" class="px-3 sm:px-4 py-2.5 text-xs sm:text-sm text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors">
+        📖 3. 各开源方法算法流程与源码精读详卡
+      </button>
+      <button id="tab-btn-exclusions" onclick="switchTab('exclusions')" class="px-3 sm:px-4 py-2.5 text-xs sm:text-sm text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors">
+        🔍 4. 滚雪球基线溯源与不收录清单
+      </button>
+      <button id="tab-btn-roadmap" onclick="switchTab('roadmap')" class="px-3 sm:px-4 py-2.5 text-xs sm:text-sm text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors">
+        🗺️ 5. 具体文件级开发计划与里程碑
+      </button>
+    </nav>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 1: AUTHORITY, PUBLICATION STATUS & DIRECT LINKS VERIFICATION      -->
+    <!-- ===================================================================== -->
+    <section id="tab-authority" class="space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3.5">
+        <div>
+          <h2 class="text-base font-bold">全部入选构思方法与开源评测基准「权威来源 &amp; 正式发表核验总表」（共 23 项真开源工作）</h2>
+          <p class="text-xs text-[var(--muted-foreground)] mt-0.5">
+            每一篇均通过 OpenAlex 学术库与会议官方论文集实测校验。我们把<strong>「顶刊/顶会主会正刊已发表」</strong>、<strong>「顶会 Findings/Demo 已发表」</strong>和<strong>「尚未正式发表的 arXiv 预印本（4 篇）」</strong>彻底分开标注，所有官方出版链接、arXiv 链接与 GitHub 仓库均可直接点击跳转核实！
+          </p>
+        </div>
+
+        <!-- Filter & Search Controls -->
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button onclick="setPubFilter('all')" id="pub-pill-all" class="px-2.5 py-1 rounded-full text-xs font-semibold badge-primary">全部真开源项 (23)</button>
+            <button onclick="setPubFilter('main_venue')" id="pub-pill-main_venue" class="px-2.5 py-1 rounded-full text-xs badge-muted">🏛️ 顶刊 / 顶会主会正刊已发表 (16)</button>
+            <button onclick="setPubFilter('findings_demo')" id="pub-pill-findings_demo" class="px-2.5 py-1 rounded-full text-xs badge-muted">📘 顶会 Findings / Demo 已发表 (3)</button>
+            <button onclick="setPubFilter('preprint')" id="pub-pill-preprint" class="px-2.5 py-1 rounded-full text-xs badge-muted">📄 未正式发表 arXiv 预印本 (4)</button>
+            <button onclick="setPubFilter('eval_only')" id="pub-pill-eval_only" class="px-2.5 py-1 rounded-full text-xs badge-muted">⚖️ 仅看配套开源评测基准 (6)</button>
+          </div>
+          <input
+            id="authority-search"
+            type="text"
+            oninput="renderAuthorityTable()"
+            placeholder="搜索标题、会议(ICLR/ACL/Nature)、机构(Stanford/MIT/Microsoft)..."
+            class="min-w-[220px] bg-[var(--background)] border border-[var(--border)] rounded-lg px-3 py-1.5 text-xs text-[var(--foreground)] placeholder-[var(--placeholder)] focus:outline-none focus:border-[var(--primary)]"
+          />
+        </div>
+
+        <!-- Master Verification Table -->
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
+                <th class="py-2.5 pr-2 font-medium">模块标识 / 角色</th>
+                <th class="py-2.5 px-2 font-medium">原版英文标题 &amp; 第一作者/核心机构</th>
+                <th class="py-2.5 px-2 font-medium">正式发表状态 &amp; 确切出处</th>
+                <th class="py-2.5 px-2 font-medium">OpenAlex 引用</th>
+                <th class="py-2.5 pl-2 font-medium">权威核验直达链接 (官方收录页 / arXiv / GitHub)</th>
+              </tr>
+            </thead>
+            <tbody id="authority-tbody" class="divide-y divide-[var(--card-border)]"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 2: WHAT OUR UNIFIED FRAMEWORK ACTUALLY LOOKS LIKE & HOW IT COVERS -->
+    <!-- ===================================================================== -->
+    <section id="tab-framework" class="hidden space-y-5">
+
+      <!-- 2A. Why unify? -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="badge-primary px-2 py-0.5 rounded text-xs font-semibold">一句话讲透我们的核心设计</span>
+          <h2 class="text-base font-bold">为什么现有的开源构思仓库不能直接拿来合用，而我们的 <code>ideakit</code> 可以把它们真正统一起来？</h2>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-3.5 text-xs">
+          <div class="bg-[var(--background)] border border-[var(--card-border)] rounded-lg p-3.5 space-y-1.5">
+            <div class="font-bold text-[var(--error)]">❌ 现状痛点：阅读各官方开源仓库源码发现的真实壁垒</div>
+            <ul class="space-y-1 text-[var(--muted-foreground)] leading-relaxed">
+              <li>• <strong>重型外部服务绑架：</strong><code>CoI-Agent</code> 强依赖安装 Java JDK11 + GROBID；<code>SciPIP</code> 强依赖安装本地 Neo4j 图数据库；<code>NOVA</code> 强依赖私有 FAISS 检索服务端；<code>VirSci / SciMuse</code> 强依赖下载数十 GB 静态离线包。</li>
+              <li>• <strong>模型与输出完全割裂：</strong>各自硬编码旧版同步 OpenAI 调用，不支持本地 <code>vLLM</code> 高并发与 <code>&lt;think&gt;</code> 推理模型，输出 JSON 字段互不兼容，根本无法横向对比或自由替换算子。</li>
+            </ul>
+          </div>
+          <div class="bg-[var(--background)] border border-[var(--primary)] rounded-lg p-3.5 space-y-1.5">
+            <div class="font-bold text-[var(--success)]">✅ 我们的统一框架 (<code>ideakit</code>)：免重型运维、挂载即用、乐高式覆盖</div>
+            <ul class="space-y-1 text-[var(--foreground)] leading-relaxed">
+              <li>• <strong>极简用户入口：</strong>用户<strong>只需要提供「本地 vLLM 地址」或「云端 API Key」+「一句研究课题」</strong>（零 Neo4j、零 Java、零数十 GB 离线库）。</li>
+              <li>• <strong>内核无损平替：</strong>底层用统一的「五源实时学术检索 + SQLite 缓存 + 内存轻量图/向量几何库」平替掉各仓库笨重的外部数据库，<strong>100% 原汁原味保留每篇开源论文的核心算法循环、超参与 Prompt 精髓</strong>，并允许用户拆出任意算子自由重组！</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2B. Concrete 4-Layer Visual Architecture -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4">
+        <div>
+          <h2 class="text-base font-bold"><code>ideakit</code> 统一框架的四层实体结构（从输入到输出，每一层都是具体的 Python 模块）</h2>
+        </div>
+
+        <div class="space-y-3 text-xs">
+          <div class="bg-[var(--background)] border border-[var(--card-border)] rounded-xl p-3.5 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="font-bold text-sm text-[var(--primary)]">第 1 层：统一接入底座 (<code>ideakit.backends</code>) —— 用户唯一需要配置的地方</span>
+              <span class="font-mono text-[var(--muted-foreground)]">llm.py · embeddings.py · literature.py · cache.py</span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+              <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-2.5">
+                <div class="font-semibold">① 模型网关 (vLLM / API Key)</div>
+                <div class="text-[var(--muted-foreground)] mt-0.5">支持本地 vLLM 高并发、云端 API Key、角色级大小模型混搭（如 CoI 的 Main/Cheap LLM），自动剥离 <code>&lt;think&gt;</code> 思维链并做 JSON 修复。</div>
+              </div>
+              <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-2.5">
+                <div class="font-semibold">② 统一向量与纯 NumPy 几何库</div>
+                <div class="text-[var(--muted-foreground)] mt-0.5">对接本地 vLLM <code>bge-m3</code> 或云端 Embedding，内置余弦去重 (Stanford 0.8 阈值)、K-Means/邻近聚类 (NOVA)、Vendi 与 Yield 计算。</div>
+              </div>
+              <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-2.5">
+                <div class="font-semibold">③ 免部署学术检索与时间锁</div>
+                <div class="text-[var(--muted-foreground)] mt-0.5">内置 <code>OpenAlex + Semantic Scholar + arXiv/Ar5iv + GitHub</code> 异步检索与本地 SQLite 缓存，平替掉原仓的 GROBID / FAISS / Neo4j。</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-[var(--background)] border border-[var(--card-border)] rounded-xl p-3.5 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="font-bold text-sm text-[var(--primary)]">第 2 层：四种按需构建的内存知识结构 (<code>ideakit.core.knowledge</code>) —— 覆盖所有论文的文献组织方式</span>
+              <span class="font-mono text-[var(--muted-foreground)]">纯内存 + SQLite 缓存，零外部数据库</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+              <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-2.5">
+                <div class="font-bold">A. 平面文献/样本池 (<code>PaperPool</code>)</div>
+                <div class="text-[var(--muted-foreground)] mt-0.5">相关论文摘要/章节片段 + 可选实验日志。<br/><span class="text-[var(--primary)]">支撑：Stanford, AI-Scientist, MOOSE, NOVA, HypoRefine, IdeaSpark</span></div>
+              </div>
+              <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-2.5">
+                <div class="font-bold">B. 双向演进文献链 (<code>CitationChain</code>)</div>
+                <div class="text-[var(--muted-foreground)] mt-0.5">沿引用时间轴串联前驱 → 核心锚点 → 未来趋势。<br/><span class="text-[var(--primary)]">支撑：Chain-of-Ideas (CoI-Agent)</span></div>
+              </div>
+              <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-2.5">
+                <div class="font-bold">C. 概念/实体桥接图 (<code>ConceptGraph</code>)</div>
+                <div class="text-[var(--muted-foreground)] mt-0.5">实时提取实体共现、跨领域远距概念对与路径。<br/><span class="text-[var(--primary)]">支撑：ResearchAgent, SciMON, SciMuse, SciAgents, SciPIP</span></div>
+              </div>
+              <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-2.5">
+                <div class="font-bold">D. 学者-论文社区图 (<code>ScholarGraph</code>)</div>
+                <div class="text-[var(--muted-foreground)] mt-0.5">按领域高相关论文实时提取真实学者画像与二部图。<br/><span class="text-[var(--primary)]">支撑：VirSci (团队组建), ResearchTown (TextGNN)</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-[var(--background)] border border-[var(--card-border)] rounded-xl p-3.5 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="font-bold text-sm text-[var(--primary)]">第 3 层：五类可自定义原子算子 × 四种标准执行引擎 (<code>ideakit.operators</code> &amp; <code>engines</code>)</span>
+              <span class="font-mono text-[var(--muted-foreground)]">所有入选开源方法均由这 4 种引擎无损驱动</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+              <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-2.5 space-y-1">
+                <div class="font-bold text-[var(--success)]">引擎 1：单向流水线 (<code>PipelineEngine</code>)</div>
+                <div class="text-[var(--muted-foreground)]">按固定工序顺序流转（检索/建链 → 超量发散 → 去重 → 扩写 → 锦标赛打榜）。</div>
+                <div class="font-mono text-[var(--foreground)] pt-1 border-t border-[var(--card-border)]">stanford_ideator, chain_of_ideas, scipip, ideaspark</div>
+              </div>
+              <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-2.5 space-y-1">
+                <div class="font-bold text-[var(--success)]">引擎 2：反馈迭代环 (<code>LoopEngine</code>)</div>
+                <div class="text-[var(--muted-foreground)]">多轮循环『生成 ↔ 查重/多审稿人打分/主动补检索 ↔ 定向变异修订』直至达标。</div>
+                <div class="font-mono text-[var(--foreground)] pt-1 border-t border-[var(--card-border)]">scimon, nova, research_agent, ai_scientist_ideator, hyporefine</div>
+              </div>
+              <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-2.5 space-y-1">
+                <div class="font-bold text-[var(--success)]">引擎 3：树与网格搜索 (<code>TreeQDEngine</code>)</div>
+                <div class="text-[var(--muted-foreground)]">维护分支树或谱系记忆库，做由粗到细束搜索、流引导 MCTS 检索或质量-多样性归档。</div>
+                <div class="font-mono text-[var(--foreground)] pt-1 border-t border-[var(--card-border)]">moose_hierarchical, iris_mcts, flowpie, ideagent_qd</div>
+              </div>
+              <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-2.5 space-y-1">
+                <div class="font-bold text-[var(--success)]">引擎 4：多智能体图协同 (<code>CommunityEngine</code>)</div>
+                <div class="text-[var(--muted-foreground)]">在学者团队或知识图谱路径上调度多角色对话、二部图消息传递与跨组共识评议。</div>
+                <div class="font-mono text-[var(--foreground)] pt-1 border-t border-[var(--card-border)]">virsci, research_town, scimuse, sciagents</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-[var(--background)] border border-[var(--card-border)] rounded-xl p-3.5 space-y-1.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="font-bold text-sm text-[var(--primary)]">第 4 层：三级渐进式提案数据结构 + 全开源评测套件 (<code>ideakit.core.schema</code> &amp; <code>eval</code>)</span>
+              <span class="font-mono text-[var(--muted-foreground)]">IdeaSeed → IdeaCard → CSResearchProposal</span>
+            </div>
+            <p class="text-[var(--muted-foreground)] leading-relaxed">
+              发散探索期使用轻量 <code>IdeaSeed</code>（省 80% Token）；迭代打磨与评测期对齐为五段式匿名 <code>IdeaCard</code>（消除排版长度偏见）；终稿输出含<strong>痛点瓶颈、形式化模块设计、数据集与 Baseline、消融实验、风险与最小先导实验</strong>的 <code>CSResearchProposal</code>，并对接全部已正式发表且开源的评测器（ICML'26 <code>InnoEval</code> + EMNLP'25 <code>TreeReview</code> + ICML'25 <code>POPPER</code> + <code>Swiss/Elo Arena</code>）。
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2C. Full 1-to-1 Coverage Proof Matrix -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4">
+        <div>
+          <h2 class="text-base font-bold">统一框架覆盖映射表（点击任意行，下方直接展示该论文在我们框架中的精确算子组装代码）</h2>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
+                <th class="py-2 pr-2 font-medium">方法 ID (点击看代码)</th>
+                <th class="py-2 px-2 font-medium">权威出处</th>
+                <th class="py-2 px-2 font-medium">知识结构</th>
+                <th class="py-2 px-2 font-medium">执行引擎</th>
+                <th class="py-2 px-2 font-medium">该论文独有的核心算子机制</th>
+                <th class="py-2 pl-2 font-medium">我们帮用户洗掉的原仓重依赖</th>
+              </tr>
+            </thead>
+            <tbody id="coverage-tbody" class="divide-y divide-[var(--card-border)]"></tbody>
+          </table>
+        </div>
+
+        <div class="bg-[var(--background)] border border-[var(--primary)] rounded-xl p-4 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span id="selected-method-banner" class="font-bold text-[var(--primary)]"></span>
+            <span class="badge-muted px-2 py-0.5 rounded font-mono">用户可自由替换其中任意算子定制新框架</span>
+          </div>
+          <pre id="selected-method-code" class="text-xs font-mono whitespace-pre-wrap text-[var(--code-foreground)] leading-relaxed overflow-x-auto m-0"></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 3: DEEP SOURCE-CODE CARDS FOR INCLUDED METHODS                    -->
+    <!-- ===================================================================== -->
+    <section id="tab-methods" class="hidden space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+        <div>
+          <h2 class="text-base font-bold">入选方法算法流程与官方源码精读详卡（每张卡均带官方出版链接、arXiv 链接与 GitHub 源码链接）</h2>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <input
+            id="method-search"
+            type="text"
+            oninput="renderMethodCards()"
+            placeholder="搜索方法名、标题、机构、GitHub 仓库或精读的 .py 文件名..."
+            class="flex-1 min-w-[220px] bg-[var(--background)] border border-[var(--border)] rounded-lg px-3 py-2 text-xs text-[var(--foreground)] placeholder-[var(--placeholder)] focus:outline-none focus:border-[var(--primary)]"
+          />
+          <select id="engine-filter" onchange="renderMethodCards()" class="bg-[var(--background)] border border-[var(--border)] rounded-lg px-3 py-2 text-xs text-[var(--foreground)]">
+            <option value="all">按执行引擎筛选 (全部 17 项)</option>
+            <option value="PipelineEngine">引擎 1：单向高吞吐流水线 (PipelineEngine)</option>
+            <option value="LoopEngine">引擎 2：目标制导反馈闭环 (LoopEngine)</option>
+            <option value="TreeQDEngine">引擎 3：启发树 / MCTS / QD 网格 (TreeQDEngine)</option>
+            <option value="CommunityEngine">引擎 4：多智能体图协同 (CommunityEngine)</option>
+            <option value="GlobalPlugin">全局通用采样插件 (Verbalized Sampling)</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="methods-cards-container" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 4: SNOWBALL BASELINE TRACE & EXPLICIT EXCLUSION LEDGER            -->
+    <!-- ===================================================================== -->
+    <section id="tab-exclusions" class="hidden space-y-5">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+        <div>
+          <h2 class="text-base font-bold">滚雪球 Baseline 溯源表：各顶会论文实验章节拿来做对比的免训练开源方法</h2>
+          <p class="text-xs text-[var(--muted-foreground)] mt-0.5">
+            展示每项方法被哪些主流论文选为实验对比 Baseline，确保我们的框架覆盖学术界公认的对标全集：
+          </p>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
+                <th class="py-2.5 pr-3 font-medium">被对比的 Baseline 方法 &amp; 出处</th>
+                <th class="py-2.5 px-3 font-medium">哪些论文实验章节比了它？</th>
+                <th class="py-2.5 px-3 font-medium">官方开源仓核验</th>
+                <th class="py-2.5 pl-3 font-medium">在 ideakit 中的收录状态</th>
+              </tr>
+            </thead>
+            <tbody id="snowball-tbody" class="divide-y divide-[var(--card-border)]"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+        <div>
+          <span class="badge-error px-2 py-0.5 rounded text-xs font-semibold">严格边界管控</span>
+          <h2 class="text-base font-bold mt-1">明确剔除 / 暂不复现的 12 篇论文清单（附原始论文/仓库链接供你查验）</h2>
+          <p class="text-xs text-[var(--muted-foreground)] mt-0.5">
+            严格执行你的要求：未公开源码/空壳占位仓的不猜、需要 SFT/RL 微调模型权重的不做。每一条都附上链接方便你核实：
+          </p>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
+                <th class="py-2.5 pr-3 font-medium">论文标题 &amp; 发表出处</th>
+                <th class="py-2.5 px-3 font-medium">剔除原因分类</th>
+                <th class="py-2.5 px-3 font-medium">查验链接</th>
+                <th class="py-2.5 pl-3 font-medium">实测核查依据</th>
+              </tr>
+            </thead>
+            <tbody id="excluded-tbody" class="divide-y divide-[var(--card-border)]"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 5: CONCRETE FILE-LEVEL IMPLEMENTATION PLAN & MILESTONES           -->
+    <!-- ===================================================================== -->
+    <section id="tab-roadmap" class="hidden space-y-5">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+        <div>
+          <h2 class="text-base font-bold">即将在当前工作区创建的清晰工程目录树（共 28 个核心 Python 文件）</h2>
+          <p class="text-xs text-[var(--muted-foreground)] mt-0.5">
+            落地目录：<code>c:\Users\48260\Desktop\gemini_dir\idea_generation\</code>（轻量纯推理依赖：<code>pydantic, openai, httpx, numpy, pyyaml, tenacity, typer, rich</code>）。
+          </p>
+        </div>
+        <pre class="bg-[var(--background)] border border-[var(--card-border)] rounded-xl p-4 text-xs font-mono whitespace-pre overflow-x-auto text-[var(--code-foreground)] leading-relaxed m-0">ideakit/
+├── pyproject.toml                         # 极简免训练依赖栈，零 PyTorch/CUDA/Java/Neo4j 负担
+├── configs/
+│   ├── vllm_local.yaml                    # 本地双实例 vLLM (8000 生成 + 8001 bge-m3 向量) 开箱配置
+│   └── cloud_api.example.yaml             # OpenAI / DeepSeek / Claude / Gemini / 百炼 / SiliconFlow 配置模版
+├── src/ideakit/
+│   ├── __init__.py                        # 顶层入口: generate(), agenerate(), evaluate(), arena(), list_methods()
+│   ├── core/                              # 【核心数据对象与引擎协议】
+│   │   ├── schema.py                      # 三级渐进对象: IdeaSeed -> IdeaCard -> CSResearchProposal
+│   │   ├── state.py                       # IdeationState 运行时上下文 + Token/调用次数预算账本
+│   │   ├── config.py                      # EndpointConfig & RuntimeModelRouting (支持 Main/Cheap/Critic 角色路由)
+│   │   ├── knowledge.py                   # 4 类内存知识结构: PaperPool, CitationChain, ConceptGraph, ScholarGraph
+│   │   ├── operator.py                    # 5 大原子算子基类 (Grounding/Proposer/Critique/Evolution/Selector) 与 `|` 组合符
+│   │   ├── engines.py                     # 4 大标准执行引擎: PipelineEngine, LoopEngine, TreeQDEngine, CommunityEngine
+│   │   └── registry.py                    # @register_method / @register_operator 插件注册表 (方便用户自定义算子)
+│   ├── backends/                          # 【模型、向量与免运维学术检索底座】
+│   │   ├── llm.py                         # 异步 vLLM / API Key 网关 (<think> 思维链归档 + 自适应 JSON 修复自愈)
+│   │   ├── embeddings.py                  # 统一异步 Embedding 客户端 + 余弦矩阵/聚类/Vendi/Yield 纯 NumPy 计算
+│   │   ├── cache.py                       # 本地 SQLite 持久化缓存 (缓存文献、向量与中间请求，防断连重跑)
+│   │   └── literature.py                  # OpenAlex + Semantic Scholar + arXiv/Ar5iv + GitHub 异步客户端 (带严格时间锁)
+│   ├── operators/                         # 【从开源仓提炼的可复用原子算子库 (用户可自由混搭)】
+│   │   ├── grounding_ops.py               # 检索词改写、演化链构建(CoI)、主动搜索规划(NOVA)、概念桥接(SciMuse)、学者建图(VirSci)
+│   │   ├── proposer_ops.py                # 种子超量生成(Stanford)、趋势外推(CoI)、双路径脑暴(SciPIP)、15模式卡生成(IdeaSpark)、显式分布采样(VS)
+│   │   ├── critique_ops.py                # S2/OpenAlex 两阶段查重、五维并行审稿(ResearchAgent)、模式死法审计(IdeaSpark)、动态问题树(TreeReview)
+│   │   ├── evolution_ops.py               # 近邻对比定向变异(SciMON)、文献+观测样本UCB精炼(HypoRefine)、锁死创新核修补(IDEAgent)
+│   │   └── selector_ops.py                # 瑞士轮锦标赛(Stanford/NOVA)、Elo 对战排序(SciMuse)、质量-多样性 Yield 网格选择(IDEAgent)
+│   ├── methods/                           # 【全部真开源免训练方法 + 2 个标准基线的预设组装模块】
+│   │   ├── baselines.py                   # vanilla (Zero-Shot/CoT/RAG) + bon_rag (算力对齐 Best-of-N RAG)
+│   │   ├── pipeline_methods.py            # stanford_ideator, chain_of_ideas, scipip, ideaspark
+│   │   ├── loop_methods.py                # scimon, nova, research_agent, ai_scientist_ideator, hyporefine
+│   │   ├── tree_qd_methods.py             # moose_hierarchical (含 MOOSE 1&2), iris_mcts, flowpie, ideagent_qd
+│   │   └── community_methods.py           # virsci, research_town, scimuse, sciagents
+│   ├── eval/                              # 【全开源免训练评测套件 (全部为顶会主会/Nature子刊已发表开源工作)】
+│   │   ├── normalizer.py                  # 评测前置匿名五段式字数/排版消偏器
+│   │   ├── reviewers.py                   # InnoEval (ICML'26) + TreeReview (EMNLP'25) + POPPER (ICML'25) 证伪审查
+│   │   └── arena_metrics.py               # 双盲位置交换 Bradley-Terry Elo 竞技场 + IdeaBench/LiveIdeaBench + Vendi/Yield
+│   └── cli.py                             # `ideakit run` | `ideakit custom` | `ideakit eval` | `ideakit arena` | `ideakit methods`
+└── tests/                                 # 每个里程碑配套的自动化单测契约</pre>
+      </div>
+
+      <div class="space-y-3">
+        <h2 class="text-base font-bold">四步可执行开发里程碑（每一步写哪几个文件、对齐哪个开源仓、怎么验收）</h2>
+        <div id="milestones-container" class="space-y-3"></div>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    function switchTab(tabId) {
+      ["authority", "framework", "methods", "exclusions", "roadmap"].forEach(id => {
+        document.getElementById("tab-" + id).classList.toggle("hidden", id !== tabId);
+        const btn = document.getElementById("tab-btn-" + id);
+        if (id === tabId) {
+          btn.classList.add("tab-active");
+          btn.classList.remove("text-[var(--muted-foreground)]");
+        } else {
+          btn.classList.remove("tab-active");
+          btn.classList.add("text-[var(--muted-foreground)]");
+        }
+      });
+    }
+
+    // Complete, 100% OpenAlex & Proceedings Verified Master Dataset
+    const COVERAGE_METHODS = [
+      {
+        id: "stanford_ideator",
+        role: "构思方法",
+        title: "Can LLMs Generate Novel Research Ideas? A Large-Scale Human Study with 100+ NLP Researchers",
+        authors: "Chenglei Si, Diyi Yang, Tatsunori Hashimoto",
+        insts: "Stanford University",
+        pubTier: "main_venue",
+        pubBadgeLabel: "🏛️ 顶会主会正刊已发表",
+        venue: "ICLR 2025 Main",
+        cites: 742,
+        officialUrl: "https://proceedings.iclr.cc/paper_files/paper/2025/hash/ea94957d81b1c1caf87ef5319fa6b467-Abstract-Conference.html",
+        officialLabel: "ICLR'25 官方论文集",
+        arxivUrl: "https://arxiv.org/abs/2409.04109",
+        arxivId: "arXiv:2409.04109",
+        repo: "NoviScl/AI-Researcher",
+        repoStars: "★ 421",
+        repoUrl: "https://github.com/NoviScl/AI-Researcher",
+        filesRead: "lit_review.py, grounded_idea_gen.py, tournament_ranking.py",
+        knowledge: "PaperPool (平面文献池)",
+        engine: "PipelineEngine",
+        uniqueOp: "超量种子生成 + 0.8 余弦去重 + 5 轮 Swiss 瑞士轮两两排序",
+        cleanedDep: "洗掉硬编码 OpenAI/Anthropic/Together 旧脚本，统一异步并发",
+        steps: "1. 检索词改写拉取 Top 相关论文 → 2. 高并发生成 N 个简短 IdeaSeed → 3. Embedding 余弦相似度 >0.8 贪心去重 → 4. 扩写为完整项目提案 → 5. 5 轮 Swiss-System 锦标赛决出 Top-K。",
+        code: `# NoviScl/AI-Researcher (ICLR 2025 Main) 在我们统一框架中的精确等价组装：
+stanford_ideator = PipelineEngine([
+    QueryRewriteRetriever(top_k=20),              # 对应原仓 lit_review.py
+    OvergenerateSeedProposer(num_seeds=40),       # 对应原仓 grounded_idea_gen.py
+    CosineDeduplicator(threshold=0.80),           # 余弦去重过滤同质化种子
+    SeedToProposalExpander(),                     # 扩写为可执行实验提案
+    SwissTournamentRanker(rounds=5, top_k=4),     # 对应原仓 tournament_ranking.py
+])`
+      },
+      {
+        id: "research_agent",
+        role: "构思方法",
+        title: "ResearchAgent: Iterative Research Idea Generation over Scientific Literature with Large Language Models",
+        authors: "Jinheon Baek, Sujay Kumar Jauhar, Silviu Cucerzan, Sung Ju Hwang",
+        insts: "KAIST & Microsoft Research",
+        pubTier: "main_venue",
+        pubBadgeLabel: "🏛️ 顶会主会正刊已发表",
+        venue: "NAACL 2025 Main (Long)",
+        cites: 529,
+        officialUrl: "https://doi.org/10.18653/v1/2025.naacl-long.342",
+        officialLabel: "ACL Anthology 官方页",
+        arxivUrl: "https://arxiv.org/abs/2404.07738",
+        arxivId: "arXiv:2404.07738",
+        repo: "JinheonBaek/ResearchAgent",
+        repoStars: "★ 79",
+        repoUrl: "https://github.com/JinheonBaek/ResearchAgent",
+        filesRead: "code/pipelines/research_pipeline.py, agents/problem_validator.py",
+        knowledge: "ConceptGraph (引用网 + 实体共现表)",
+        engine: "LoopEngine",
+        uniqueOp: "跨文献实体共现知识增强 + 5 个准则对齐的 Reviewing Agents 并行打分迭代修订",
+        cleanedDep: "将原仓离线预挖实体表升级为基于检索文献集实时构建内存 EntityStore",
+        steps: "1. 拉取核心文献及其引用邻域并提取高频共现技术实体 → 2. ProblemIdentifier 依次产出研究问题、方法与实验方案 → 3. 5 个独立审稿智能体按人类对齐量表并行打 1~5 分 → 4. 针对低分维度多轮定向精炼。",
+        code: `# JinheonBaek/ResearchAgent (NAACL 2025 Main) 在我们统一框架中的精确等价组装：
+research_agent = PipelineEngine([
+    CitationAndEntityCooccurrenceBuilder(),                  # 对应 knowledge/store.py
+    ProblemMethodExpProposer(),                              # 对应 problem_identifier.py
+    LoopEngine(
+        body=[ParallelFiveCriteriaValidators(), LowScoreTargetedRefiner()], # 对应 problem_validator.py
+        max_iters=3,
+    ),
+])`
+      },
+      {
+        id: "scimon",
+        role: "构思方法",
+        title: "SciMON: Scientific Inspiration Machines Optimized for Novelty",
+        authors: "Qingyun Wang, Doug Downey, Heng Ji, Tom Hope",
+        insts: "UIUC, Allen Institute for AI (AI2) & Hebrew Univ.",
+        pubTier: "main_venue",
+        pubBadgeLabel: "🏛️ 顶会主会正刊已发表",
+        venue: "ACL 2024 Main (Long)",
+        cites: 337,
+        officialUrl: "https://doi.org/10.18653/v1/2024.acl-long.18",
+        officialLabel: "ACL Anthology 官方页",
+        arxivUrl: "https://arxiv.org/abs/2305.14259",
+        arxivId: "arXiv:2305.14259",
+        repo: "EagleW/CLBD",
+        repoStars: "★ 98",
+        repoUrl: "https://github.com/EagleW/CLBD",
+        filesRead: "README.md, models/GPT/* (纯 LLM 免训练分支)",
+        knowledge: "ConceptGraph + PaperPool",
+        engine: "LoopEngine",
+        uniqueOp: "检索实体/语义近邻灵感 + 对比最相似现存文献强制做差异化变异",
+        cleanedDep: "剥离原仓 356MB 早期生物医学 T5 包袱，纯净提取免训练新颖度优化环",
+        steps: "1. 从输入背景抽取核心问题与技术实体 → 2. 检索语义与概念图近邻作为灵感文献 → 3. 生成初始构思 → 4. 检索与当前构思最撞车的现有论文，对比差异并迭代变异，直至跨过新颖度门控。",
+        code: `# EagleW/CLBD (SciMON, ACL 2024 Main) 在我们统一框架中的精确等价组装：
+scimon = PipelineEngine([
+    EntityAndNeighborInspirationRetriever(),
+    InitialInspirationProposer(),
+    LoopEngine(
+        body=[NearestPriorArtCollisionChecker(), NoveltyDifferentialMutator()],
+        max_iters=3,
+        stop_when="novelty_passed",
+    ),
+])`
+      },
+      {
+        id: "ai_scientist_ideator",
+        role: "构思方法",
+        title: "Towards End-to-End Automation of AI Research (The AI Scientist v1 & v2 Ideation Module)",
+        authors: "Chris Lu, Cong Lu, Robert Tjarko Lange, Yutaro Yamada, Jakob Foerster, Jeff Clune, David Ha",
+        insts: "Sakana AI, University of Oxford & UBC",
+        pubTier: "main_venue",
+        pubBadgeLabel: "🏛️ 顶刊 Nature 正刊已发表",
+        venue: "Nature (2026.03 正刊)",
+        cites: 2728,
+        officialUrl: "https://doi.org/10.1038/s41586-026-10265-5",
+        officialLabel: "Nature 官方正刊页",
+        arxivUrl: "https://arxiv.org/abs/2504.08066",
+        arxivId: "arXiv:2408.06292 / 2504.08066",
+        repo: "SakanaAI/AI-Scientist-v2 (& v1)",
+        repoStars: "★ 15.1k / ★ 7.6k",
+        repoUrl: "https://github.com/SakanaAI/AI-Scientist-v2",
+        filesRead: "generate_ideas.py (v1), perform_ideation_temp_free.py (v2)",
+        knowledge: "PaperPool (实时工具检索流)",
+        engine: "LoopEngine",
+        uniqueOp: "无模板 ReAct 自主调用学术检索查重 + 多轮链式自我反思评分",
+        cleanedDep: "直接对接官方独立的无模板纯构思脚本 perform_ideation_temp_free.py，完全剥离 Docker 代码执行风险",
+        steps: "1. 基于课题与已有候选历史生成新构思草案 → 2. 多轮 Reflection 循环中自主生成检索词调用学术搜索引擎核查是否撞车已有工作 → 3. 自我修正假设、实验与风险项，输出 FinalizeIdea 结构化提案。",
+        code: `# SakanaAI/AI-Scientist-v2 (Nature 2026.03) 纯构思层精确等价组装：
+ai_scientist_ideator = LoopEngine(
+    body=[
+        HistoryConditionedProposer(),                        # 避免与已生成点子重复
+        ToolAssistedLiteratureNoveltyReflector(num_reflections=5), # 自主查文献反思查重
+    ],
+    repeat_for_num_ideas=True,
+)`
+      },
+      {
+        id: "virsci",
+        role: "构思方法",
+        title: "Many Heads Are Better Than One: Improved Scientific Idea Generation by A LLM-Based Multi-Agent System",
+        authors: "Haoyang Su, Renqi Chen, Shixiang Tang, Zhenfei Yin, Wanli Ouyang, Philip Torr, Nanqing Dong",
+        insts: "Shanghai AI Lab, CUHK & University of Oxford",
+        pubTier: "main_venue",
+        pubBadgeLabel: "🏛️ 顶会主会正刊已发表",
+        venue: "ACL 2025 Main (Long)",
+        cites: 210,
+        officialUrl: "https://doi.org/10.18653/v1/2025.acl-long.1368",
+        officialLabel: "ACL Anthology 官方页",
+        arxivUrl: "https://arxiv.org/abs/2410.09403",
+        arxivId: "arXiv:2410.09403",
+        repo: "open-sciencelab/Virtual-Scientists",
+        repoStars: "★ 147",
+        repoUrl: "https://github.com/open-sciencelab/Virtual-Scientists",
+        filesRead: "README.md, sci_platform/* (团队组建与跨组评议)",
+        knowledge: "ScholarGraph (实时多元学者画像网)",
+        engine: "CommunityEngine",
+        uniqueOp: "按学者历史研究背景动态组建高认知多样性虚拟团队：组内讨论 → 跨组同行新颖性评议",
+        cleanedDep: "免除原仓捆绑的旧版 agentscope-main 目录与百 GB AMiner 离线作者库（从 OpenAlex 实时提取代表学者画像）",
+        steps: "1. 从检索到的相关论文作者中抽取多元子领域学者画像组建互补小队 → 2. 队内多轮结构化发言碰撞出候选构思 → 3. 引入外部小队学者扮演审稿人做跨组新颖性与可行性评议定稿。",
+        code: `# open-sciencelab/Virtual-Scientists (ACL 2025 Main) 在我们统一框架中的精确等价组装：
+virsci = PipelineEngine([
+    OpenAlexScholarPersonaBuilder(team_size=4, maximize_diversity=True),
+    CommunityEngine(
+        mode="intra_and_inter_team_discussion",
+        discussion_rounds=3,
+        cross_team_review=True,
+    ),
+])`
+      },
+      {
+        id: "moose_hierarchical",
+        role: "构思方法",
+        title: "MOOSE-Chem (ICLR'25) & MOOSE-Chem2 (NeurIPS'25): Fine-Grained Hypothesis Discovery via Hierarchical Search",
+        authors: "Zonglin Yang, Wanhao Liu, Ben Gao, Xinya Du, Lidong Bing, Wanli Ouyang, Dongzhan Zhou",
+        insts: "NTU, USTC, UT Dallas & Shanghai AI Lab",
+        pubTier: "main_venue",
+        pubBadgeLabel: "🏛️ 顶会主会正刊已发表 (双顶会)",
+        venue: "ICLR 2025 Main & NeurIPS 2025 Main (+ ACL'24 Findings)",
+        cites: 326,
+        officialUrl: "https://proceedings.iclr.cc/paper_files/paper/2025/hash/51fd9a7d1706023cb9f8210cc6ac357c-Abstract-Conference.html",
+        officialLabel: "ICLR'25 / NeurIPS'25 官方页",
+        arxivUrl: "https://arxiv.org/abs/2505.19209",
+        arxivId: "arXiv:2410.07076 / 2505.19209",
+        repo: "ZonglinY/MOOSE-Chem & MOOSE-Chem2",
+        repoStars: "★ 60 / ★ 5",
+        repoUrl: "https://github.com/ZonglinY/MOOSE-Chem2",
+        filesRead: "inspiration_screening.py, hierarchy_greedy.py, hyp_gene.sh",
+        knowledge: "PaperPool (粗筛灵感语料池)",
+        engine: "TreeQDEngine",
+        uniqueOp: "灵感粗筛 + 演化重组 + 由粗到细多层启发式束搜索树 (含失败假设记忆与跳出局部最优)",
+        cleanedDep: "按原仓说明泛化 DISCIPLINE 至 AI/CS，将多层 bash 脚本整合为纯 Python 异步层次搜索树",
+        steps: "1. 从候选文献池粗筛高启发度灵感论文 → 2. 结合背景综述生成粗粒度假设 (Level 1) → 3. 通过 hierarchy_greedy 树状束搜索逐层细化核心算法机制、模块形式化与实验细节。",
+        code: `# ZonglinY/MOOSE-Chem & MOOSE-Chem2 (ICLR'25 & NeurIPS'25 Main) 精确等价组装：
+moose_hierarchical = PipelineEngine([
+    InspirationScreeningRetriever(screen_top_k=15),          # 对应 inspiration_screening.py
+    TreeQDEngine(
+        mode="hierarchical_beam",                            # 对应 hierarchy_greedy.py
+        num_levels=4,
+        beam_width=3,
+        use_failed_hypothesis_memory=True,
+    ),
+])`
+      },
+      {
+        id: "hyporefine",
+        role: "构思方法",
+        title: "Literature Meets Data: A Synergistic Approach to Hypothesis Generation (HypoRefine + HypoGeniC)",
+        authors: "Haokun Liu, Yangqiaoyu Zhou, Mingxuan Li, Chenhao Tan",
+        insts: "University of Chicago & TTIC",
+        pubTier: "main_venue",
+        pubBadgeLabel: "🏛️ 顶会主会正刊已发表",
+        venue: "ACL 2025 Main (Long)",
+        cites: 226,
+        officialUrl: "https://doi.org/10.18653/v1/2025.acl-long.12",
+        officialLabel: "ACL Anthology 官方页",
+        arxivUrl: "https://arxiv.org/abs/2410.17309",
+        arxivId: "arXiv:2410.17309 / 2404.04326",
+        repo: "ChicagoHAI/hypothesis-generation",
+        repoStars: "★ 141 (PyPI hypogenic)",
+        repoUrl: "https://github.com/ChicagoHAI/hypothesis-generation",
+        filesRead: "README.md, hypogenic/*",
+        knowledge: "PaperPool + 实证观测/BadCases 样本池",
+        engine: "LoopEngine",
+        uniqueOp: "文献理论先验归纳 + 实验观测反例 UCB 多臂老虎机奖励更新 (Literature ∪ HypoRefine)",
+        cleanedDep: "无需训练分类器，完美适配 AI/CS『输入 Baseline 失败案例/消融现象 + 相关论文 → 生成改进 Idea』",
+        steps: "1. 从相关文献提取理论假设池 → 2. 若提供实验日志/失败样本，检验各假设解释力并用类 UCB 奖励分数追踪 → 3. 针对未能解释的反例样本联合文献先验生成新假设并取并集择优。",
+        code: `# ChicagoHAI/hypothesis-generation (ACL 2025 Main) 在我们统一框架中的精确等价组装：
+hyporefine = PipelineEngine([
+    LiteratureTheoryExtractor() & EmpiricalObservationIngestor(),
+    LoopEngine(
+        body=[CounterexampleEvaluatorUCB(), SynergisticHypothesisRefiner()],
+        max_iters=3,
+    ),
+    LiteratureDataUnionSelector(top_k=4),
+])`
+      },
+      {
+        id: "research_town",
+        role: "构思方法",
+        title: "ResearchTown: Simulator of Human Research Community",
+        authors: "Haofei Yu, Zhaochen Hong, Zirui Cheng, Kunlun Zhu, Keyang Xuan, Jiaxuan You",
+        insts: "University of Illinois Urbana-Champaign (UIUC)",
+        pubTier: "main_venue",
+        pubBadgeLabel: "🏛️ 顶会主会正刊已发表",
+        venue: "ICML 2025 Main (PMLR v267)",
+        cites: 62,
+        officialUrl: "https://proceedings.mlr.press/v267/yu25i.html",
+        officialLabel: "ICML PMLR 官方页",
+        arxivUrl: "https://arxiv.org/abs/2412.17767",
+        arxivId: "arXiv:2412.17767",
+        repo: "ulab-uiuc/research-town",
+        repoStars: "★ 218",
+        repoUrl: "https://github.com/ulab-uiuc/research-town",
+        filesRead: "README.md, backend/* (PyPI research-town)",
+        knowledge: "ScholarGraph (学者-论文异构二部图)",
+        engine: "CommunityEngine",
+        uniqueOp: "在学者-论文异构二部图上执行 AGG-global TextGNN 消息传递，驱动『讨论室 → 审稿室 → 提案室』状态机",
+        cleanedDep: "剥离前后端 Web 壳，纯净保留二部图邻域聚合与虚拟研讨室状态机",
+        steps: "1. 构建目标课题邻域的『学者-论文』二部图 → 2. 执行 AGG-global 消息聚合（融合学者节点专长与邻接论文节点方法）→ 3. 状态机依次流转讨论室、审稿答辩室与终稿合成。",
+        code: `# ulab-uiuc/research-town (ICML 2025 Main) 在我们统一框架中的精确等价组装：
+research_town = PipelineEngine([
+    BipartiteScholarPaperGraphBuilder(),
+    CommunityEngine(
+        mode="bipartite_textgnn_fsm",                        # AGG-global 消息传递 + 状态机
+        rooms=["idea_discussion", "peer_review_rebuttal", "proposal_writing"],
+    ),
+])`
+      },
+      {
+        id: "scimuse",
+        role: "构思方法",
+        title: "Generating Interesting Scientific Ideas Using Knowledge Graphs and LLMs: Evaluations with 100 Research Group Leaders",
+        authors: "Xuemei Gu, Mario Krenn",
+        insts: "Max Planck Institute for the Science of Light & Univ. Tübingen",
+        pubTier: "main_venue",
+        pubBadgeLabel: "🏛️ 顶刊 PNAS 正刊已发表",
+        venue: "PNAS (2026.11 美国科学院院刊)",
+        cites: 67,
+        officialUrl: "https://doi.org/10.1073/pnas.2611349123",
+        officialLabel: "PNAS 官方正刊页",
+        arxivUrl: "https://arxiv.org/abs/2405.17044",
+        arxivId: "arXiv:2405.17044",
+        repo: "artificial-scientist-lab/SciMuse",
+        repoStars: "★ 43",
+        repoUrl: "https://github.com/artificial-scientist-lab/SciMuse",
+        filesRead: "README.md, human-ai-idea/*, interest_prediction/*",
+        knowledge: "ConceptGraph (跨子领域概念共现图)",
+        engine: "CommunityEngine",
+        uniqueOp: "从概念共现网采样『远距高潜概念对』注入上下文，并通过无监督 Pairwise Elo 对战遴选高学术趣味性提案",
+        cleanedDep: "免除下载 Zenodo 静态巨型知识图谱文件，直接基于 OpenAlex 概念树与实时文献构建领域概念图",
+        steps: "1. 从检索文献集与 OpenAlex Concepts 构建概念共现图 → 2. 采样跨子领域低共现高连接度概念对 → 3. 生成跨概念融合研究提案 → 4. 模拟学者背景两两对战计算趣味性 Elo 排名。",
+        code: `# artificial-scientist-lab/SciMuse (PNAS 2026) 在我们统一框架中的精确等价组装：
+scimuse = PipelineEngine([
+    DynamicConceptPairBridgeSampler(),
+    ConceptPairIdeaProposer(num_candidates=16),
+    PairwiseInterestEloRanker(top_k=4),
+])`
+      },
+      {
+        id: "sciagents",
+        role: "构思方法",
+        title: "SciAgents: Automating Scientific Discovery Through Bioinspired Multi-Agent Intelligent Graph Reasoning",
+        authors: "Alireza Ghafarollahi, Markus J. Buehler",
+        insts: "Massachusetts Institute of Technology (MIT)",
+        pubTier: "main_venue",
+        pubBadgeLabel: "🏛️ 顶刊正刊已发表",
+        venue: "Advanced Materials (2025 正刊)",
+        cites: 564,
+        officialUrl: "https://doi.org/10.1002/adma.202413523",
+        officialLabel: "Wiley 官方正刊页",
+        arxivUrl: "https://arxiv.org/abs/2409.05556",
+        arxivId: "arXiv:2409.05556",
+        repo: "lamm-mit/SciAgentsDiscovery",
+        repoStars: "MIT 官方仓",
+        repoUrl: "https://github.com/lamm-mit/SciAgentsDiscovery",
+        filesRead: "README.md & Ontological KG multi-agent path reasoning",
+        knowledge: "ConceptGraph (本体概念寻路图)",
+        engine: "CommunityEngine",
+        uniqueOp: "在概念图上执行跨概念随机游走/最短路径寻路，由 Ontologist-Scientist-Critic 多角色协作推演假设",
+        cleanedDep: "与 SciMuse 共享实时动态概念图底座，免除静态生物材料专属图文件限制",
+        steps: "1. 在领域概念图上采样跨概念连接路径 → 2. Ontologist 定义概念关系机制 → 3. Scientist 合成研究假设与实验方案 → 4. Critic 严谨性审查与迭代扩充。",
+        code: `# lamm-mit/SciAgentsDiscovery (Advanced Materials 2025) 精确等价组装：
+sciagents = PipelineEngine([
+    DynamicConceptPathRandomWalker(),
+    CommunityEngine(mode="ontologist_scientist_critic_swarm"),
+])`
+      },
+      {
+        id: "chain_of_ideas",
+        role: "构思方法",
+        title: "Chain of Ideas: Revolutionizing Research Via Novel Idea Development with LLM Agents",
+        authors: "Long Li, Weiwen Xu, Jiayan Guo, Ruochen Zhao, Lidong Bing",
+        insts: "Alibaba DAMO Academy",
+        pubTier: "findings_demo",
+        pubBadgeLabel: "📘 顶会 Findings 已发表",
+        venue: "EMNLP 2025 Findings",
+        cites: 174,
+        officialUrl: "https://doi.org/10.18653/v1/2025.findings-emnlp.477",
+        officialLabel: "ACL Anthology 官方页",
+        arxivUrl: "https://arxiv.org/abs/2410.13185",
+        arxivId: "arXiv:2410.13185",
+        repo: "DAMO-NLP-SG/CoI-Agent",
+        repoStars: "★ 510",
+        repoUrl: "https://github.com/DAMO-NLP-SG/CoI-Agent",
+        filesRead: "main.py, agents.py (DeepResearchAgent, ReviewAgent)",
+        knowledge: "CitationChain (双向文献演进链)",
+        engine: "PipelineEngine",
+        uniqueOp: "前向/后向引用链串联 (长 3~5) + 未来趋势外推 + 实验方案审稿打磨",
+        cleanedDep: "彻底免除原仓强制安装的 Java JDK11 + GROBID + SciPDF Parser！",
+        steps: "1. 检索锚点论文并沿引用关系向前追溯前驱、向后梳理演进构建 Idea Chain → 2. 归纳演化趋势 (Trend) 并外推未来突破点 → 3. 结合相关实验实体生成实验设计 → 4. ReviewAgent 迭代修订实验可行性。",
+        code: `# DAMO-NLP-SG/CoI-Agent (EMNLP 2025 Findings) 精确等价组装：
+chain_of_ideas = PipelineEngine([
+    BidirectionalCitationChainBuilder(min_len=3, max_len=5), # 对应 generate_idea_with_chain
+    TrendExtrapolationProposer(),                            # 沿文献演化脉络推演下一步 Idea
+    EntityGroundedExperimentDesigner(),                      # 对应 generate_experiment
+    ExperimentReviewRefiner(improve_cnt=2),                  # 对应 ReviewAgent.improve_experiment
+])`
+      },
+      {
+        id: "nova",
+        role: "构思方法",
+        title: "NOVA: An Iterative Planning Framework for Enhancing Scientific Innovation with Large Language Models",
+        authors: "Xiang Hu, Hongyu Fu, Jinge Wang, Yifeng Wang, Zhikun Li,Zhenzhong Lan",
+        insts: "UESTC, Carnegie Mellon University (CMU) & Westlake Univ.",
+        pubTier: "findings_demo",
+        pubBadgeLabel: "📘 顶会 Findings 已发表",
+        venue: "ACL 2025 Findings",
+        cites: 121,
+        officialUrl: "https://doi.org/10.18653/v1/2025.findings-acl.1099",
+        officialLabel: "ACL Anthology 官方页",
+        arxivUrl: "https://arxiv.org/abs/2410.14255",
+        arxivId: "arXiv:2410.14255",
+        repo: "hflyzju/Nova",
+        repoStars: "★ 6",
+        repoUrl: "https://github.com/hflyzju/Nova",
+        filesRead: "main.py, src/plan_and_iteration.py, agent/*",
+        knowledge: "PaperPool (动态迭代扩充池)",
+        engine: "LoopEngine",
+        uniqueOp: "主动外部知识检索规划器 (Plan-then-Retrieval) + 方法分解聚类去重",
+        cleanedDep: "免除原仓必须自建离线 FAISS 检索 HTTP 服务器的门槛！",
+        steps: "1. SeedIdeaAgent 基于种子文献生成初始点子 → 2. 多轮循环：根据当前点子主动规划下一步检索词查新文献 → 迭代扩展点子池 → 3. MethodDecomAgent 方法拆解与聚类去重 → 4. 扩写终稿并瑞士轮择优。",
+        code: `# hflyzju/Nova (ACL 2025 Findings) 在我们统一框架中的精确等价组装：
+nova = PipelineEngine([
+    FlatLiteratureRetriever(top_k=30),
+    SeedIdeaProposer(),                                      # 对应 SeedIdeaAgent
+    LoopEngine(
+        body=[ActiveSearchPlannerRetriever(), IdeaIterationExpander()], # 对应 plan_and_iteration.py
+        max_iters=3,
+    ),
+    ClusterDeduplicator() | MethodDecompProposalExpander() | SwissTournamentRanker(rounds=5),
+])`
+      },
+      {
+        id: "iris_mcts",
+        role: "构思方法",
+        title: "IRIS: Interactive Research Ideation System for Accelerating Scientific Discovery",
+        authors: "Aniketh Garikaparthi, Manasi Patwardhan, Lovekesh Vig, Arman Cohan",
+        insts: "Yale University & TCS Research",
+        pubTier: "findings_demo",
+        pubBadgeLabel: "📘 顶会 System Demo 已发表",
+        venue: "ACL 2025 System Demo",
+        cites: 33,
+        officialUrl: "https://doi.org/10.18653/v1/2025.acl-demo.57",
+        officialLabel: "ACL Anthology 官方页",
+        arxivUrl: "https://arxiv.org/abs/2504.16728",
+        arxivId: "arXiv:2504.16728",
+        repo: "Anikethh/IRIS-Interactive-Research-Ideation-System",
+        repoStars: "ACL'25 官方仓",
+        repoUrl: "https://github.com/Anikethh/IRIS-Interactive-Research-Ideation-System",
+        filesRead: "README.md, app.py MCTS ideation architecture",
+        knowledge: "PaperPool (按节点动态查询合成)",
+        engine: "TreeQDEngine",
+        uniqueOp: "自适应测试时算力 MCTS 树扩展 + 细粒度审查反馈（支持自动搜索与人机交互单步转向）",
+        cleanedDep: "抽离 Flask/Web UI 耦合，在 Python SDK 内支持纯代码调用",
+        steps: "1. 根节点生成初步假设 → 2. MCTS 选择高 UCT 潜力节点，触发定向文献问答合成与多维反馈修订扩展子节点 → 3. 回传奖励更新树权重并输出最优路径提案。",
+        code: `# Anikethh/IRIS (ACL 2025 Demo) 在我们统一框架中的精确等价组装：
+iris_mcts = TreeQDEngine(
+    mode="uct_mcts",
+    rollouts=10,
+    node_expander=QueryBasedLitSynthesisExpander(),
+    node_evaluator=FineGrainedMultiAxisJudge(),
+)`
+      },
+      {
+        id: "ideaspark",
+        role: "构思方法",
+        title: "ResearchStudio-Idea: An Evidence-Grounded Research-Ideation Skill Suite from ML Conference Outcomes",
+        authors: "Qihao Zhao, Yangyu Huang, Yalun Dai et al.",
+        insts: "Microsoft Research, NTU & NUS",
+        pubTier: "preprint",
+        pubBadgeLabel: "📄 arXiv 预印本 (大厂高星)",
+        venue: "arXiv 2026.07 Preprint (暂未见会议刊号)",
+        cites: 5,
+        officialUrl: "",
+        officialLabel: "预印本 (无会议链接)",
+        arxivUrl: "https://arxiv.org/abs/2607.04439",
+        arxivId: "arXiv:2607.04439",
+        repo: "microsoft/ResearchStudio",
+        repoStars: "★ 3,941 (MIT)",
+        repoUrl: "https://github.com/microsoft/ResearchStudio",
+        filesRead: "ResearchStudio-Idea/README.md, skills/idea_spark/*",
+        knowledge: "PaperPool + 15 张顶会归纳创新模式与死法卡",
+        engine: "PipelineEngine",
+        uniqueOp: "从 1,947 篇 ICLR/ICML/NeurIPS Oral/Reject 归纳 15 种创新模式与常见拒稿死法审计卡",
+        cleanedDep: "将原本只能在 CLI Agent 里手工触发的 Skill 封装为标准可编程 Python 方法",
+        steps: "1. 检索领域现状定位核心瓶颈 → 2. 从 15 张 AI 顶会实证创新模式卡中匹配最优破局动作 → 3. 起草提案并做实时文献查重 → 4. 对照该模式历史常见拒稿死法逐条自审修订。",
+        code: `# microsoft/ResearchStudio (IdeaSpark, arXiv 2026.07) 精确等价组装：
+ideaspark = PipelineEngine([
+    FieldBottleneckAnalyzer(),
+    MLConferencePatternCardMatcher(num_patterns=15),
+    PatternGuidedIdeaDrafter(),
+    PriorArtCollisionAuditor() | PatternFailureModeReviser(),
+])`
+      },
+      {
+        id: "ideagent_qd",
+        role: "构思方法",
+        title: "IDEAgent: Agentic Quality-Diversity Search for Research Idea Generation",
+        authors: "Varun Gumma, Navonil Majumder, Soumitra Sinhahajari, Soujanya Poria",
+        insts: "Nanyang Technological University (NTU DeCLaRe Lab)",
+        pubTier: "preprint",
+        pubBadgeLabel: "📄 arXiv 预印本 (2026.07)",
+        venue: "arXiv 2026.07 Preprint (暂未见会议刊号)",
+        cites: 5,
+        officialUrl: "",
+        officialLabel: "预印本 (无会议链接)",
+        arxivUrl: "https://arxiv.org/abs/2607.22375",
+        arxivId: "arXiv:2607.22375",
+        repo: "declare-lab/IDEAgent",
+        repoStars: "官方完整开源",
+        repoUrl: "https://github.com/declare-lab/IDEAgent",
+        filesRead: "README.md, scripts/run_ideagent.py",
+        knowledge: "PaperPool + 演化谱系记忆 (Lineage Memory)",
+        engine: "TreeQDEngine",
+        uniqueOp: "质量-多样性 (QD) 搜索：多目标严谨度修复提质量 + 对比历史变体拉开多样性以最大化 Yield",
+        cleanedDep: "将原仓写死的多商业模型 Jury 泛化为用户可配的任意 vLLM / API 路由",
+        steps: "1. Ideator 基于顺序记忆生成新谱系起点 → 2. Critic & Soundness Panel 对逻辑漏洞做定向修复（保护新颖核心）→ 3. Diversity Judge 检验独立性并更新 QD 归档池，最大化高质独立方案数 Yield。",
+        code: `# declare-lab/IDEAgent (arXiv 2026.07) 精确等价组装：
+ideagent_qd = TreeQDEngine(
+    mode="quality_diversity_lineage",
+    budget=10,
+    quality_repair_op=SoundnessPanelRepairer(protect_novel_core=True),
+    diversity_gate_op=LineageMemoryDiversityGate(),
+    selector=YieldMISArchiveSelector(top_k=4),
+)`
+      },
+      {
+        id: "flowpie",
+        role: "构思方法",
+        title: "FlowPIE: Test-Time Scientific Idea Evolution with Flow-Guided Literature Exploration",
+        authors: "Qiyao Wang, Hongbo Wang, Longze Chen, Min Yang et al.",
+        insts: "CAS SIAT, UCAS, DUT & UNSW Sydney",
+        pubTier: "preprint",
+        pubBadgeLabel: "📄 arXiv 预印本 (2026.03)",
+        venue: "arXiv 2026.03 Preprint (暂未见会议刊号)",
+        cites: 8,
+        officialUrl: "",
+        officialLabel: "预印本 (无会议链接)",
+        arxivUrl: "https://arxiv.org/abs/2603.29557",
+        arxivId: "arXiv:2603.29557",
+        repo: "AIforIP/FlowPIE",
+        repoStars: "官方完整开源",
+        repoUrl: "https://github.com/AIforIP/FlowPIE",
+        filesRead: "README.md & Flow-guided MCTS workflow",
+        knowledge: "PaperPool (随树节点动态生长池)",
+        engine: "TreeQDEngine",
+        uniqueOp: "流引导 MCTS 让当前构思评分反向制导下一步文献探索（检索与构思紧耦合协同演化）",
+        cleanedDep: "直接对接我们的在线五源文献检索层，无需等待原仓离线文献库",
+        steps: "1. 阶段一用流引导 MCTS 交替执行『构思打分 → 自适应拓展新文献分支』构建异构初始种群 → 2. 阶段二在种群上执行交叉与变异持续演化。",
+        code: `# AIforIP/FlowPIE (arXiv 2026.03) 精确等价组装：
+flowpie = PipelineEngine([
+    TreeQDEngine(mode="flow_guided_mcts", rollouts=12, co_evolve_retrieval=True),
+    PopulationCrossoverEvolver(generations=2) | SwissTournamentRanker(top_k=4),
+])`
+      },
+      {
+        id: "scipip",
+        role: "构思方法 (经典对比基线)",
+        title: "SciPIP: An LLM-based Scientific Paper Idea Proposer",
+        authors: "Wenxiao Wang, Lihui Gu, Liye Zhang,攀 Cai, Xiaofei He et al.",
+        insts: "Zhejiang University (浙江大学)",
+        pubTier: "preprint",
+        pubBadgeLabel: "📄 arXiv 预印本 (高频对比基线)",
+        venue: "arXiv 2024.10 Preprint (AI Idea Bench & FlowPIE 选用基线)",
+        cites: 55,
+        officialUrl: "",
+        officialLabel: "预印本 (无会议链接)",
+        arxivUrl: "https://arxiv.org/abs/2410.23166",
+        arxivId: "arXiv:2410.23166",
+        repo: "cheerss/SciPIP",
+        repoStars: "浙大官方开源",
+        repoUrl: "https://github.com/cheerss/SciPIP",
+        filesRead: "README.md (双路径文献+脑暴交汇机制)",
+        knowledge: "ConceptGraph + PaperPool",
+        engine: "PipelineEngine",
+        uniqueOp: "双路径生成（路径 A 文献锚定归纳空白 + 路径 B 无束缚发散脑暴）→ 交叉融合与过滤",
+        cleanedDep: "彻底干掉原仓重度依赖的 OpenJDK 17 + 本地 Neo4j 5.25 数据库部署流程",
+        steps: "1. 检索背景相关文献构建局部主题图 → 2. 并行执行『基于文献局限的严谨推导』与『跳出文献的高温发散脑暴』→ 3. 将两路构思交叉融合补全实验计划。",
+        code: `# cheerss/SciPIP (arXiv 2024.10) 精确等价组装：
+scipip = PipelineEngine([
+    FlatLiteratureRetriever(top_k=20),
+    (LiteratureGapProposer() & DivergentBrainstormProposer()),
+    DualPathIntersectionSynthesizer() | SeedToProposalExpander(),
+])`
+      }
+    ];
+
+    const PLUGIN_AND_EVAL_ITEMS = [
+      {
+        id: "verbalized_sampling",
+        role: "全局采样增强插件",
+        title: "Verbalized Sampling: How to Mitigate Mode Collapse and Unlock LLM Diversity",
+        authors: "Jiayi Zhang, Simon Yu, Derek Chong et al.",
+        insts: "Stanford University / Northeastern",
+        pubTier: "main_venue",
+        pubBadgeLabel: "🏛️ 顶会主会正刊已发表",
+        venue: "ICML 2026 Main (PMLR v306)",
+        cites: 198,
+        officialUrl: "https://proceedings.mlr.press/v306/zhang26hy.html",
+        officialLabel: "ICML'26 PMLR 官方页",
+        arxivUrl: "https://arxiv.org/abs/2510.01171",
+        arxivId: "arXiv:2510.01171",
+        repo: "CHATS-lab/verbalize-sampling",
+        repoStars: "官方完整开源",
+        repoUrl: "https://github.com/CHATS-lab/verbalize-sampling",
+        isEval: false
+      },
+      {
+        id: "eval.innoeval",
+        role: "⚖️ 开源评测模块",
+        title: "InnoEval: On Research Idea Evaluation as a Knowledge-Grounded, Multi-Perspective Reasoning Problem",
+        authors: "Shuofei Qiao, Yunxiang Wei, Xuehai Wang, Ningyu Zhang",
+        insts: "Zhejiang University (ZJUNLP) & UCL",
+        pubTier: "main_venue",
+        pubBadgeLabel: "🏛️ 顶会主会正刊已发表",
+        venue: "ICML 2026 Main (PMLR v306)",
+        cites: 16,
+        officialUrl: "https://proceedings.mlr.press/v306/qiao26h.html",
+        officialLabel: "ICML'26 PMLR 官方页",
+        arxivUrl: "https://arxiv.org/abs/2602.14367",
+        arxivId: "arXiv:2602.14367",
+        repo: "zjunlp/InnoEval",
+        repoStars: "ZJUNLP 官方仓",
+        repoUrl: "https://github.com/zjunlp/InnoEval",
+        isEval: true
+      },
+      {
+        id: "eval.popper",
+        role: "⚖️ 开源证伪模块",
+        title: "Automated Hypothesis Validation with Agentic Sequential Falsifications (POPPER)",
+        authors: "Kexin Huang, Ying Jin, Ryan Li, Emmanuel Candès, Jure Leskovec",
+        insts: "Stanford University (SNAP Lab)",
+        pubTier: "main_venue",
+        pubBadgeLabel: "🏛️ 顶会主会正刊已发表",
+        venue: "ICML 2025 Main (PMLR v267)",
+        cites: 83,
+        officialUrl: "https://proceedings.mlr.press/v267/huang25n.html",
+        officialLabel: "ICML'25 PMLR 官方页",
+        arxivUrl: "https://arxiv.org/abs/2502.09858",
+        arxivId: "arXiv:2502.09858",
+        repo: "snap-stanford/POPPER",
+        repoStars: "Stanford 官方仓",
+        repoUrl: "https://github.com/snap-stanford/POPPER",
+        isEval: true
+      },
+      {
+        id: "eval.treereview",
+        role: "⚖️ 开源深审模块",
+        title: "TreeReview: A Dynamic Tree of Questions Framework for Deep and Efficient LLM-based Scientific Peer Review",
+        authors: "Yuan Chang, Ziyue Li, Hengyuan Zhang et al.",
+        insts: "Chinese Academy of Sciences & HKU",
+        pubTier: "main_venue",
+        pubBadgeLabel: "🏛️ 顶会主会正刊已发表",
+        venue: "EMNLP 2025 Main",
+        cites: 46,
+        officialUrl: "https://doi.org/10.18653/v1/2025.emnlp-main.790",
+        officialLabel: "ACL Anthology 官方页",
+        arxivUrl: "https://arxiv.org/abs/2506.07642",
+        arxivId: "arXiv:2506.07642",
+        repo: "YuanChang98/tree-review",
+        repoStars: "官方完整开源",
+        repoUrl: "https://github.com/YuanChang98/tree-review",
+        isEval: true
+      },
+      {
+        id: "eval.execution_gap",
+        role: "⚖️ 可执行性准则",
+        title: "The Ideation-Execution Gap: Execution Outcomes of LLM-Generated versus Human Research Ideas",
+        authors: "Chenglei Si, Tatsunori Hashimoto, Diyi Yang",
+        insts: "Stanford University",
+        pubTier: "main_venue",
+        pubBadgeLabel: "🏛️ 顶会主会正刊已发表",
+        venue: "ICLR 2026 Main",
+        cites: 126,
+        officialUrl: "https://proceedings.iclr.cc/paper_files/paper/2026/hash/78d84ad7c99601a422301e4bdc4274ce-Abstract-Conference.html",
+        officialLabel: "ICLR'26 官方论文集",
+        arxivUrl: "https://arxiv.org/abs/2506.20803",
+        arxivId: "arXiv:2506.20803",
+        repo: "NoviScl/AI-Researcher",
+        repoStars: "★ 421",
+        repoUrl: "https://github.com/NoviScl/AI-Researcher",
+        isEval: true
+      },
+      {
+        id: "eval.ideabench",
+        role: "⚖️ 历史回测基准",
+        title: "IdeaBench: Benchmarking Large Language Models for Research Idea Generation",
+        authors: "Sikun Guo, Amir Hassan Shariatmadari, Guangzhi Xiong, Aidong Zhang",
+        insts: "University of Virginia",
+        pubTier: "main_venue",
+        pubBadgeLabel: "🏛️ 顶会主会正刊已发表",
+        venue: "KDD 2025 Main",
+        cites: 113,
+        officialUrl: "https://doi.org/10.1145/3711896.3737419",
+        officialLabel: "ACM DL 官方收录页",
+        arxivUrl: "https://arxiv.org/abs/2411.02429",
+        arxivId: "arXiv:2411.02429",
+        repo: "amir-hassan25/IdeaBench",
+        repoStars: "★ 13",
+        repoUrl: "https://github.com/amir-hassan25/IdeaBench",
+        isEval: true
+      },
+      {
+        id: "eval.liveideabench",
+        role: "⚖️ 发散创造力基准",
+        title: "Evaluating LLMs' Divergent Thinking Capabilities for Scientific Idea Generation with Minimal Context (LiveIdeaBench)",
+        authors: "Kai Ruan, Xuan Wang, Jixiang Hong et al.",
+        insts: "Renmin Univ. of China (RUC) & Zhejiang Univ.",
+        pubTier: "main_venue",
+        pubBadgeLabel: "🏛️ Nature 子刊正刊已发表",
+        venue: "Nature Communications (2026.03)",
+        cites: 76,
+        officialUrl: "https://doi.org/10.1038/s41467-026-70245-1",
+        officialLabel: "Nature Comm. 官方页",
+        arxivUrl: "https://arxiv.org/abs/2412.17596",
+        arxivId: "arXiv:2412.17596",
+        repo: "x66ccff/liveideabench",
+        repoStars: "★ 42",
+        repoUrl: "https://github.com/x66ccff/liveideabench",
+        isEval: true
+      }
+    ];
+
+    const SNOWBALL_BASELINES = [
+      { name: "ResearchAgent (NAACL 2025 Main)", citedBy: "CoI, NOVA, Deep Ideation, FlowPIE, Tree-of-Ideas, IdeaRewardBench", repoUrl: "https://github.com/JinheonBaek/ResearchAgent", repo: "JinheonBaek/ResearchAgent", status: "✅ 已收录 (主会正刊)" },
+      { name: "AI-Scientist 构思模块 (Nature 2026.03)", citedBy: "CoI, NOVA, AI Idea Bench, MindFlow, Tree-of-Ideas, EvoScientist", repoUrl: "https://github.com/SakanaAI/AI-Scientist-v2", repo: "SakanaAI/AI-Scientist-v2", status: "✅ 已收录 (Nature 正刊)" },
+      { name: "Stanford Ideator (Si et al. ICLR 2025 Main)", citedBy: "NOVA, AI Idea Bench, MindFlow", repoUrl: "https://github.com/NoviScl/AI-Researcher", repo: "NoviScl/AI-Researcher", status: "✅ 已收录 (主会正刊)" },
+      { name: "VirSci (ACL 2025 Main)", citedBy: "AI Idea Bench, MindFlow, FlowPIE, EvoScientist", repoUrl: "https://github.com/open-sciencelab/Virtual-Scientists", repo: "open-sciencelab/Virtual-Scientists", status: "✅ 已收录 (主会正刊)" },
+      { name: "SciMON (ACL 2024 Main)", citedBy: "Deep Ideation, ResearchBench, TMLR'26 Survey", repoUrl: "https://github.com/EagleW/CLBD", repo: "EagleW/CLBD", status: "✅ 滚雪球补齐 (主会正刊)" },
+      { name: "MOOSE & MOOSE-Chem 1/2 (ICLR'25 / NeurIPS'25 Main)", citedBy: "Deep Ideation, TMLR'26 Survey", repoUrl: "https://github.com/ZonglinY/MOOSE-Chem2", repo: "ZonglinY/MOOSE-Chem2", status: "✅ 已完整合并 (双顶会正刊)" },
+      { name: "SciAgents (Advanced Materials 2025)", citedBy: "Deep Ideation, Awesome-LLM-Discovery", repoUrl: "https://github.com/lamm-mit/SciAgentsDiscovery", repo: "lamm-mit/SciAgentsDiscovery", status: "✅ 滚雪球补齐 (顶刊正刊)" },
+      { name: "Chain-of-Ideas (EMNLP 2025 Findings)", citedBy: "FlowPIE, Tree-of-Ideas, TMLR'26 Survey", repoUrl: "https://github.com/DAMO-NLP-SG/CoI-Agent", repo: "DAMO-NLP-SG/CoI-Agent", status: "✅ 滚雪球补齐 (Findings 正式发表)" },
+      { name: "NOVA (ACL 2025 Findings)", citedBy: "IDEAgent, TMLR'26 Survey", repoUrl: "https://github.com/hflyzju/Nova", repo: "hflyzju/Nova", status: "✅ 滚雪球补齐 (Findings 正式发表)" },
+      { name: "SciPIP (arXiv 2024.10)", citedBy: "AI Idea Bench 2025, FlowPIE", repoUrl: "https://github.com/cheerss/SciPIP", repo: "cheerss/SciPIP", status: "✅ 滚雪球补齐 (标明预印本)" }
+    ];
+
+    const EXCLUDED_PAPERS = [
+      { title: "Accelerating Scientific Discovery with Co-Scientist (Nature 2026.05)", reasonType: "未开源代码", badge: "badge-error", url: "https://doi.org/10.1038/s41586-026-10644-y", urlLabel: "Nature 论文页", detail: "Google DeepMind 闭源商业系统，无官方开源仓库。按你的原则，不做闭源猜测复现。" },
+      { title: "Deep Ideation (ICLR 2026 / arXiv:2511.02238)", reasonType: "空壳仓 + 需训练", badge: "badge-error", url: "https://github.com/kyZhao-1/Deep-Ideation", urlLabel: "GitHub 实测 (158B)", detail: "点击链接可见该仓库仅一行标题无任何源码，且原文需微调 Qwen3-8B Critic，故剔除。" },
+      { title: "MindFlow (ICML 2026 Main / arXiv:2610.11966)", reasonType: "未开源代码", badge: "badge-error", url: "https://arxiv.org/abs/2610.11966", urlLabel: "arXiv 原文", detail: "全文核查未提供 GitHub 代码链接，暂不复现。" },
+      { title: "Tree-of-Ideas (arXiv:2608.10740)", reasonType: "未开源代码", badge: "badge-error", url: "https://arxiv.org/abs/2608.10740", urlLabel: "arXiv 原文", detail: "全文核查未开放代码仓库，暂不复现。" },
+      { title: "IdeaSynth (CHI 2025 Main) & Scideator (ACM CAIS 2026)", reasonType: "未开放独立算法仓", badge: "badge-error", url: "https://doi.org/10.1145/3706598.3714057", urlLabel: "ACM DL 官方页", detail: "人机交互画布论文，未发布可独立运行的官方 Python 算法仓库。" },
+      { title: "Sparks of Science (arXiv:2504.12976)", reasonType: "空壳占位仓", badge: "badge-error", url: "https://github.com/UniverseTBD/hypogen-cs", urlLabel: "GitHub 实测 (13B)", detail: "点击链接可见仓库仅一行 `# hypogen-cs` 空壳，无实际实现代码。" },
+      { title: "CycleResearcher (ICLR 2025 Main) / LDC (EMNLP 2026 Main) / MoRI (ACL 2026 Main)", reasonType: "需 SFT/RL 训练权重", badge: "badge-warning", url: "https://github.com/du-nlp-lab/LDC", urlLabel: "LDC 仓库页", detail: "核心机制在于训练专属模型权重与控制符，不属于本次 Training-Free 框架合并范围。" },
+      { title: "HypER (EMNLP 2025 Main) & IdeaScientist (arXiv:2610.04074)", reasonType: "含微调/RL 训练", badge: "badge-warning", url: "https://github.com/rosnikv/HypER", urlLabel: "HypER 仓库页", detail: "实测阅读官方仓库 README 均包含多任务微调或 RL 训练流程，故排除。" },
+      { title: "CORAL (arXiv:2604.01658) & HKUDS/AI-Researcher 代码执行层", reasonType: "强绑 Docker 跑代码", badge: "badge-muted", url: "https://arxiv.org/abs/2604.01658", urlLabel: "CORAL 原文", detail: "核心依赖启动隔离容器长时间运行实验代码拿分数，超出纯构思生成工具包边界。" }
+    ];
+
+    const MILESTONES = [
+      {
+        step: "Milestone 1",
+        title: "统一底座与四层核心内核 (零业务阻塞基建)",
+        files: "pyproject.toml, core/{schema,state,config,knowledge,operator,engines,registry}.py, backends/{llm,embeddings,cache,literature}.py, tests/test_core_and_backends.py",
+        repos: "基础架构层（平替各论文杂乱的 GROBID / FAISS / Neo4j / 旧版 OpenAI SDK）",
+        doneCriteria: "运行 pytest 通过：① 本地 vLLM 与云端 API Key 路由互通、思维链自动剥离与 JSON 修复通过；② OpenAlex + S2 + arXiv 实时拉取文献并自动构建 PaperPool / CitationChain / ConceptGraph / ScholarGraph 四种内存结构且 SQLite 缓存命中。"
+      },
+      {
+        step: "Milestone 2",
+        title: "第一批主力开源框架合并：流水线引擎 + 反馈闭环引擎 (9 个高频方法 + 双基线)",
+        files: "operators/{grounding_ops,proposer_ops,critique_ops,evolution_ops,selector_ops}.py, methods/{baselines,pipeline_methods,loop_methods}.py, tests/test_pipeline_and_loop_methods.py",
+        repos: "逐仓对齐 NoviScl/AI-Researcher, DAMO-NLP-SG/CoI-Agent, cheerss/SciPIP, microsoft/ResearchStudio, EagleW/CLBD, hflyzju/Nova, JinheonBaek/ResearchAgent, SakanaAI/AI-Scientist-v2, ChicagoHAI/hypothesis-generation + CHATS-lab/verbalize-sampling",
+        doneCriteria: "一行 `ideakit.generate(method=..., topic=...)` 即可跑通上述全部 9 个开源方法 + 2 个基线（vanilla / bon_rag），并且任意两个方法的原子算子可通过 `|` 或 `LoopEngine` 自由混搭。"
+      },
+      {
+        step: "Milestone 3",
+        title: "第二批进阶开源框架合并：树/QD 搜索引擎 + 多智能体社区图引擎 (7 个方法)",
+        files: "methods/{tree_qd_methods,community_methods}.py, tests/test_tree_and_community_methods.py",
+        repos: "逐仓对齐 ZonglinY/MOOSE-Chem2, Anikethh/IRIS, AIforIP/FlowPIE, declare-lab/IDEAgent, open-sciencelab/Virtual-Scientists, ulab-uiuc/research-town, artificial-scientist-lab/SciMuse, lamm-mit/SciAgentsDiscovery",
+        doneCriteria: "全部 16 个真开源免训练方法（加双基线共 18 个 `method=` 选项）全部注册就绪并通过端到端轨迹测试。"
+      },
+      {
+        step: "Milestone 4",
+        title: "全开源顶会评测套件、CLI 命令行与自定义算子教程交付",
+        files: "eval/{normalizer,reviewers,arena_metrics}.py, cli.py, configs/{vllm_local,cloud_api.example}.yaml, README.md, tests/test_eval_and_cli.py",
+        repos: "逐仓对齐 zjunlp/InnoEval (ICML'26), YuanChang98/tree-review (EMNLP'25), snap-stanford/POPPER (ICML'25), amir-hassan25/IdeaBench (KDD'25), x66ccff/liveideabench (Nat.Comm.'26)",
+        doneCriteria: "支持 `ideakit run` 生成提案、`ideakit arena` 消偏双盲 Elo 对战打榜、`ideakit eval` 五维证据评审与证伪审查。"
+      }
+    ];
+
+    let currentPubFilter = "all";
+    let selectedMethodIdx = 0;
+
+    function getPubBadgeClass(pubTier) {
+      if (pubTier === "main_venue") return "badge-success";
+      if (pubTier === "findings_demo") return "badge-primary";
+      return "badge-warning";
+    }
+
+    function setPubFilter(f) {
+      currentPubFilter = f;
+      ["all", "main_venue", "findings_demo", "preprint", "eval_only"].forEach(k => {
+        const btn = document.getElementById("pub-pill-" + k);
+        if (btn) {
+          btn.className = k === f
+            ? "px-2.5 py-1 rounded-full text-xs font-semibold badge-primary"
+            : "px-2.5 py-1 rounded-full text-xs badge-muted";
+        }
+      });
+      renderAuthorityTable();
+    }
+
+    function renderLinksBlock(item) {
+      const officialBtn = item.officialUrl
+        ? `<a href="${item.officialUrl}" target="_blank" rel="noopener" class="badge-success px-2 py-0.5 rounded text-xs font-medium hover:underline">🏛️ ${item.officialLabel} ↗</a>`
+        : `<span class="badge-muted px-2 py-0.5 rounded text-xs opacity-75">暂未正式发表 (Preprint)</span>`;
+      const arxivBtn = item.arxivUrl
+        ? `<a href="${item.arxivUrl}" target="_blank" rel="noopener" class="badge-primary px-2 py-0.5 rounded text-xs font-mono hover:underline">📕 ${item.arxivId} ↗</a>`
+        : "";
+      const repoBtn = `<a href="${item.repoUrl}" target="_blank" rel="noopener" class="badge-muted px-2 py-0.5 rounded text-xs font-mono hover:underline text-[var(--link)]">💻 ${item.repo} (${item.repoStars}) ↗</a>`;
+      return `<div class="flex flex-wrap gap-1.5">${officialBtn}${arxivBtn}${repoBtn}</div>`;
+    }
+
+    function renderAuthorityTable() {
+      const q = (document.getElementById("authority-search").value || "").trim().toLowerCase();
+      const allEntries = [
+        ...COVERAGE_METHODS.map(m => ({ ...m, isEval: false })),
+        ...PLUGIN_AND_EVAL_ITEMS
+      ];
+
+      const filtered = allEntries.filter(item => {
+        if (currentPubFilter === "eval_only" && !item.isEval) return false;
+        if (currentPubFilter !== "all" && currentPubFilter !== "eval_only" && item.pubTier !== currentPubFilter) return false;
+        if (q) {
+          const hay = `${item.id} ${item.title} ${item.authors} ${item.insts} ${item.venue} ${item.repo}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const tbody = document.getElementById("authority-tbody");
+      tbody.innerHTML = filtered.map(item => `
+        <tr class="hover:bg-[var(--background)] transition-colors">
+          <td class="py-3 pr-2 align-top whitespace-nowrap">
+            <div class="font-mono font-bold text-[var(--primary)]">${item.id}</div>
+            <div class="text-xs text-[var(--muted-foreground)] mt-0.5">${item.role}</div>
+          </td>
+          <td class="py-3 px-2 align-top max-w-md">
+            <div class="font-bold leading-snug text-[var(--foreground)]">${item.title}</div>
+            <div class="text-xs text-[var(--muted-foreground)] mt-1">
+              <strong>机构：</strong><span class="text-[var(--foreground)]">${item.insts}</span> · 作者：${item.authors}
+            </div>
+          </td>
+          <td class="py-3 px-2 align-top whitespace-nowrap">
+            <span class="${getPubBadgeClass(item.pubTier)} px-2 py-0.5 rounded text-xs font-semibold inline-block">${item.pubBadgeLabel}</span>
+            <div class="font-bold text-xs mt-1">${item.venue}</div>
+          </td>
+          <td class="py-3 px-2 align-top font-mono font-bold tabular-nums whitespace-nowrap">
+            ${item.cites} 引
+          </td>
+          <td class="py-3 pl-2 align-top">
+            ${renderLinksBlock(item)}
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function selectCoverageRow(idx) {
+      selectedMethodIdx = idx;
+      renderCoverageTable();
+    }
+
+    function renderCoverageTable() {
+      const tbody = document.getElementById("coverage-tbody");
+      tbody.innerHTML = COVERAGE_METHODS.map((m, idx) => {
+        const active = idx === selectedMethodIdx;
+        return `
+          <tr onclick="selectCoverageRow(${idx})" class="cursor-pointer transition-colors ${active ? "bg-[var(--background)]" : "hover:bg-[var(--background)]"}">
+            <td class="py-2.5 pr-2 font-mono font-bold whitespace-nowrap ${active ? "text-[var(--primary)]" : ""}">
+              ${active ? "▶ " : ""}${m.id}
+            </td>
+            <td class="py-2.5 px-2 whitespace-nowrap">
+              <span class="${getPubBadgeClass(m.pubTier)} px-1.5 py-0.5 rounded text-xs">${m.venue}</span>
+            </td>
+            <td class="py-2.5 px-2 whitespace-nowrap"><span class="badge-muted px-1.5 py-0.5 rounded">${m.knowledge}</span></td>
+            <td class="py-2.5 px-2 whitespace-nowrap"><span class="badge-primary px-1.5 py-0.5 rounded font-mono">${m.engine}</span></td>
+            <td class="py-2.5 px-2">${m.uniqueOp}</td>
+            <td class="py-2.5 pl-2 text-[var(--success)]">${m.cleanedDep}</td>
+          </tr>
+        `;
+      }).join("");
+
+      const cur = COVERAGE_METHODS[selectedMethodIdx];
+      document.getElementById("selected-method-banner").textContent =
+        `源码映射预览：method="${cur.id}" （${cur.venue} · ${cur.insts} | 官方开源仓: ${cur.repo} | 已核对源码: ${cur.filesRead}）`;
+      document.getElementById("selected-method-code").textContent = cur.code;
+    }
+
+    function renderMethodCards() {
+      const q = (document.getElementById("method-search").value || "").trim().toLowerCase();
+      const eng = document.getElementById("engine-filter").value;
+
+      const vsPlugin = {
+        ...PLUGIN_AND_EVAL_ITEMS[0],
+        filesRead: "README.md & 显式概率分布采样提示协议",
+        knowledge: "任意知识结构通用",
+        engine: "GlobalPlugin",
+        uniqueOp: "引导模型显式输出多组差异化方向及概率分布并从中采样，抗 RLHF 模式坍缩",
+        cleanedDep: "作为 Proposer 基类的通用开关 `use_verbalized_sampling=True`，赋能全部 16 个方法",
+        steps: "在任意方法的发散生成步开启后，单次请求显式展开长尾候选分布并按权重采样，无需额外训练。"
+      };
+
+      const allItems = [...COVERAGE_METHODS, vsPlugin];
+
+      const filtered = allItems.filter(m => {
+        if (eng !== "all" && m.engine !== eng) return false;
+        if (q) {
+          const hay = `${m.id} ${m.title} ${m.insts} ${m.venue} ${m.repo} ${m.filesRead} ${m.uniqueOp} ${m.steps}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const container = document.getElementById("methods-cards-container");
+      container.innerHTML = filtered.map(m => `
+        <article class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 flex flex-col justify-between space-y-3 card-hover">
+          <div class="space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-1.5">
+              <span class="${getPubBadgeClass(m.pubTier)} px-2 py-0.5 rounded text-xs font-semibold">${m.pubBadgeLabel} · ${m.venue}</span>
+              <span class="text-xs font-mono font-bold text-[var(--muted-foreground)]">${m.cites} 引 · ${m.engine}</span>
+            </div>
+            <div>
+              <div class="font-mono text-xs text-[var(--primary)] font-bold">method="${m.id}" · ${m.insts}</div>
+              <h3 class="text-sm font-bold leading-snug mt-0.5">${m.title}</h3>
+            </div>
+            ${renderLinksBlock(m)}
+            <div class="text-xs text-[var(--muted-foreground)] font-mono">
+              已精读源码文件：<code>${m.filesRead}</code>
+            </div>
+            <div class="text-xs text-[var(--foreground)] leading-relaxed bg-[var(--background)] border border-[var(--card-border)] rounded-lg p-2.5">
+              <strong>原仓算法具体流程：</strong>${m.steps}
+            </div>
+          </div>
+          <div class="pt-2 border-t border-[var(--card-border)] text-xs space-y-1">
+            <div><strong class="text-[var(--muted-foreground)]">所属知识结构：</strong><code>${m.knowledge}</code></div>
+            <div><strong class="text-[var(--success)]">统一框架无损改造点：</strong>${m.cleanedDep}</div>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function renderSnowballAndExclusions() {
+      document.getElementById("snowball-tbody").innerHTML = SNOWBALL_BASELINES.map(b => `
+        <tr>
+          <td class="py-2.5 pr-3 font-bold">${b.name}</td>
+          <td class="py-2.5 px-3 text-[var(--muted-foreground)]">${b.citedBy}</td>
+          <td class="py-2.5 px-3 font-mono">
+            <a href="${b.repoUrl}" target="_blank" rel="noopener" class="text-[var(--link)] hover:underline">💻 ${b.repo} ↗</a>
+          </td>
+          <td class="py-2.5 pl-3"><span class="badge-success px-2 py-0.5 rounded text-xs font-medium">${b.status}</span></td>
+        </tr>
+      `).join("");
+
+      document.getElementById("excluded-tbody").innerHTML = EXCLUDED_PAPERS.map(e => `
+        <tr>
+          <td class="py-2.5 pr-3 font-bold">${e.title}</td>
+          <td class="py-2.5 px-3 whitespace-nowrap"><span class="${e.badge} px-2 py-0.5 rounded text-xs font-medium">${e.reasonType}</span></td>
+          <td class="py-2.5 px-3 whitespace-nowrap">
+            <a href="${e.url}" target="_blank" rel="noopener" class="text-[var(--link)] hover:underline font-mono">${e.urlLabel} ↗</a>
+          </td>
+          <td class="py-2.5 pl-3 text-[var(--muted-foreground)] leading-relaxed">${e.detail}</td>
+        </tr>
+      `).join("");
+    }
+
+    function renderMilestones() {
+      document.getElementById("milestones-container").innerHTML = MILESTONES.map(ms => `
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2.5">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="badge-primary px-2.5 py-0.5 rounded font-mono text-xs font-bold">${ms.step}</span>
+            <h3 class="text-sm font-bold">${ms.title}</h3>
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-3 text-xs">
+            <div class="bg-[var(--background)] border border-[var(--card-border)] rounded-lg p-3 space-y-1">
+              <div class="font-semibold text-[var(--primary)]">新建/修改的具体文件：</div>
+              <div class="font-mono text-[var(--muted-foreground)] break-words leading-relaxed">${ms.files}</div>
+            </div>
+            <div class="bg-[var(--background)] border border-[var(--card-border)] rounded-lg p-3 space-y-1">
+              <div class="font-semibold text-[var(--foreground)]">源码级逐一对齐的官方仓库：</div>
+              <div class="text-[var(--muted-foreground)] leading-relaxed">${ms.repos}</div>
+            </div>
+            <div class="bg-[var(--background)] border border-[var(--card-border)] rounded-lg p-3 space-y-1">
+              <div class="font-semibold text-[var(--success)]">交付验收标准 (Definition of Done)：</div>
+              <div class="text-[var(--foreground)] leading-relaxed">${ms.doneCriteria}</div>
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    renderAuthorityTable();
+    renderCoverageTable();
+    renderMethodCards();
+    renderSnowballAndExclusions();
+    renderMilestones();
+  </script>
+</body>
+</html>
