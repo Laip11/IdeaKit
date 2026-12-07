@@ -419,31 +419,53 @@ CUDA_VISIBLE_DEVICES=2 GPU_MEMORY_UTILIZATION=0.80 \
           </p>
         </div>
 
-        <div class="bg-[var(--card)] border border-[var(--success)] rounded-xl p-4 sm:p-5 space-y-2.5">
+        <div class="bg-[var(--card)] border border-[var(--primary)] rounded-xl p-4 sm:p-5 space-y-2.5">
           <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-2">
-              <span class="badge-success px-2 py-0.5 rounded text-xs font-semibold">日常实验速查板</span>
-              <h3 class="text-sm font-bold">服务器启动 vLLM、运行构思/竞技场 &amp; 推送 GitHub 命令速查</h3>
+              <span class="badge-warning px-2 py-0.5 rounded text-xs font-semibold">正式发布级打磨 (Milestone 5)</span>
+              <h3 class="text-sm font-bold">v1.0 公开发布级全量实测、压测与双语文档指令</h3>
             </div>
-            <button id="copy-m2-btn" onclick="copyCurrentPrompt()" class="badge-primary px-2.5 py-1 rounded-lg text-xs font-semibold cursor-pointer">📋 一键复制实验命令</button>
+            <button id="copy-m2-btn" onclick="copyCurrentPrompt()" class="badge-primary px-2.5 py-1 rounded-lg text-xs font-semibold cursor-pointer">📋 一键复制 M5 完整 Prompt</button>
           </div>
           <p class="text-xs text-[var(--muted-foreground)]">
-            全库 8 个 CLI 命令（<code>info / methods / operators / validate-config / check-endpoint / run / eval / arena</code>）与 <code>configs/server_live.yaml</code> 均已就绪：
+            从「功能打通 (v0.1)」迈向「成熟开源发布 (v1.0)」：先报完整压测与 19 方法全矩阵真机实验计划对齐，确认后再执行：
           </p>
-          <pre id="current-cli-prompt" class="bg-[var(--background)] border border-[var(--card-border)] rounded-lg p-3 text-xs font-mono whitespace-pre-wrap text-[var(--code-foreground)] leading-relaxed m-0"># 1. 同步最新看板并将服务器 M1~M4 全部代码推送至师兄远程 GitHub 仓库：
-cd /home/laip/zyx/ideagen/IdeaKit
-git pull --no-rebase origin main &amp;&amp; git push origin main
+          <pre id="current-cli-prompt" class="bg-[var(--background)] border border-[var(--card-border)] rounded-lg p-3 text-xs font-mono whitespace-pre-wrap text-[var(--code-foreground)] leading-relaxed m-0">你正在 /home/laip/zyx/ideagen/IdeaKit 仓库中开发 ideakit（统一使用 /home/laip/miniconda3/envs/vllm_d/bin/python，严禁安装或改动任何环境包）。现在进入正式开源发布前的 Milestone 5（v1.0 发布级全量真机核验、高并发压测、打包与旗舰双语文档），请严格按「先对齐计划、确认后再执行」两步走：
+1. 【同步规范文档】：先检查 git status（如有未提交改动先本地 commit），随后执行 git pull --no-rebase origin main 拉取最新上传的 docs/milestones/M5_RELEASE_HARDENING_AND_FULL_AUDIT.md（暂不 git push）。
+2. 【只读审查现有代码盲区并先输出 M5 实施与实验计划（暂不改代码、暂不启动 vLLM！）】：完整精读 docs/milestones/M5_RELEASE_HARDENING_AND_FULL_AUDIT.md，并逐一走查当前 src/ideakit/、README.md、pyproject.toml 中作为成熟开源发布库尚存的薄弱点（如未真机跑过的其余 18 个方法潜在 Schema/空图边界、高并发 SQLite 锁竞争、0 文献/单卡极端输入、缺失的 LICENSE/py.typed/CI/实时进度条/双语 README 与可运行 examples），同时检查 nvidia-smi 空闲卡状态。向我输出详细的 Milestone 5 五大关卡实施与真机实验计划，然后暂停等待我确认。收到确认后再执行源码加固、全量 19 方法 + Arena 真机实测、高并发压测与旗舰文档编写。</pre>
+        </div>
+      </div>
 
-# 2. 在 GPU 1 (留 10GB 余量开 0.84) 挂载本地 vLLM 服务：
-CUDA_VISIBLE_DEVICES=1 GPU_IDS=1 PORT=9015 \
-  MODEL_PATH=/data/laip/model/Qwen/Qwen3.5-9B MODEL_NAME=Qwen3.5-9B \
-  GPU_MEMORY_UTILIZATION=0.84 MAX_MODEL_LEN=32768 MAX_NUM_SEQS=32 \
-  bash /home/laip/zyx/models/vllm_scripts/Text/qwen3.8-27b-FP8.sh
-
-# 3. 任选 19 种方法生成提案 / 五维证伪评测 / 多方法双盲 Elo 竞技场打榜：
-/home/laip/miniconda3/envs/vllm_d/bin/ideakit run -t "Your AI/CS Topic" -m nova -n 4 -c configs/server_live.yaml -o proposals.json
-/home/laip/miniconda3/envs/vllm_d/bin/ideakit eval -i proposals.json -c configs/server_live.yaml -o eval_report.json
-/home/laip/miniconda3/envs/vllm_d/bin/ideakit arena -t "Your AI/CS Topic" --methods vanilla,stanford_ideator,nova,iris_mcts -n 2 -c configs/server_live.yaml -o arena.json</pre>
+      <!-- Milestone 5: v1.0 Mature Open-Source Release Readiness Gap & Audit Matrix -->
+      <div class="bg-[var(--card)] border-2 border-[var(--warning)] rounded-xl p-4 sm:p-5 space-y-3.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="badge-warning px-2.5 py-0.5 rounded-full text-xs font-bold">🛡️ Milestone 5 · v1.0 正式开源发布前必过五大质量关卡</span>
+            <h3 class="text-sm font-bold">为什么现在还只是 v0.1 功能版？成为成熟公开发布库必须补齐的 5 件事</h3>
+          </div>
+          <span class="font-mono text-xs text-[var(--primary)]">规范文件：docs/milestones/M5_RELEASE_HARDENING_AND_FULL_AUDIT.md</span>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-3 text-xs leading-relaxed">
+          <div class="bg-[var(--background)] border border-[var(--card-border)] rounded-lg p-3 space-y-1">
+            <div class="font-bold text-[var(--warning)]">关卡 1 · 19/19 全方法真机实测</div>
+            <div class="text-[var(--muted-foreground)]">目前仅真机跑了 <code>stanford_ideator</code>，其余 18 个方法、<code>Verbalized Sampling</code>、自定义算子、<code>cutoff_date</code> 时间锁和 <code>IdeationArena</code> 必须在真实 <code>vLLM</code> 上逐一跑通并根治真机 JSON/稀疏图边界 Bug。</div>
+          </div>
+          <div class="bg-[var(--background)] border border-[var(--card-border)] rounded-lg p-3 space-y-1">
+            <div class="font-bold text-[var(--warning)]">关卡 2 · 高并发压测与混沌容错</div>
+            <div class="text-[var(--muted-foreground)]">补齐 ① SQLite WAL 200 协程并发读写无锁死压测；② 真实 <code>vLLM</code> 16–32 并发吞吐/P95 延迟压测；③ <strong>0 篇文献断网饥饿、单卡池 (<code>n=1</code>)、残缺 <code>&lt;think&gt;</code> 风暴</strong>零崩溃混沌测试。</div>
+          </div>
+          <div class="bg-[var(--background)] border border-[var(--card-border)] rounded-lg p-3 space-y-1">
+            <div class="font-bold text-[var(--warning)]">关卡 3 · 终端进度条与可观测性</div>
+            <div class="text-[var(--muted-foreground)]">解决长流程 50+ 次 LLM 调用终端黑屏等待问题：加入 <code>on_step</code> 进度钩子与 CLI <code>rich</code> 实时算子状态/Token 滚动展示（支持 <code>--quiet</code> 与 <code>--save-traces</code> 轨迹落盘）。</div>
+          </div>
+          <div class="bg-[var(--background)] border border-[var(--card-border)] rounded-lg p-3 space-y-1">
+            <div class="font-bold text-[var(--warning)]">关卡 4 · 标准打包、PEP 561 与 CI</div>
+            <div class="text-[var(--muted-foreground)]">补齐根目录 <code>LICENSE</code> (Apache-2.0)、<code>src/ideakit/py.typed</code> 类型分发标记、<code>.github/workflows/ci.yml</code> (Python 3.10–3.12 矩阵 CI) 及脱离仓库目录的 <code>/tmp</code> 洁净导入自检。</div>
+          </div>
+          <div class="bg-[var(--background)] border border-[var(--card-border)] rounded-lg p-3 space-y-1">
+            <div class="font-bold text-[var(--warning)]">关卡 5 · 旗舰双语 README 与示例自检</div>
+            <div class="text-[var(--muted-foreground)]">撰写国际开源标准双语 <code>README.md</code> + <code>README_zh.md</code>（含真机多方法 Arena Benchmark 实测表）与 3 个 <code>examples/*.py</code> 脚本，并由单测自动运行校验所有文档代码零拼写错误。</div>
+          </div>
         </div>
       </div>
     </section>
