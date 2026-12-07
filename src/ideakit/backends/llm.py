@@ -39,6 +39,7 @@ class LLMResponse(BaseModel):
     role: str = "default"
     prompt_tokens: int = 0
     completion_tokens: int = 0
+    finish_reason: str = ""
     cached: bool = False
 
 
@@ -374,24 +375,32 @@ class AsyncLLMGateway:
             )
 
     @staticmethod
-    def _extract_usage_and_reasoning(response: Any) -> tuple[str, str | None, int, int]:
+    def _extract_usage_and_reasoning(response: Any) -> tuple[str, str | None, int, int, str]:
         choices = getattr(response, "choices", None) or []
         if not choices:
             raise ValueError("LLM response contained no choices.")
-        message = choices[0].message
+        choice = choices[0]
+        finish_reason = str(getattr(choice, "finish_reason", "") or "")
+        message = choice.message
         raw_content = getattr(message, "content", None) or ""
         reasoning_content = getattr(message, "reasoning_content", None)
-        if reasoning_content is None:
+        if not reasoning_content:
             model_extra = getattr(message, "model_extra", None)
             if isinstance(model_extra, dict):
                 reasoning_content = model_extra.get("reasoning_content") or model_extra.get("reasoning")
-        if reasoning_content is None:
+        if not reasoning_content:
             reasoning_content = getattr(message, "reasoning", None)
 
         usage = getattr(response, "usage", None)
         prompt_tokens = int(getattr(usage, "prompt_tokens", 0) or 0)
         completion_tokens = int(getattr(usage, "completion_tokens", 0) or 0)
-        return str(raw_content), (str(reasoning_content) if reasoning_content else None), prompt_tokens, completion_tokens
+        return (
+            str(raw_content),
+            (str(reasoning_content) if reasoning_content else None),
+            prompt_tokens,
+            completion_tokens,
+            finish_reason,
+        )
 
     async def agenerate(
         self,
@@ -471,8 +480,8 @@ class AsyncLLMGateway:
             with attempt:
                 raw_response = await _call_once()
 
-        raw_content, reasoning_content, prompt_tokens, completion_tokens = self._extract_usage_and_reasoning(
-            raw_response
+        raw_content, reasoning_content, prompt_tokens, completion_tokens, finish_reason = (
+            self._extract_usage_and_reasoning(raw_response)
         )
 
         if endpoint.extract_reasoning_trace:
@@ -507,6 +516,7 @@ class AsyncLLMGateway:
             role=role,
             prompt_tokens=prompt_tokens,
             completion_tokens=completion_tokens,
+            finish_reason=finish_reason,
             cached=False,
         )
 
@@ -638,6 +648,7 @@ class AsyncLLMGateway:
 
         last_error: Exception | None = None
         current_text = resp.content
+        last_finish_reason = resp.finish_reason
         repair_history = list(active_messages)
 
         for attempt in range(max_repair_retries + 1):
@@ -647,7 +658,7 @@ class AsyncLLMGateway:
                 last_error = exc
                 if attempt >= max_repair_retries:
                     break
-                repair_history.append({"role": "assistant", "content": current_text})
+                repair_history.append({"role": "assistant", "content": current_text or "(truncated/empty)"})
                 repair_history.append(
                     {
                         "role": "user",
@@ -658,6 +669,14 @@ class AsyncLLMGateway:
                         ),
                     }
                 )
+                repair_extra_body: dict[str, Any] | None = None
+                if (
+                    endpoint.provider == "vllm"
+                    and attempt == max_repair_retries - 1
+                    and (last_finish_reason == "length" or not current_text.strip())
+                ):
+                    repair_extra_body = {"chat_template_kwargs": {"enable_thinking": False}}
+
                 repair_resp = await self.agenerate(
                     repair_history,
                     role=role,
@@ -665,9 +684,11 @@ class AsyncLLMGateway:
                     step_name=f"{step_name}_repair_{attempt + 1}",
                     temperature=0.0 if temperature is None else temperature,
                     max_tokens=max_tokens,
+                    extra_body=repair_extra_body,
                     use_cache=False,
                 )
                 current_text = repair_resp.content
+                last_finish_reason = repair_resp.finish_reason
 
         assert last_error is not None
         raise last_error

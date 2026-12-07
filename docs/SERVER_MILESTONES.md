@@ -19,7 +19,7 @@
   - 目标文件：`src/ideakit/methods/{tree_qd_methods,community_methods}.py`, `tests/test_tree_and_community_methods.py`
   - 覆盖方法：`moose_hierarchical`, `iris_mcts`, `flowpie`, `ideagent_qd`, `virsci`, `research_town`, `scimuse`, `sciagents`
   - 验收命令：`pytest tests/test_tree_and_community_methods.py -v`
-- [ ] **Milestone 4：全开源顶会评测套件 (`eval/`)、双盲 Elo 竞技场与完整 CLI 交付**
+- [x] **Milestone 4：全开源顶会评测套件 (`eval/`)、双盲 Elo 竞技场与完整 CLI 交付**
   - 目标文件：`src/ideakit/eval/{normalizer,reviewers,arena_metrics}.py`, `src/ideakit/cli.py`, `tests/test_eval_and_cli.py`
   - 覆盖评测：`CardNormalizer` + `InnoEval` (ICML'26) + `TreeReview` (EMNLP'25) + `POPPER` (ICML'25) + `IdeationArena` + `Vendi / Yield`
   - 验收命令：`pytest -v` 及服务器真实 `vLLM` / API 端到端 `ideakit run` 与 `ideakit arena` 实测
