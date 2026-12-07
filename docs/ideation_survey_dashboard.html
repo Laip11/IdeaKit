@@ -104,7 +104,7 @@
       <div class="flex flex-wrap items-start justify-between gap-3">
         <div class="space-y-1.5 min-w-0">
           <div class="flex flex-wrap items-center gap-2">
-            <span class="badge-primary px-2.5 py-0.5 rounded-full text-xs font-semibold">ideakit 架构与实时工程进度看板 v2.4 (M0–M2 已验收 · 34/34 单测通过)</span>
+            <span class="badge-primary px-2.5 py-0.5 rounded-full text-xs font-semibold">ideakit 架构与实时工程进度看板 v2.5 (M0–M3 已验收 · 19个方法集齐 · 53/53 单测通过)</span>
             <span class="badge-success px-2.5 py-0.5 rounded-full text-xs font-semibold">铁律 1：100% Training-Free 免训练</span>
             <span class="badge-success px-2.5 py-0.5 rounded-full text-xs font-semibold">铁律 2：100% 有真实官方开源代码</span>
           </div>
@@ -122,7 +122,7 @@
       <div class="bg-[var(--background)] border border-[var(--card-border)] rounded-xl p-3.5 space-y-2.5">
         <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
           <span class="font-bold">📍 当前项目所处进度与全流程位置：</span>
-          <span class="font-mono text-[var(--primary)] font-semibold">当前阶段：Milestone 2 服务器 34/34 单测绿灯通过 (30算子+11方法就绪) → 推进 Milestone 3 树/社区图 8 方法</span>
+          <span class="font-mono text-[var(--primary)] font-semibold">当前阶段：Milestone 3 服务器 53/53 单测通过 (50算子 + 全部19方法100%集齐！) → 最后一棒 Milestone 4 开源评测与真实 vLLM 实测</span>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2 text-xs">
           <div class="border border-[var(--success)] rounded-lg p-2.5 space-y-0.5">
@@ -135,15 +135,15 @@
           </div>
           <div class="border border-[var(--success)] rounded-lg p-2.5 space-y-0.5">
             <div class="font-bold text-[var(--success)]">✓ 3. Milestone 2 首批方法</div>
-            <div class="text-[var(--muted-foreground)]">30 个原子算子 + 11 个 Pipeline/Loop 方法 (34/34通过)</div>
+            <div class="text-[var(--muted-foreground)]">Pipeline &amp; Loop 11 方法上线 (34/34通过)</div>
+          </div>
+          <div class="border border-[var(--success)] rounded-lg p-2.5 space-y-0.5">
+            <div class="font-bold text-[var(--success)]">✓ 4. Milestone 3 树/社区图</div>
+            <div class="text-[var(--muted-foreground)]">50 算子 + 全部 19 方法 100% 集齐 (53/53通过)</div>
           </div>
           <div class="border-2 border-[var(--primary)] rounded-lg p-2.5 space-y-0.5 bg-[var(--card)]">
-            <div class="font-bold text-[var(--primary)]">👉 4. 当前：Milestone 3</div>
-            <div class="text-[var(--foreground)]">树/QD &amp; 学术社区图 8 方法 (集齐全部 19 方法)</div>
-          </div>
-          <div class="border border-[var(--card-border)] rounded-lg p-2.5 space-y-0.5 opacity-80">
-            <div class="font-bold">5. Milestone 4 收官</div>
-            <div class="text-[var(--muted-foreground)]">开源顶会评测套件 + 0-3 卡挂载真实 vLLM 实测</div>
+            <div class="font-bold text-[var(--primary)]">👉 5. 当前：Milestone 4 收官</div>
+            <div class="text-[var(--foreground)]">顶会开源评测 + CLI + 0-3 卡挂载真实 vLLM 实测</div>
           </div>
         </div>
       </div>
@@ -167,8 +167,8 @@
         </button>
         <button onclick="switchTab('progress')" class="text-left bg-[var(--background)] border border-[var(--primary)] rounded-lg p-3 card-hover">
           <div class="text-xs text-[var(--primary)] font-semibold">实时工程进度与模块讲解</div>
-          <div class="text-base sm:text-lg font-bold font-mono mt-0.5">M0–M2 已验收 (34/34)</div>
-          <div class="text-xs text-[var(--success)] mt-1">30 算子 + 11 方法已上线 →</div>
+          <div class="text-base sm:text-lg font-bold font-mono mt-0.5">M0–M3 已验收 (53/53)</div>
+          <div class="text-xs text-[var(--success)] mt-1">50 算子 + 全部 19 方法集齐 →</div>
         </button>
       </div>
     </header>
@@ -219,14 +219,15 @@
         <!-- 5-Milestone Visual Progress Bar -->
         <div class="space-y-1.5">
           <div class="flex items-center justify-between text-xs">
-            <span class="font-semibold">总体代码交付进度：已完成 3 / 5 阶段（30 个可插拔原子算子 + 首批 11 个 Pipeline/Loop 方法已全部跑通！）</span>
-            <span class="font-mono font-bold text-[var(--success)]">60% · 34/34 单测通过 (1.07s) · ruff 0 告警</span>
+            <span class="font-semibold">总体代码交付进度：已完成 4 / 5 阶段（全部 50 个可插拔原子算子 + 全部 19 个构思方法已 100% 集齐并跑通！）</span>
+            <span class="font-mono font-bold text-[var(--success)]">80% · 53/53 单测通过 (1.36s) · ruff 0 告警</span>
           </div>
           <div class="w-full h-2.5 bg-[var(--secondary)] rounded-full overflow-hidden flex">
             <div class="h-full bg-[var(--success)]" style="width: 20%" title="Milestone 0 已完成"></div>
             <div class="h-full bg-[var(--success)] border-l border-[var(--card)]" style="width: 20%" title="Milestone 1 已验收 (5f87e8f)"></div>
             <div class="h-full bg-[var(--success)] border-l border-[var(--card)]" style="width: 20%" title="Milestone 2 已验收 (a77e036)"></div>
-            <div class="h-full bg-[var(--primary)] opacity-65" style="width: 20%" title="Milestone 3 当前进行中"></div>
+            <div class="h-full bg-[var(--success)] border-l border-[var(--card)]" style="width: 20%" title="Milestone 3 已验收 (59ba25e)"></div>
+            <div class="h-full bg-[var(--primary)] opacity-65" style="width: 20%" title="Milestone 4 最后收官进行中"></div>
           </div>
           <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs pt-1">
             <div class="bg-[var(--background)] border border-[var(--success)] rounded-lg p-2">
@@ -241,13 +242,13 @@
               <div class="font-bold text-[var(--success)]">✅ Milestone 2</div>
               <div class="text-[var(--muted-foreground)]">30算子 + 首批11方法 (a77e036)</div>
             </div>
-            <div class="bg-[var(--background)] border-2 border-[var(--primary)] rounded-lg p-2">
-              <div class="font-bold text-[var(--primary)]">👉 Milestone 3</div>
-              <div class="text-[var(--foreground)]">树/QD &amp; 社区图 8 方法</div>
+            <div class="bg-[var(--background)] border border-[var(--success)] rounded-lg p-2">
+              <div class="font-bold text-[var(--success)]">✅ Milestone 3</div>
+              <div class="text-[var(--muted-foreground)]">50算子 + 全部19方法 (59ba25e)</div>
             </div>
-            <div class="bg-[var(--background)] border border-[var(--card-border)] rounded-lg p-2 opacity-80">
-              <div class="font-bold">⏳ Milestone 4</div>
-              <div class="text-[var(--muted-foreground)]">顶会评测套件 &amp; vLLM 实测</div>
+            <div class="bg-[var(--background)] border-2 border-[var(--primary)] rounded-lg p-2">
+              <div class="font-bold text-[var(--primary)]">👉 Milestone 4</div>
+              <div class="text-[var(--foreground)]">顶会评测 + CLI + 真实 vLLM</div>
             </div>
           </div>
         </div>
@@ -322,6 +323,45 @@
         </div>
       </div>
 
+      <!-- Milestone 3 Newly Delivered Walkthrough Card -->
+      <div class="bg-[var(--card)] border border-[var(--success)] rounded-xl p-4 sm:p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="badge-success px-2.5 py-0.5 rounded-full text-xs font-bold">✅ Milestone 3 服务器刚验收完成 (commit 59ba25e)</span>
+            <h3 class="text-sm font-bold">树搜索/质量多样性引擎 + 学术社区图引擎 (+20 算子 · 全部 19 个构思方法 100% 集齐！) — 讲解要点</h3>
+          </div>
+          <span class="font-mono text-xs text-[var(--success)] font-semibold">53 passed in 1.36s · ruff 0 warning</span>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-3 text-xs leading-relaxed">
+          <div class="bg-[var(--background)] border border-[var(--card-border)] rounded-lg p-3 space-y-1.5">
+            <div class="font-bold text-[var(--primary)]">1. TreeQDEngine 四种搜索范式</div>
+            <ul class="list-disc pl-4 space-y-1 text-[var(--foreground)]">
+              <li><strong><code>moose_hierarchical</code> (ICLR'25 + NeurIPS'25)</strong>：演化灵感筛选 + 四层由粗到细层次束搜索剪枝；</li>
+              <li><strong><code>iris_mcts</code> (ACL'25)</strong>：显式 <code>SearchTree</code> UCT 选择、四动作扩展（含动态文献问答合成）与严格访问守恒反向传播；</li>
+              <li><strong><code>flowpie</code> (arXiv'26)</strong>：分项得分缺口反向制导动态文献补检 + 种群跨分支交叉变异；</li>
+              <li><strong><code>ideagent_qd</code> (arXiv'26)</strong>：MAP-Elites 生态位网格 <code>QDArchive</code> + 锁核修补 + <code>YieldMISSelector</code> 最大独立有效集优选。</li>
+            </ul>
+          </div>
+          <div class="bg-[var(--background)] border border-[var(--card-border)] rounded-lg p-3 space-y-1.5">
+            <div class="font-bold text-[var(--primary)]">2. CommunityEngine 四种图协作状态机</div>
+            <ul class="list-disc pl-4 space-y-1 text-[var(--foreground)]">
+              <li><strong><code>virsci</code> (ACL'25 Main)</strong>：动态 <code>ScholarGraph</code> 平衡合作熟悉度与远距多样性组队 + 组内多轮研讨与跨组同行盲审；</li>
+              <li><strong><code>research_town</code> (ICML'25 Main)</strong>：学者-论文异构二部图 <code>AGG-global</code> 邻域消息传递 + <code>Brainstorm→Discuss→Review→Rebuttal</code> 四态状态机；</li>
+              <li><strong><code>scimuse</code> (PNAS'26)</strong>：跨簇低共现高潜桥接概念对采样 + <code>K=32</code> Logistic Elo 成对趣味性排序；</li>
+              <li><strong><code>sciagents</code> (Adv. Mater.'25)</strong>：概念图多跳语义游走 + <code>Ontologist→Scientist 1/2→Critic→Planner</code> 五角色推演。</li>
+            </ul>
+          </div>
+          <div class="bg-[var(--background)] border border-[var(--card-border)] rounded-lg p-3 space-y-1.5">
+            <div class="font-bold text-[var(--success)]">3. 全链路预算兜底与全方法里程碑达成</div>
+            <ul class="list-disc pl-4 space-y-1 text-[var(--foreground)]">
+              <li><strong>50 个可插拔原子算子</strong>：新增 <code>tree_qd_ops.py</code> (8)、<code>community_ops.py</code> (7)、<code>grounding/selector</code> (+5)，用户可任意混搭；</li>
+              <li><strong>全链路预算平滑收束</strong>：<code>CardToProposalFinalizer</code> 新增免 LLM 确定性兜底，任何搜索树在严苛 Token/调用预算下触顶均平滑导出最优成果零崩溃；</li>
+              <li><strong><code>ideakit methods</code> 19/19 全部就绪</strong>：生成端四大引擎 100% 完工，仅剩最后一棒 <code>eval/</code> 评测套件与真实 <code>vLLM</code> 挂载实测！</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
       <!-- Shared GPU (0-3) vllm_scripts Strategy + Next Unified Single Prompt -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-2.5">
@@ -344,17 +384,17 @@ CUDA_VISIBLE_DEVICES=2 GPU_MEMORY_UTILIZATION=0.80 \
         <div class="bg-[var(--card)] border border-[var(--primary)] rounded-xl p-4 sm:p-5 space-y-2.5">
           <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-2">
-              <span class="badge-warning px-2 py-0.5 rounded text-xs font-semibold">下一步操作 (一体化 Prompt)</span>
-              <h3 class="text-sm font-bold">Milestone 3 服务器 CLI Agent 单条完整指令</h3>
+              <span class="badge-warning px-2 py-0.5 rounded text-xs font-semibold">最后一棒收官 (一体化 Prompt)</span>
+              <h3 class="text-sm font-bold">Milestone 4 服务器 CLI Agent 单条完整指令</h3>
             </div>
             <button id="copy-m2-btn" onclick="copyCurrentPrompt()" class="badge-primary px-2.5 py-1 rounded-lg text-xs font-semibold cursor-pointer">📋 一键复制完整 Prompt</button>
           </div>
           <p class="text-xs text-[var(--muted-foreground)]">
-            继续保持<strong>「先同步并输出详细实施计划停下对齐 → 确认后再动手编码」</strong>门控，把剩余 8 个树搜索/QD 与多智能体学术社区图方法补齐至全部 19 个方法：
+            内置<strong>「先侦察 0-3 卡空闲显存与 <code>vllm_scripts</code> 并报完整计划对齐 → 确认后再写评测套件与挂载实测」</strong>安全门控：
           </p>
-          <pre id="current-cli-prompt" class="bg-[var(--background)] border border-[var(--card-border)] rounded-lg p-3 text-xs font-mono whitespace-pre-wrap text-[var(--code-foreground)] leading-relaxed m-0">你正在 /home/laip/zyx/ideagen/IdeaKit 仓库中开发 ideakit（统一使用 /home/laip/miniconda3/envs/vllm_d/bin/python，严禁安装或改动任何环境包）。请严格按「先对齐计划、确认后再编码」两步流程执行：
-1. 【同步最新文档】：先检查 git status（确认工作区干净，如有未提交改动先本地 commit），随后执行 git pull --no-rebase origin main 同步最新看板与规范文档（暂不 git push）。
-2. 【先输出实施计划并等待确认（暂不改写业务代码！）】：完整精读 docs/milestones/M3_TREE_AND_COMMUNITY.md 及当前已完成的 core/、backends/、operators/、methods/ 代码，向我输出你的 Milestone 3 详细实施计划（包含：① TreeQDEngine 四种树搜索/QD 模式的显式数据结构、公式与停止判据设计；② CommunityEngine 四种学者图/概念图消息传递与状态机的具体还原方案；③ 新增算子及 8 个注册方法预设映射；④ tests/test_tree_and_community_methods.py 离线机制不变量断言设计），然后立即暂停等待我确认。收到我确认指令后再编码、运行 pytest 与 ruff 验收并本地 git commit。</pre>
+          <pre id="current-cli-prompt" class="bg-[var(--background)] border border-[var(--card-border)] rounded-lg p-3 text-xs font-mono whitespace-pre-wrap text-[var(--code-foreground)] leading-relaxed m-0">你正在 /home/laip/zyx/ideagen/IdeaKit 仓库中开发 ideakit（统一使用 /home/laip/miniconda3/envs/vllm_d/bin/python，严禁安装或改动任何环境包）。请严格按「先侦察报计划、确认后再编码与挂载实测」两步流程执行收官阶段 Milestone 4：
+1. 【同步最新文档】：先检查 git status（如有未提交改动先本地 commit），随后执行 git pull --no-rebase origin main 同步最新看板与规范文档（暂不 git push）。
+2. 【只读侦察显卡/脚本并先输出实施计划（暂不修改业务代码、暂不启动 vLLM！）】：完整精读 docs/milestones/M4_EVAL_CLI_AND_VLLM_LIVE.md，并只读执行：① nvidia-smi（查看 0-3 号卡每张卡型号、总显存、当前已用与空闲显存）；② ls -la /home/laip/zyx/models/vllm_scripts 及阅读其中脚本内容、查看 /home/laip/zyx/models/ 下可用模型与 ss -tlnp 现有监听端口（严禁修改原脚本、严禁触碰他人进程）。随后向我输出你的 Milestone 4 详细收官计划（包含：① eval/ 三大开源评测模块与 cli.py 全部命令设计；② tests/test_eval_and_cli.py 离线单测设计；③ 侦察到的 0-3 号卡显存明细、推荐选用的 GPU 卡号与 vllm_scripts 脚本名、按「给他人预留 10GB 余量、其余尽量吃满（如 0.80+）」算出的精确 GPU_MEMORY_UTILIZATION 数值及端到端实测命令），然后立即暂停等待我确认。收到我确认指令后再编码、跑通全套单测并执行真实 vLLM 端到端实测。</pre>
         </div>
       </div>
     </section>
@@ -681,24 +721,26 @@ CUDA_VISIBLE_DEVICES=2 GPU_MEMORY_UTILIZATION=0.80 \
 │   │   ├── embeddings.py                  #   ✅ UnifiedEmbeddingClient + 余弦去重/聚类/Vendi/Yield 纯 NumPy 库
 │   │   ├── cache.py                       #   ✅ SQLiteCache 三表本地持久化缓存 (llm / embedding / literature)
 │   │   └── literature.py                  #   ✅ OpenAlex + S2 + arXiv/Ar5iv + GitHub 客户端 (含四重时间锁)
-│   ├── operators/                         # 【✅ M2 已全部完成 (30 个注册原子算子)】
-│   │   ├── grounding_ops.py               #   ✅ 6 个锚定算子: 平铺检索/改写/双向引用链(CoI)/实体共现/主动搜索(NOVA)/观测注入
+│   ├── operators/                         # 【✅ M2 &amp; M3 已全部完成 (共 50 个注册原子算子)】
+│   │   ├── grounding_ops.py               #   ✅ 9 个锚定算子 (含演化灵感筛选 / 学者建图 / 概念路径游走)
 │   │   ├── proposer_ops.py                #   ✅ 7 个生成算子 + VS分布采样 + 15张顶会创新模式与死法卡片(IdeaSpark)
 │   │   ├── critique_ops.py                #   ✅ 4 个批判算子: 二次检索查重/五维并行审稿(ResearchAgent)/死法审计/反例 UCB
-│   │   ├── evolution_ops.py               #   ✅ 9 个演化算子: 近邻对比变异(SciMON)/观测协同精炼(HypoRefine)/锁死创新核修补等
-│   │   └── selector_ops.py                #   ✅ 4 个优选算子: 0.8余弦去重/聚类选代表/5轮位置交换瑞士轮/文献数据并集优选
-│   ├── methods/                           # 【✅ M2 已完成前3个文件 (11方法) · 👉 M3 当前开发后2个文件 (8方法)】
+│   │   ├── evolution_ops.py               #   ✅ 9 个演化算子 (含免 LLM 预算触顶确定性 Proposal 兜底收束)
+│   │   ├── selector_ops.py                #   ✅ 6 个优选算子 (含 5轮消偏瑞士轮 / YieldMIS 最大独立集 / Logistic Elo)
+│   │   ├── tree_qd_ops.py                 #   ✅ 8 个树与质量多样性算子 (4层束搜索 / UCT-MCTS / 流引导MCTS / QD归档)
+│   │   └── community_ops.py               #   ✅ 7 个学术社区图算子 (组内跨组评议 / 二部图AGG-global四态机 / 五角色推演)
+│   ├── methods/                           # 【✅ M2 &amp; M3 已 100% 全部完成 (共 19 个注册方法预设)】
 │   │   ├── baselines.py                   #   ✅ M2 已验收: vanilla (zero_shot/cot/rag) + bon_rag
 │   │   ├── pipeline_methods.py            #   ✅ M2 已验收: stanford_ideator, chain_of_ideas, scipip, ideaspark
 │   │   ├── loop_methods.py                #   ✅ M2 已验收: scimon, nova, research_agent, ai_scientist_ideator, hyporefine
-│   │   ├── tree_qd_methods.py             #   👉 M3 进行中: moose_hierarchical (1&amp;2), iris_mcts, flowpie, ideagent_qd
-│   │   └── community_methods.py           #   👉 M3 进行中: virsci, research_town, scimuse, sciagents
-│   ├── eval/                              # 【⏳ M4 待开发】
-│   │   ├── normalizer.py                  #   ⏳ 评测前置匿名五段式字数/排版消偏器
-│   │   ├── reviewers.py                   #   ⏳ InnoEval (ICML'26) + TreeReview (EMNLP'25) + POPPER (ICML'25)
-│   │   └── arena_metrics.py               #   ⏳ 双盲对称 Bradley-Terry Elo 竞技场 + IdeaBench/LiveIdeaBench + Vendi/Yield
-│   └── cli.py                             # [✅ methods/check-endpoint/validate-config 已就绪 · ⏳ M4 补齐 run/eval/arena]
-└── tests/                                 # [✅ 34/34 单测通过 (smoke 3 + backends 10 + M2 21) · 👉 M3~M4 递增]</pre>
+│   │   ├── tree_qd_methods.py             #   ✅ M3 已验收: moose_hierarchical (1&amp;2), iris_mcts, flowpie, ideagent_qd
+│   │   └── community_methods.py           #   ✅ M3 已验收: virsci, research_town, scimuse, sciagents
+│   ├── eval/                              # 【👉 M4 最后一棒收官开发中】
+│   │   ├── normalizer.py                  #   👉 评测前置匿名五段式字数/排版消偏器
+│   │   ├── reviewers.py                   #   👉 InnoEval (ICML'26) + TreeReview (EMNLP'25) + POPPER (ICML'25)
+│   │   └── arena_metrics.py               #   👉 双盲对称 Bradley-Terry Elo 竞技场 + IdeaBench/LiveIdeaBench + Vendi/Yield
+│   └── cli.py                             # [✅ methods/check-endpoint/validate-config 已就绪 · 👉 M4 补齐 operators/run/eval/arena]
+└── tests/                                 # [✅ 53/53 单测通过 (smoke 3 + M1 10 + M2 21 + M3 19) · 👉 M4 收官]</pre>
       </div>
 
       <div class="space-y-3">
@@ -1459,17 +1501,17 @@ scipip = PipelineEngine([
       },
       {
         step: "Milestone 3",
-        statusLabel: "👉 当前进行中 (规范 docs/milestones/M3_TREE_AND_COMMUNITY.md)",
-        statusClass: "badge-primary",
+        statusLabel: "✅ 服务器已验收通过 (53 passed in 1.36s · 50算子 + 全部19方法集齐)",
+        statusClass: "badge-success",
         title: "第二批进阶开源框架合并：树/QD 搜索引擎 + 多智能体社区图引擎 (8 个方法预设)",
-        files: "docs/milestones/M3_TREE_AND_COMMUNITY.md -> core/engines.py, methods/{tree_qd_methods,community_methods}.py, tests/test_tree_and_community_methods.py",
+        files: "docs/milestones/M3_TREE_AND_COMMUNITY.md -> core/engines.py, operators/{tree_qd_ops,community_ops}.py, methods/{tree_qd_methods,community_methods}.py, tests/test_tree_and_community_methods.py",
         repos: "逐仓对齐 ZonglinY/MOOSE-Chem(1&2), Anikethh/IRIS, AIforIP/FlowPIE, declare-lab/IDEAgent, open-sciencelab/Virtual-Scientists, ulab-uiuc/research-town, artificial-scientist-lab/SciMuse, lamm-mit/SciAgentsDiscovery",
         doneCriteria: "全部真开源免训练方法（累计 19 个注册 `method=` 预设）全部注册就绪并通过端到端机制级轨迹单测。"
       },
       {
         step: "Milestone 4",
-        statusLabel: "📄 规范已上传 (docs/milestones/M4_EVAL_CLI_AND_VLLM_LIVE.md)",
-        statusClass: "badge-muted",
+        statusLabel: "👉 最后一棒收官进行中 (规范 docs/milestones/M4_EVAL_CLI_AND_VLLM_LIVE.md)",
+        statusClass: "badge-primary",
         title: "全开源顶会评测套件、完整 CLI 与 0-3 卡留 10GB 吃满显存 (~0.80+) 实测",
         files: "docs/milestones/M4_EVAL_CLI_AND_VLLM_LIVE.md -> eval/{normalizer,reviewers,arena_metrics}.py, cli.py, configs/server_live.yaml, tests/test_eval_and_cli.py",
         repos: "逐仓对齐 zjunlp/InnoEval (ICML'26), YuanChang98/tree-review (EMNLP'25), snap-stanford/POPPER (ICML'25), amir-hassan25/IdeaBench (KDD'25), x66ccff/liveideabench (Nat.Comm.'26)",
