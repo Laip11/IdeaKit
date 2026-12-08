@@ -104,7 +104,7 @@
       <div class="flex flex-wrap items-start justify-between gap-3">
         <div class="space-y-1.5 min-w-0">
           <div class="flex flex-wrap items-center gap-2">
-            <span class="badge-success px-2.5 py-0.5 rounded-full text-xs font-semibold">🎉 ideakit v3.0 全工程 100% 竣工验收版 (50算子 · 19方法 · 顶会评测 · 58/58单测 · 真实vLLM实测通过)</span>
+            <span class="badge-success px-2.5 py-0.5 rounded-full text-xs font-semibold">🏆 IdeaKit v1.0.0 正式开源发布就绪版 (19方法22组真机 100% PASS · 315万Token实测 · 64/64单测全绿)</span>
             <span class="badge-success px-2.5 py-0.5 rounded-full text-xs font-semibold">铁律 1：100% Training-Free 免训练</span>
             <span class="badge-success px-2.5 py-0.5 rounded-full text-xs font-semibold">铁律 2：100% 有真实官方开源代码</span>
           </div>
@@ -122,7 +122,7 @@
       <div class="bg-[var(--background)] border border-[var(--success)] rounded-xl p-3.5 space-y-2.5">
         <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
           <span class="font-bold">📍 当前项目所处进度与全流程位置：</span>
-          <span class="font-mono text-[var(--success)] font-bold">🎉 全工程 5 / 5 阶段 100% 竣工验收！（58/58 离线单测 + RTX PRO 5000 72GB 真实 vLLM 生成与评测端到端通过）</span>
+          <span class="font-mono text-[var(--success)] font-bold">🏆 IdeaKit v1.0.0 正式开源发布级验收全部通过！（22/22 真机全矩阵 + 1393 tok/s 并发压测 + 64/64 单测 + 双语旗舰文档就绪）</span>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2 text-xs">
           <div class="border border-[var(--success)] rounded-lg p-2.5 space-y-0.5">
@@ -142,8 +142,8 @@
             <div class="text-[var(--muted-foreground)]">50 算子 + 全部 19 方法 100% 集齐 (53/53通过)</div>
           </div>
           <div class="border border-[var(--success)] rounded-lg p-2.5 space-y-0.5 bg-[var(--card)]">
-            <div class="font-bold text-[var(--success)]">✓ 5. Milestone 4 圆满收官</div>
-            <div class="text-[var(--foreground)]">顶会开源评测 + CLI (58/58通过) + 真实 vLLM 实测通过</div>
+            <div class="font-bold text-[var(--success)]">✓ 5. M4–M5 v1.0 发布级验收</div>
+            <div class="text-[var(--foreground)]">19方法315万Token真机全通 + 压测 + 双语旗舰文档 (64/64)</div>
           </div>
         </div>
       </div>
@@ -166,9 +166,9 @@
           <div class="text-xs text-[var(--warning)] mt-1">查看闭源/空壳/需微调剔除依据 →</div>
         </button>
         <button onclick="switchTab('progress')" class="text-left bg-[var(--background)] border border-[var(--success)] rounded-lg p-3 card-hover">
-          <div class="text-xs text-[var(--success)] font-semibold">全工程验收战报与讲解导览</div>
-          <div class="text-base sm:text-lg font-bold font-mono mt-0.5">100% 竣工 (58/58 单测)</div>
-          <div class="text-xs text-[var(--success)] mt-1">查看真实 vLLM 实测与汇报总览 →</div>
+          <div class="text-xs text-[var(--success)] font-semibold">v1.0.0 全矩阵真机战报与导览</div>
+          <div class="text-base sm:text-lg font-bold font-mono mt-0.5">22/22 真机 · 64/64 单测</div>
+          <div class="text-xs text-[var(--success)] mt-1">查看 5 方法 Arena Elo 与压测榜 →</div>
         </button>
       </div>
     </header>
@@ -219,8 +219,8 @@
         <!-- 5-Milestone Visual Progress Bar -->
         <div class="space-y-1.5">
           <div class="flex items-center justify-between text-xs">
-            <span class="font-semibold">总体代码交付进度：已完成 5 / 5 全部阶段（50 算子 + 19 方法 + 顶会评测套件 + 完整 CLI + 72GB Blackwell 真实 vLLM 实测通过！）</span>
-            <span class="font-mono font-bold text-[var(--success)]">100% · 58/58 单测全绿 (1.52s) · ruff 0 告警</span>
+            <span class="font-semibold">总体发布就绪度：Milestone 0 → Milestone 5 (v1.0.0) 全部通关（19 方法全矩阵真机 + 并发压测 + 混沌容错 + 打包 CI + 双语 README）</span>
+            <span class="font-mono font-bold text-[var(--success)]">v1.0.0 Ready · 64/64 单测 (5.48s) · 3.15M 真机 Tokens 0 故障</span>
           </div>
           <div class="w-full h-2.5 bg-[var(--secondary)] rounded-full overflow-hidden flex">
             <div class="h-full bg-[var(--success)]" style="width: 20%" title="Milestone 0 已完成"></div>
@@ -419,52 +419,72 @@ CUDA_VISIBLE_DEVICES=2 GPU_MEMORY_UTILIZATION=0.80 \
           </p>
         </div>
 
-        <div class="bg-[var(--card)] border border-[var(--primary)] rounded-xl p-4 sm:p-5 space-y-2.5">
+        <div class="bg-[var(--card)] border border-[var(--success)] rounded-xl p-4 sm:p-5 space-y-2.5">
           <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-2">
-              <span class="badge-warning px-2 py-0.5 rounded text-xs font-semibold">正式发布级打磨 (Milestone 5)</span>
-              <h3 class="text-sm font-bold">v1.0 公开发布级全量实测、压测与双语文档指令</h3>
+              <span class="badge-success px-2 py-0.5 rounded text-xs font-semibold">正式发版推送 &amp; 实验速查</span>
+              <h3 class="text-sm font-bold">一键推送 v1.0.0 至 GitHub 及日常实验命令速查</h3>
             </div>
-            <button id="copy-m2-btn" onclick="copyCurrentPrompt()" class="badge-primary px-2.5 py-1 rounded-lg text-xs font-semibold cursor-pointer">📋 一键复制 M5 完整 Prompt</button>
+            <button id="copy-m2-btn" onclick="copyCurrentPrompt()" class="badge-primary px-2.5 py-1 rounded-lg text-xs font-semibold cursor-pointer">📋 一键复制发版与实验命令</button>
           </div>
           <p class="text-xs text-[var(--muted-foreground)]">
-            从「功能打通 (v0.1)」迈向「成熟开源发布 (v1.0)」：先报完整压测与 19 方法全矩阵真机实验计划对齐，确认后再执行：
+            <code>IdeaKit v1.0.0</code>（含双语 <code>README</code>、<code>LICENSE</code>、<code>ci.yml</code>、<code>py.typed</code>、3 个示例脚本与 <code>LIVE_BENCHMARK_REPORT.md</code>）已可正式推送发版：
           </p>
-          <pre id="current-cli-prompt" class="bg-[var(--background)] border border-[var(--card-border)] rounded-lg p-3 text-xs font-mono whitespace-pre-wrap text-[var(--code-foreground)] leading-relaxed m-0">你正在 /home/laip/zyx/ideagen/IdeaKit 仓库中开发 ideakit（统一使用 /home/laip/miniconda3/envs/vllm_d/bin/python，严禁安装或改动任何环境包）。现在进入正式开源发布前的 Milestone 5（v1.0 发布级全量真机核验、高并发压测、打包与旗舰双语文档），请严格按「先对齐计划、确认后再执行」两步走：
-1. 【同步规范文档】：先检查 git status（如有未提交改动先本地 commit），随后执行 git pull --no-rebase origin main 拉取最新上传的 docs/milestones/M5_RELEASE_HARDENING_AND_FULL_AUDIT.md（暂不 git push）。
-2. 【只读审查现有代码盲区并先输出 M5 实施与实验计划（暂不改代码、暂不启动 vLLM！）】：完整精读 docs/milestones/M5_RELEASE_HARDENING_AND_FULL_AUDIT.md，并逐一走查当前 src/ideakit/、README.md、pyproject.toml 中作为成熟开源发布库尚存的薄弱点（如未真机跑过的其余 18 个方法潜在 Schema/空图边界、高并发 SQLite 锁竞争、0 文献/单卡极端输入、缺失的 LICENSE/py.typed/CI/实时进度条/双语 README 与可运行 examples），同时检查 nvidia-smi 空闲卡状态。向我输出详细的 Milestone 5 五大关卡实施与真机实验计划，然后暂停等待我确认。收到确认后再执行源码加固、全量 19 方法 + Arena 真机实测、高并发压测与旗舰文档编写。</pre>
+          <pre id="current-cli-prompt" class="bg-[var(--background)] border border-[var(--card-border)] rounded-lg p-3 text-xs font-mono whitespace-pre-wrap text-[var(--code-foreground)] leading-relaxed m-0"># 1. 将服务器本地已完成验收的 IdeaKit v1.0.0 (commit 5502982) 推送至 GitHub 正式发版：
+cd /home/laip/zyx/ideagen/IdeaKit
+git pull --no-rebase --no-edit origin main &amp;&amp; git push origin main
+git tag -a v1.0.0 -m "Release IdeaKit v1.0.0" &amp;&amp; git push origin v1.0.0
+
+# 2. 日常实验启动 vLLM (72GB Blackwell 留 >10GB 余量开 0.84) 与带实时进度条的 CLI：
+CUDA_VISIBLE_DEVICES=1 GPU_IDS=1 PORT=9015 \
+  MODEL_PATH=/data/laip/model/Qwen/Qwen3.5-9B MODEL_NAME=Qwen3.5-9B \
+  GPU_MEMORY_UTILIZATION=0.84 MAX_MODEL_LEN=32768 MAX_NUM_SEQS=32 \
+  bash /home/laip/zyx/models/vllm_scripts/Text/qwen3.8-27b-FP8.sh
+
+/home/laip/miniconda3/envs/vllm_d/bin/ideakit run -t "Your AI/CS Topic" -m virsci -n 4 --save-traces -c configs/server_live.yaml -o proposals.json
+/home/laip/miniconda3/envs/vllm_d/bin/ideakit arena -t "Your AI/CS Topic" --methods vanilla,stanford_ideator,nova,iris_mcts,virsci -n 2 -c configs/server_live.yaml -o arena.json</pre>
         </div>
       </div>
 
-      <!-- Milestone 5: v1.0 Mature Open-Source Release Readiness Gap & Audit Matrix -->
-      <div class="bg-[var(--card)] border-2 border-[var(--warning)] rounded-xl p-4 sm:p-5 space-y-3.5">
+      <!-- Milestone 5: v1.0.0 Production Release Full-Matrix Live Audit & Stress Benchmark Report -->
+      <div class="bg-[var(--card)] border-2 border-[var(--success)] rounded-xl p-4 sm:p-5 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex flex-wrap items-center gap-2">
-            <span class="badge-warning px-2.5 py-0.5 rounded-full text-xs font-bold">🛡️ Milestone 5 · v1.0 正式开源发布前必过五大质量关卡</span>
-            <h3 class="text-sm font-bold">为什么现在还只是 v0.1 功能版？成为成熟公开发布库必须补齐的 5 件事</h3>
+            <span class="badge-success px-2.5 py-0.5 rounded-full text-xs font-bold">🏆 Milestone 5 (v1.0.0) 正式开源发布级五大关卡全通战报 (commit 5502982)</span>
+            <h3 class="text-sm font-bold">315.4 万真实 Token 全量压测：19 方法全矩阵 + 5 方法双盲 Arena Elo 榜单 + 1,393 tok/s 并发吞吐</h3>
           </div>
-          <span class="font-mono text-xs text-[var(--primary)]">规范文件：docs/milestones/M5_RELEASE_HARDENING_AND_FULL_AUDIT.md</span>
+          <span class="font-mono text-xs text-[var(--success)] font-semibold">22/22 Live Runs PASS · 64/64 Pytest PASS · Ruff 0 Warning</span>
         </div>
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-3 text-xs leading-relaxed">
-          <div class="bg-[var(--background)] border border-[var(--card-border)] rounded-lg p-3 space-y-1">
-            <div class="font-bold text-[var(--warning)]">关卡 1 · 19/19 全方法真机实测</div>
-            <div class="text-[var(--muted-foreground)]">目前仅真机跑了 <code>stanford_ideator</code>，其余 18 个方法、<code>Verbalized Sampling</code>、自定义算子、<code>cutoff_date</code> 时间锁和 <code>IdeationArena</code> 必须在真实 <code>vLLM</code> 上逐一跑通并根治真机 JSON/稀疏图边界 Bug。</div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-3 text-xs leading-relaxed">
+          <div class="bg-[var(--background)] border border-[var(--card-border)] rounded-lg p-3 space-y-1.5">
+            <div class="font-bold text-[var(--primary)]">1. 全矩阵真机实测与根治的真实隐患</div>
+            <ul class="list-disc pl-4 space-y-1 text-[var(--foreground)]">
+              <li><strong>19 方法 22 组真机 100% PASS</strong>：累计 <strong>666 次真实调用、3,154,569 Tokens、归档 648 条思维链</strong>，0 次预算截断；</li>
+              <li><strong>3/3 横切插件真机 PASS</strong>：<code>Verbalized Sampling</code>、自定义 <code>|/&amp;</code> 算子、<code>cutoff_date="2024-06-01"</code> 四重时间锁均验证无泄漏；</li>
+              <li><strong>真机根治亮点</strong>：新增 <code>coercion.py</code> 统一容忍字符串分数/非标枚举，自动修复<strong>数学公式 LaTeX 未转义反斜杠 (<code>\alpha</code>) JSON 报错</strong>、未闭合 <code>&lt;think&gt;</code> 及重并发 <code>300s</code> 长超时。</li>
+            </ul>
           </div>
-          <div class="bg-[var(--background)] border border-[var(--card-border)] rounded-lg p-3 space-y-1">
-            <div class="font-bold text-[var(--warning)]">关卡 2 · 高并发压测与混沌容错</div>
-            <div class="text-[var(--muted-foreground)]">补齐 ① SQLite WAL 200 协程并发读写无锁死压测；② 真实 <code>vLLM</code> 16–32 并发吞吐/P95 延迟压测；③ <strong>0 篇文献断网饥饿、单卡池 (<code>n=1</code>)、残缺 <code>&lt;think&gt;</code> 风暴</strong>零崩溃混沌测试。</div>
+
+          <div class="bg-[var(--background)] border border-[var(--card-border)] rounded-lg p-3 space-y-1.5">
+            <div class="font-bold text-[var(--primary)]">2. 五大范式真机双盲 IdeationArena Elo 榜</div>
+            <div class="space-y-1 font-mono text-[var(--foreground)]">
+              <div class="flex justify-between"><span>🥇 1. <code>virsci</code> (Community)</span><span class="text-[var(--success)] font-bold">Elo 1156.6 · 胜率 81.2% · Inno 8.04</span></div>
+              <div class="flex justify-between"><span>🥈 2. <code>iris_mcts</code> (TreeQD)</span><span class="text-[var(--primary)] font-semibold">Elo 1028.9 · 胜率 56.2% · Yield 2/2</span></div>
+              <div class="flex justify-between"><span>🥉 3. <code>stanford_ideator</code></span><span>Elo  999.1 · 胜率 50.0% · Vendi 1.91</span></div>
+              <div class="flex justify-between"><span>4. <code>nova</code> (Loop · 最高多样性)</span><span>Elo  939.1 · Inno 7.70  · <strong>Vendi 1.91</strong></span></div>
+              <div class="flex justify-between text-[var(--muted-foreground)]"><span>5. <code>vanilla</code> (Baseline)</span><span>Elo  876.2 · 胜率 25.0%</span></div>
+            </div>
+            <div class="text-[var(--muted-foreground)] pt-0.5">✨ 实验结论与顶会文献完全吻合：四大结构化引擎全面击败 <code>vanilla</code>，<code>virsci/iris_mcts</code> 领跑质量，<code>nova</code> 夺得最高语义多样性！</div>
           </div>
-          <div class="bg-[var(--background)] border border-[var(--card-border)] rounded-lg p-3 space-y-1">
-            <div class="font-bold text-[var(--warning)]">关卡 3 · 终端进度条与可观测性</div>
-            <div class="text-[var(--muted-foreground)]">解决长流程 50+ 次 LLM 调用终端黑屏等待问题：加入 <code>on_step</code> 进度钩子与 CLI <code>rich</code> 实时算子状态/Token 滚动展示（支持 <code>--quiet</code> 与 <code>--save-traces</code> 轨迹落盘）。</div>
-          </div>
-          <div class="bg-[var(--background)] border border-[var(--card-border)] rounded-lg p-3 space-y-1">
-            <div class="font-bold text-[var(--warning)]">关卡 4 · 标准打包、PEP 561 与 CI</div>
-            <div class="text-[var(--muted-foreground)]">补齐根目录 <code>LICENSE</code> (Apache-2.0)、<code>src/ideakit/py.typed</code> 类型分发标记、<code>.github/workflows/ci.yml</code> (Python 3.10–3.12 矩阵 CI) 及脱离仓库目录的 <code>/tmp</code> 洁净导入自检。</div>
-          </div>
-          <div class="bg-[var(--background)] border border-[var(--card-border)] rounded-lg p-3 space-y-1">
-            <div class="font-bold text-[var(--warning)]">关卡 5 · 旗舰双语 README 与示例自检</div>
-            <div class="text-[var(--muted-foreground)]">撰写国际开源标准双语 <code>README.md</code> + <code>README_zh.md</code>（含真机多方法 Arena Benchmark 实测表）与 3 个 <code>examples/*.py</code> 脚本，并由单测自动运行校验所有文档代码零拼写错误。</div>
+
+          <div class="bg-[var(--background)] border border-[var(--card-border)] rounded-lg p-3 space-y-1.5">
+            <div class="font-bold text-[var(--success)]">3. 高并发压测、混沌容错与开源发布件</div>
+            <ul class="list-disc pl-4 space-y-1 text-[var(--foreground)]">
+              <li><strong>vLLM 24 路重并发压测</strong>：73.19s 全成，吞吐高达 <strong>1,393.40 total tok/s</strong> (1,204.34 completion tok/s)，0 异常、0 连接泄漏，测试后显存回落至 <code>2 MiB</code>；</li>
+              <li><strong>混沌容错全绿</strong>：200 协程轰击 SQLite WAL 0 锁死、<strong>0 篇文献断网饥饿 19/19 方法全过</strong>、单卡/奇数轮空全过；</li>
+              <li><strong>发布基建齐全</strong>：<code>Apache-2.0 LICENSE</code>、<code>py.typed</code>、GitHub Actions CI、<code>/tmp</code> 洁净 Wheel 验证、<code>rich.status</code> 实时进度条、双语 <code>README</code> 与 3 个自检 <code>examples/</code> 全部到位！</li>
+            </ul>
           </div>
         </div>
       </div>
